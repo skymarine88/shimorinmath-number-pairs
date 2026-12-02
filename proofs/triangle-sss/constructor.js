@@ -84,7 +84,8 @@ function boot(){
   function boardLabels(){
     if(!parts.some(p=>p.s===0&&p.locked))return "";
     const t=target(),at=q=>G.apply(q,t);
-    let out=text(G.add(at(P.A),[-5,-7]),"A(M)",C.ink,7,"end");
+    let out=[P.A,P.B,P.C,P.N].map(q=>{const v=at(q);return el("circle",{cx:v[0],cy:v[1],r:1.45,fill:C.ink});}).join("");
+    out+=text(G.add(at(P.A),[-5,-7]),"A(M)",C.ink,7,"end");
     const c=at(P.C);
     out+=text(G.add(c,[variant===2?-5:5,variant===2?8:0]),"C(K)",C.ink,7,variant===2?"end":"start");
     out+=text(G.add(at(P.B),[0,-8]),"B",C.ink,7);
