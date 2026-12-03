@@ -47,14 +47,18 @@ function boot(){
   const line=(a,b,color=C.ink,width=.95)=>el("line",{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:color,"stroke-width":width,"stroke-linecap":"round"});
   const text=(p,s,color=C.ink,size=6.5,anchor="middle")=>el("text",{x:p[0],y:p[1],fill:color,"font-size":size,"text-anchor":anchor,"dominant-baseline":"middle","paint-order":"stroke","stroke":"#fff","stroke-width":1.6,"stroke-linejoin":"round",class:"geo-label"},s);
   function side(a,b,color,n){
-    let out=line(a,b,color,1.8),v=G.sub(b,a),len=Math.hypot(...v),u=v.map(x=>x/len),normal=[-u[1],u[0]],mid=G.mean([a,b]);
+    const dx=b[0]-a[0],dy=b[1]-a[1],length=Math.hypot(dx,dy);
+    if(length===0)return "";
+    const ux=dx/length,uy=dy/length,nx=-uy,ny=ux;
+    const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;
+    const half=3.1,spacing=3.8;
+    let d="";
     for(let j=0;j<n;j++){
-      let q=G.add(mid,u.map(x=>x*(j-(n-1)/2)*4.7));
-      // Perpendicular in local coordinates; rigid rotation preserves 90°.
-      const start=G.add(q,normal.map(x=>-5.5)),end=G.add(q,normal.map(x=>5.5));
-      out+=line(start,end,color,1.65);
+      const offset=(j-(n-1)/2)*spacing;
+      const x=mx+offset*ux,y=my+offset*uy;
+      d+="M "+(x-half*nx)+" "+(y-half*ny)+" L "+(x+half*nx)+" "+(y+half*ny)+" ";
     }
-    return out;
+    return line(a,b,color,1.8)+el("path",{d,fill:"none",stroke:color,"stroke-width":1.15,"stroke-linecap":"butt","data-side-ticks":n,"data-side-x1":a[0],"data-side-y1":a[1],"data-side-x2":b[0],"data-side-y2":b[1]});
   }
   function arc(v,a,b,r,color,n,letter){
     let {start,delta}=G.angle(v,a,b),out="";
