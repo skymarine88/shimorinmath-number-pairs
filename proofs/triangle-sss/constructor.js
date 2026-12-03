@@ -305,7 +305,7 @@ function boot(){
   }
   svg.addEventListener("pointerup",e=>release(e,false));
   svg.addEventListener("pointercancel",e=>release(e,true));
-  svg.addEventListener("lostpointercapture",e=>{if(drag&&e.pointerId===drag.pointer){drag=null;render();}});
+  svg.addEventListener("lostpointercapture",e=>{if(e.target===svg&&drag&&e.pointerId===drag.pointer){drag=null;render();}});
   svg.addEventListener("click",e=>{
     const hit=e.target.closest("[data-angle-key]");
     if(hit)chooseAngle(hit.getAttribute("data-angle-key"));
