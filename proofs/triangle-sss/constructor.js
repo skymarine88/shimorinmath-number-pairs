@@ -15,9 +15,17 @@ function proofGeometry(){
   const kinds=(i,s)=>s===0||s===3?["abc","mnk"]:i===1?["nab"]:["nab","ncb"];
   const vertices=(p,k)=>names[k].map(n=>p[n]);
   const match=(ps,pose,target,tol=7)=>ps.every(p=>distance(apply(p,pose),apply(p,target))<=tol);
+  // Compare orientation independently of translation. A nearby, almost
+  // correctly oriented piece may snap exactly without pixel hunting.
+  const angleGap=(a,b)=>Math.abs(((a-b)%360+540)%360-180);
+  const magnetic=(ps,pose,target,radius,angleLimit=18)=>{
+    const anchor=mean(ps);
+    return angleGap(pose.a,target.a)<=angleLimit &&
+      distance(apply(anchor,pose),apply(anchor,target))<=radius;
+  };
   const angle=(v,a,b)=>{let start=Math.atan2(a[1]-v[1],a[0]-v[0]),end=Math.atan2(b[1]-v[1],b[0]-v[0]);let delta=(end-start+3*Math.PI)%(2*Math.PI)-Math.PI;return {start,delta};};
   const at=(v,r,t)=>[v[0]+r*Math.cos(t),v[1]+r*Math.sin(t)];
-  return {configs,colors,rotate,add,sub,distance,apply,mean,bounds,points,names,labels,kinds,vertices,match,angle,at};
+  return {configs,colors,rotate,add,sub,distance,apply,mean,bounds,points,names,labels,kinds,vertices,match,magnetic,angleGap,angle,at};
 }
 function boot(){
   "use strict";
@@ -41,8 +49,10 @@ function boot(){
   function side(a,b,color,n){
     let out=line(a,b,color,1.8),v=G.sub(b,a),len=Math.hypot(...v),u=v.map(x=>x/len),normal=[-u[1],u[0]],mid=G.mean([a,b]);
     for(let j=0;j<n;j++){
-      let q=G.add(mid,u.map(x=>x*(j-(n-1)/2)*3.3));
-      out+=line(G.add(q,normal.map(x=>-3)),G.add(q,normal.map(x=>3)),color,1.1);
+      let q=G.add(mid,u.map(x=>x*(j-(n-1)/2)*4.7));
+      // Perpendicular in local coordinates; rigid rotation preserves 90°.
+      const start=G.add(q,normal.map(x=>-5.5)),end=G.add(q,normal.map(x=>5.5));
+      out+=line(start,end,color,1.65);
     }
     return out;
   }
@@ -153,20 +163,38 @@ function boot(){
     p.pose.x+=Math.max(0,m-b[0])-Math.max(0,b[2]-(layout.w-m));
     p.pose.y+=Math.max(0,m-b[1])-Math.max(0,b[3]-(layout.h-m));
   }
-  function snap(p){
+  function magnetRadius(pointerType){
+    // Comfortable screen-space tolerance, bounded in model coordinates.
+    const m=svg.getScreenCTM?.(),scale=m?Math.hypot(m.a,m.b):1;
+    const touch=pointerType==="touch"||pointerType==="pen";
+    return Math.max(12,Math.min(touch?30:24,(touch?48:36)/Math.max(scale,.01)));
+  }
+  function candidate(p,pose=p.pose,pointerType="mouse",sticky=false){
+    if(!p||p.locked)return null;
+    let desired,anchors;
+    if(stage===0){
+      const other=find(p.k==="abc"?"0-mnk":"0-abc");
+      if(!other)return null;
+      desired=other.pose;anchors=[P.A,P.C];
+    }else{
+      desired=target();anchors=vec(P,p.k);
+    }
+    const radius=magnetRadius(pointerType)*(sticky?1.35:1);
+    if(!G.magnetic(anchors,pose,desired,radius,18))return null;
+    if(stage!==0&&p.k==="ncb"&&!find(stage+"-nab")?.locked)return {blocked:true};
+    return {pose:copy(desired)};
+  }
+  function snap(p,pointerType="mouse",sticky=false){
     notice="";
     if(!p||p.locked)return;
+    const hit=candidate(p,p.pose,pointerType,sticky);
+    if(!hit)return;
+    if(hit.blocked){notice="Сначала разместите NAB.";return;}
     if(stage===0){
       const a=find("0-abc"),n=find("0-mnk");
-      if(G.match(vec(P,"mnk"),n.pose,a.pose)){
-        a.pose=target();n.pose=target();a.locked=n.locked=true;selected=null;
-      }
-    }else if(G.match(vec(P,p.k),p.pose,target())){
-      if(p.k==="ncb"&&!find(stage+"-nab")?.locked){
-        notice="Сначала разместите NAB.";
-      }else{
-        p.pose=target();p.locked=true;selected=active()[0]?.id??null;
-      }
+      a.pose=target();n.pose=target();a.locked=n.locked=true;selected=null;
+    }else{
+      p.pose=target();p.locked=true;selected=active()[0]?.id??null;
     }
   }
   function eventPoint(e){
@@ -178,19 +206,23 @@ function boot(){
     const group=e.target.closest("[data-piece]"),p=group&&find(group.getAttribute("data-piece"));
     if(!p||p.locked||drag||e.button!==0)return;
     e.preventDefault();selected=p.id;notice="";
-    drag={id:p.id,pointer:e.pointerId,point:eventPoint(e),pose:copy(p.pose)};
+    drag={id:p.id,pointer:e.pointerId,pointerType:e.pointerType||"mouse",point:eventPoint(e),pose:copy(p.pose),magnet:false};
     svg.setPointerCapture(e.pointerId);render();
   });
   svg.addEventListener("pointermove",e=>{
     if(!drag||e.pointerId!==drag.pointer)return;
     const p=find(drag.id),d=G.sub(eventPoint(e),drag.point);
-    p.pose={...drag.pose,x:drag.pose.x+d[0],y:drag.pose.y+d[1]};clampPose(p);render();
+    p.pose={...drag.pose,x:drag.pose.x+d[0],y:drag.pose.y+d[1]};clampPose(p);
+    const hit=candidate(p,p.pose,drag.pointerType,drag.magnet);
+    drag.magnet=!!hit&&!hit.blocked;
+    if(drag.magnet)p.pose=hit.pose;
+    render();
   });
   function release(e,cancel){
     if(!drag||e.pointerId!==drag.pointer)return;
-    const p=find(drag.id),before=drag.pose;drag=null;
+    const p=find(drag.id),before=drag.pose,pointerType=drag.pointerType,sticky=drag.magnet;drag=null;
     if(svg.hasPointerCapture(e.pointerId))svg.releasePointerCapture(e.pointerId);
-    if(cancel)p.pose=before;else snap(p);
+    if(cancel)p.pose=before;else snap(p,pointerType,sticky);
     render();
   }
   svg.addEventListener("pointerup",e=>release(e,false));
