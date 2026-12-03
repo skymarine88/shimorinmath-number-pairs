@@ -191,7 +191,8 @@ function boot(){
     $("angleHint").hidden=!(question&&question.proof==="angles");
     $("angleHint").textContent=question&&question.proof==="angles"?"Выбрано углов: "+(question.anglePicks||[]).length+" / 2":"";
     $("pieceControls").hidden=stage===2&&!!question;
-    $("next").disabled=!done()||stage===3;
+    $("next").textContent=stage===3?"Завершить":stage===2&&!done()&&!question?"Уложить деталь":"Следующий слой";
+    $("next").disabled=!!question||(stage===3&&done());
     $("back").disabled=stage===0;
     $("remove").disabled=!current().some(p=>p.locked);
     const select=$("pieceChoice"),opts=free.map(p=>'<option value="'+p.id+'">'+titles[p.k]+'</option>').join("");
@@ -254,12 +255,8 @@ function boot(){
     if(stage===2&&!active().includes(p))return null;
     return {pose:copy(desired)};
   }
-  function snap(p,pointerType="mouse",sticky=false){
-    notice="";
+  function lockPiece(p){
     if(!p||p.locked)return;
-    const hit=candidate(p,p.pose,pointerType,sticky);
-    if(!hit)return;
-    if(hit.blocked){notice="Сначала разместите NAB.";return;}
     if(stage===0){
       const a=find("0-abc"),n=find("0-mnk");
       a.pose=target();n.pose=target();a.locked=n.locked=true;selected=null;
@@ -267,6 +264,14 @@ function boot(){
       p.pose=target();p.locked=true;selected=active()[0]?.id??null;
       if(stage===2)$("typeAnswer").value="";
     }
+  }
+  function snap(p,pointerType="mouse",sticky=false){
+    notice="";
+    if(!p||p.locked)return;
+    const hit=candidate(p,p.pose,pointerType,sticky);
+    if(!hit)return;
+    if(hit.blocked){notice="Сначала разместите NAB.";return;}
+    lockPiece(p);
   }
   function eventPoint(e){
     const q=svg.createSVGPoint();q.x=e.clientX;q.y=e.clientY;
@@ -300,12 +305,18 @@ function boot(){
     if(!cancel&&!sticky)moveDrag(e);
     drag=null;
     try{if(svg.hasPointerCapture(e.pointerId))svg.releasePointerCapture(e.pointerId);}catch(_){}
-    if(!cancel)snap(p,pointerType,sticky);
+    if(sticky)lockPiece(p);else if(!cancel)snap(p,pointerType);
     render();
   }
   svg.addEventListener("pointerup",e=>release(e,false));
   svg.addEventListener("pointercancel",e=>release(e,true));
-  svg.addEventListener("lostpointercapture",e=>{if(e.target===svg&&drag&&e.pointerId===drag.pointer){drag=null;render();}});
+  svg.addEventListener("lostpointercapture",e=>{
+    if(e.target!==svg||!drag||e.pointerId!==drag.pointer)return;
+    const p=find(drag.id),sticky=drag.magnet;
+    drag=null;
+    if(sticky)lockPiece(p);
+    render();
+  });
   svg.addEventListener("click",e=>{
     const hit=e.target.closest("[data-angle-key]");
     if(hit)chooseAngle(hit.getAttribute("data-angle-key"));
@@ -331,7 +342,26 @@ function boot(){
   $("pieceChoice").addEventListener("change",e=>{selected=e.target.value;render();svg.focus();});
   $("left").addEventListener("click",()=>turn(-15));
   $("right").addEventListener("click",()=>turn(15));
-  $("next").addEventListener("click",()=>{if(!done()||stage>=3)return;stage++;notice="";addStage(stage);render();});
+  $("next").addEventListener("click",()=>{
+    if(proofPiece())return; // Never skip the classification or angle selection.
+    if(drag){
+      const pointer=drag.pointer;drag=null;
+      try{if(svg.hasPointerCapture(pointer))svg.releasePointerCapture(pointer);}catch(_){}
+    }
+    notice="";
+    if(stage===2&&!done()){
+      // Seat only the next auxiliary piece. Its questions remain obligatory.
+      const p=active()[0];
+      if(p)lockPiece(p);
+      render();return;
+    }
+    // A voluntary mechanical shortcut: seat remaining pieces exactly.
+    // No geometry reasoning is marked correct by this action.
+    for(const p of current())if(!p.locked)lockPiece(p);
+    if(!done()){render();return;}
+    if(stage<3){stage++;addStage(stage);}
+    render();
+  });
   $("back").addEventListener("click",()=>{if(stage===0)return;parts=parts.filter(p=>p.s<stage);stage--;selected=null;notice="";$("typeAnswer").value="";render();});
   $("remove").addEventListener("click",()=>{parts=parts.filter(p=>p.s!==stage);notice="";addStage(stage);render();});
   $("reset").addEventListener("click",reset);
