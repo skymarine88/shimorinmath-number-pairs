@@ -28,8 +28,14 @@ globalThis.SHIMTrainer=(function adapter(){
  const stepOrder=["kt","quarter","sign","final"],stepNames={kt:"Контрольная точка",quarter:"Четверть",sign:"Знак",final:"Итоговая формула"};
  function evaluate(t,a){
    if(t.skill!=="steps")return evaluateStep(t,a);
-   const steps=stepOrder.map(skill=>({step:skill,label:stepNames[skill],...evaluateStep({...t,skill},{value:a.steps?.[skill]})}));
-   return {correct:steps.every(x=>x.correct),answer:steps.map(x=>x.label+": "+x.answer).join("; "),expected:steps.map(x=>x.label+": "+x.expected).join("; "),issues:steps.flatMap(x=>x.issues.map(v=>x.label+": "+v)),steps};
+   const steps=stepOrder.map(skill=>{
+     const picks=Array.isArray(a.attempts?.[skill])?a.attempts[skill]:a.steps?.[skill]!=null?[a.steps[skill]]:[];
+     const submitted=evaluateStep({...t,skill},{value:a.steps?.[skill]});
+     const tried=picks.map(value=>evaluateStep({...t,skill},{value}));
+     const errors=tried.filter(x=>!x.correct);
+     return {step:skill,label:stepNames[skill],...submitted,correct:submitted.correct&&errors.length===0,completed:submitted.correct,attempts:tried.map(x=>({answer:x.answer,correct:x.correct})),issues:[...new Set([...errors.flatMap(x=>x.issues),...submitted.issues])]};
+   });
+   return {correct:steps.every(x=>x.correct),answer:steps.map(x=>x.label+": "+(x.attempts.length?x.attempts.map(y=>y.answer).join(" → "):x.answer)).join("; "),expected:steps.map(x=>x.label+": "+x.expected).join("; "),issues:steps.flatMap(x=>x.issues.map(v=>x.label+": "+v)),steps};
  }
  return {id,title,labels,bank,tasks,task,evaluate,fn,final,qnames,stepOrder,stepNames,question};
 })();
