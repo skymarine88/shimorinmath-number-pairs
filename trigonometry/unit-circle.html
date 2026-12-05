@@ -231,20 +231,13 @@ body.mem .pill{font-size:14px;padding:7px 12px}
 body.mem .score{font-size:18px}
 
 
-    /* EXAM overlay (isolated iframe) */
-    .overlay{position:fixed;inset:0;background:rgba(0,0,0,.65);backdrop-filter: blur(6px);display:none;align-items:center;justify-content:center;z-index:9999;padding:18px}
-    .overlay.show{display:flex}
-    .overlay .panel{width:min(1200px,96vw);height:min(92vh,900px);background:rgba(16,25,41,.92);border:1px solid rgba(255,255,255,.12);border-radius:18px;box-shadow: 0 30px 80px rgba(0,0,0,.55);overflow:hidden;display:flex;flex-direction:column}
-    .overlay .bar{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:rgba(0,0,0,.18);border-bottom:1px solid rgba(255,255,255,.10)}
-    .overlay .bar .ttl{font-weight:1000;letter-spacing:.2px}
-    .overlay iframe{flex:1;border:0;width:100%;background:#0b1220}
-
 </style>
-<link rel="stylesheet" href="author.css">
+<link rel="stylesheet" href="author.css"><link rel="stylesheet" href="../assessment/navigation.css?v=1">
 </head>
 <body class="trig-workspace trig-circle"><div class="brand-shell"><header class="site-header"><div class="author-identity"><button class="logo-trigger" type="button" data-animated-logo aria-label="Анимировать логотип Шиморина Б.В." title="Повернуть логотип" style="--logo-size:52px"><img data-logo-mark src="../brand-logo.svg" width="52" height="52" alt="Логотип Шиморина Б.В."></button><a class="author-copy" href="../" aria-label="Шиморин Б.В. Методические разработки — главная"><strong>Шиморин Б.В.</strong><small>Методические разработки</small></a></div><a href="../">Все тренажёры</a></header></div>
 <nav class="section-nav" aria-label="Раздел"><a href="./">Тригонометрия</a></nav>
   <div class="wrap">
+<nav id="routes" class="trainer-route-tabs" aria-label="Режим работы"><a data-route="training" href="unit-circle.html" aria-current="page">Тренировка</a><a data-route="free" href="unit-circle-exam.html?mode=free">Зачёт без времени</a><a data-route="timed" href="unit-circle-exam.html?mode=timed">Зачёт на время</a></nav>
     <div class="top">
       <div>
         <div class="title">Табличные углы и единичная окружность</div>
@@ -253,7 +246,7 @@ body.mem .score{font-size:18px}
         <div class="seg" role="group" aria-label="Режим">
           <button class="ghost active" id="btnModeLearn">Обучение</button>
           <button class="ghost" id="btnModeMem">Запоминание</button>
-          <button class="ghost" id="btnModeExam">Зачёт</button>
+          
         </div>
         <button class="primary" id="btnNext">Новый угол</button>
         <button class="ghost" id="btnReset" title="Сбросить счётчики (в режиме запоминания)">Сброс</button>
@@ -1448,56 +1441,9 @@ let cur = angles[Math.floor(Math.random()*angles.length)];
 })();
 </script>
 
-  <div class="overlay" id="examOverlay" aria-hidden="true">
-    <div class="panel" role="dialog" aria-modal="true" aria-labelledby="examDialogTitle">
-      <div class="bar">
-        <div class="ttl" id="examDialogTitle">Зачёт</div>
-        <button class="ghost" id="btnExamClose">Закрыть зачёт</button>
-      </div>
-      <iframe id="examFrame" title="Зачёт"></iframe>
-    </div>
-  </div>
-
 <div class="brand-shell"><footer class="site-footer"><span class="shimorin-wordmark" aria-label="SHIMORINMATH"><span>SHIMORIN</span><span class="wordmark-accent">MATH</span></span></footer></div>
 </body>
 
-<script>
-(() => {
-  const btnExam = document.getElementById('btnModeExam');
-  const overlay = document.getElementById('examOverlay');
-  const frame = document.getElementById('examFrame');
-  const closeBtn = document.getElementById('btnExamClose');
 
-  const EXAM_PAGE = "./unit-circle-exam.html";
-
-  function openExam() {
-    // keep base modes untouched; just open overlay
-    overlay.classList.add('show');
-    overlay.setAttribute('aria-hidden','false');
-    // Closing the window must not leave a hidden timed exam running.
-    frame.src = EXAM_PAGE;
-    closeBtn.focus();
-  }
-
-  function closeExam() {
-    overlay.classList.remove('show');
-    overlay.setAttribute('aria-hidden','true');
-    frame.src = 'about:blank';
-    btnExam?.focus();
-  }
-
-  btnExam?.addEventListener('click', () => {
-    openExam();
-  });
-
-  closeBtn?.addEventListener('click', closeExam);
-  overlay?.addEventListener('click', (e) => {
-    if (e.target === overlay) closeExam();
-  });
-  window.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && overlay.classList.contains('show')) closeExam();
-  });
-})();
-</script>
 
 </html>
