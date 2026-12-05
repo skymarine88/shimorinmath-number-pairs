@@ -19,8 +19,8 @@
   --border-strong: #3A4C63;
   --blue: #2563EB;
   --blue-hover: #1D4ED8;
-  --violet: #6D4ACB;
-  --violet-soft: rgba(109, 74, 203, 0.18);
+  --violet: #E06357;
+  --violet-soft: rgba(224, 99, 87, 0.18);
   --success: #16A34A;
   --success-soft: rgba(22, 163, 74, 0.13);
   --error: #DC2626;
@@ -157,9 +157,9 @@ input:focus-visible {
 .level-badge {
   flex: 0 0 auto;
   padding: 7px 12px;
-  border: 1px solid rgba(109, 74, 203, 0.58);
+  border: 1px solid rgba(224, 99, 87, 0.58);
   border-radius: 999px;
-  color: #DAD0FF;
+  color: #943F35;
   background: var(--violet-soft);
   font-size: 14px;
   font-weight: 600;
@@ -211,7 +211,7 @@ input:focus-visible {
 }
 
 .mode-tab.is-active .tab-number {
-  color: #C8B8FF;
+  color: #B34C41;
 }
 
 .progress-panel {
@@ -276,8 +276,8 @@ input:focus-visible {
 }
 
 .progress-count.is-active {
-  border-color: rgba(139, 111, 234, 0.55);
-  color: #D8D0FF;
+  border-color: rgba(224, 99, 87, 0.55);
+  color: #943F35;
 }
 
 .task-status-list {
@@ -324,13 +324,13 @@ input:focus-visible {
 }
 
 .task-status-item.is-active {
-  border-color: rgba(139, 111, 234, 0.72);
-  color: #EEE9FF;
-  background: rgba(139, 111, 234, 0.23);
+  border-color: rgba(224, 99, 87, 0.72);
+  color: #FFF1EE;
+  background: rgba(224, 99, 87, 0.23);
 }
 
 .task-status-item.is-current {
-  box-shadow: 0 0 0 2px #BDAEFF;
+  box-shadow: 0 0 0 2px #E06357;
 }
 
 .workspace {
@@ -362,7 +362,7 @@ input:focus-visible {
 
 .eyebrow {
   margin: 0 0 4px;
-  color: #BDAEFF;
+  color: #E06357;
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.12em;
@@ -479,9 +479,9 @@ button.point-node:hover::before {
 .point-node.has-series::before {
   width: 18px;
   height: 18px;
-  border-color: var(--point-border, #C8B8FF);
+  border-color: var(--point-border, #B34C41);
   background: var(--point-fill, var(--violet));
-  box-shadow: 0 0 0 5px var(--point-glow, rgba(109, 74, 203, 0.18));
+  box-shadow: 0 0 0 5px var(--point-glow, rgba(224, 99, 87, 0.18));
 }
 
 .point-node.is-locked {
@@ -514,7 +514,7 @@ button.point-node:hover::before {
 }
 
 .legend-dot.selected {
-  border-color: #C8B8FF;
+  border-color: #B34C41;
   background: var(--violet);
 }
 
@@ -545,7 +545,7 @@ button.point-node:hover::before {
 }
 
 .task-type {
-  color: #BDAEFF;
+  color: #E06357;
 }
 
 .task-id {
@@ -1060,7 +1060,7 @@ math {
 
 
 /* Integrated SHIMORINMATH light workspace; original geometry and state retained. */
-:root{color-scheme:light;--bg:#FFFFFF;--elevated:#FFFFFF;--interactive:#F4F6F8;--text:#2B3038;--secondary:#667085;--muted:#667085;--border:#D9E0E8;--border-strong:#AAB4C2;--blue:#2563EB;--blue-hover:#1D4ED8;--violet:#6D4ACB;--violet-soft:#F3EEFC;--shadow:none}
+:root{color-scheme:light;--bg:#FFFFFF;--elevated:#FFFFFF;--interactive:#F4F6F8;--text:#2B3038;--secondary:#667085;--muted:#667085;--border:#D9E0E8;--border-strong:#AAB4C2;--blue:#2563EB;--blue-hover:#1D4ED8;--violet:#E06357;--violet-soft:#FFF1EE;--shadow:none}
 html,body{background:#fff;color:var(--text)}
 .brand-shell{width:min(100%,1320px);padding-inline:clamp(16px,3vw,32px);margin-inline:auto}
 .brand-shell .site-header{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:94px;border-bottom:1px solid #E8E9ED}
@@ -1069,19 +1069,19 @@ html,body{background:#fff;color:var(--text)}
 .app-shell{width:min(1240px,calc(100% - 32px));padding:24px 0 32px}
 .page-title{font-size:clamp(26px,3vw,32px);font-weight:700;letter-spacing:-.65px;margin:0}
 .page-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:16px}
-.mode-tab.is-active{background:#F3EEFC;color:#493395;border-color:#6D4ACB}
-.mode-tab.is-active .tab-number,.task-type,.eyebrow{color:#5940AB}
+.mode-tab.is-active{background:#FFF1EE;color:#943F35;border-color:#E06357}
+.mode-tab.is-active .tab-number,.task-type,.eyebrow{color:#943F35}
 .progress-panel{background:#fff;padding:16px}
 .progress-counts .trainer-score{border:0;font-size:14px}
 .progress-counts .trainer-score strong{color:inherit}
-.progress-count.is-active{color:#5940AB;background:#F3EEFC;border-color:#D7CAFA}
+.progress-count.is-active{color:#943F35;background:#FFF1EE;border-color:#F1B9B2}
 .progress-count.is-idle{color:#667085;background:#F4F6F8}
 .task-status-item{width:44px;height:44px;background:#F4F6F8;color:#667085}
-.task-status-item.is-active{background:#F3EEFC;color:#5940AB;border-color:#6D4ACB}
+.task-status-item.is-active{background:#FFF1EE;color:#943F35;border-color:#E06357}
 .task-status-item.is-correct{background:#EDF7EF;color:#16653B;border-color:#16A34A}
 .task-status-item.is-incorrect{background:#FFF0F0;color:#A32934;border-color:#DC2626}
 .task-status-item:hover{color:#2B3038}
-.task-status-item.is-current{box-shadow:0 0 0 2px #6D4ACB}
+.task-status-item.is-current{box-shadow:0 0 0 2px #E06357}
 .task-panel,.circle-panel{box-shadow:none;background:#fff;border:1px solid #E4E8ED}
 .circle-stage{container-type:inline-size}
 .unit-circle{fill:#FBFCFD;stroke:#687484}
@@ -1089,7 +1089,7 @@ html,body{background:#fff;color:var(--text)}
 .point-node{width:min(44px,8cqw);height:min(44px,8cqw)}
 .point-node::before{background:#fff;border-color:#748196}
 button.point-node:hover::before{border-color:#2B3038}
-.point-node.is-selected::before,.point-node.is-highlighted::before,.point-node.has-series::before{border-color:var(--point-border,#5940AB);background:var(--point-fill,#6D4ACB);box-shadow:none}
+.point-node.is-selected::before,.point-node.is-highlighted::before,.point-node.has-series::before{border-color:var(--point-border,#943F35);background:var(--point-fill,#E06357);box-shadow:none}
 .circle-legend{color:#667085}
 .task-meta{margin-bottom:16px}
 .task-copy{min-height:0}
@@ -1115,10 +1115,11 @@ button.point-node:hover::before{border-color:#2B3038}
 .theory-dialog::backdrop{background:rgba(22,30,42,.48)}
 .theory-dialog h2{font-size:24px}.theory-dialog p{margin:0 0 16px}.theory-dialog math{font-size:22px}
 .theory-dialog .button{width:100%;margin-top:8px}
-:focus-visible{outline:3px solid #6D4ACB;outline-offset:3px}
+:focus-visible{outline:3px solid #E06357;outline-offset:3px}
 @media(max-width:940px){.workspace{display:grid;grid-template-columns:minmax(0,1fr)}.task-panel{display:contents}.task-meta{display:none}.task-copy{grid-row:1}.circle-panel{grid-row:2;order:0}.formula-editor{grid-row:3;margin-top:0}.feedback{grid-row:4;margin-top:0}.task-actions{grid-row:5;padding-top:0}.task-copy h2{margin-bottom:8px}.task-instruction{margin-bottom:0}.circle-stage{width:min(100%,390px)}}
 @media(max-width:640px){.app-shell{width:calc(100% - 24px);padding-top:16px}.brand-shell .site-header{min-height:78px}.section-back{font-size:12px}.page-heading{gap:8px}.page-heading .button{padding:8px 12px}.task-status-item{flex-basis:44px}.math-prompt{font-size:28px}.math-prompt.is-list{font-size:22px}.task-actions{grid-template-columns:1fr 1fr}.task-actions .button-primary{grid-column:auto}.progress-heading{gap:8px}.circle-panel{padding:12px 8px}.circle-panel h1{font-size:18px}.selection-count{font-size:12px}.keyboard button{min-height:44px}.mode-tab{font-size:14px}.page-title{font-size:24px}}
 
+.button-primary{background:#B34C41;color:#fff}.button-primary:hover:not(:disabled){background:#943F35}.task-status-item.is-active{background:#FFF1EE;color:#943F35;border-color:#E06357}.keyboard-row-numbers{grid-template-columns:repeat(7,minmax(0,1fr))}
 </style>
 </head>
 <body>
@@ -1149,8 +1150,8 @@ button.point-node:hover::before{border-color:#2B3038}
         <div class="progress-counts" aria-label="Результаты раздела">
           <span class="trainer-score trainer-score--correct"><span aria-hidden="true">🔥</span> Верно · <strong id="correctCount">0</strong></span>
           <span class="trainer-score trainer-score--incorrect"><span aria-hidden="true">💩</span> Ошибки · <strong id="incorrectCount">0</strong></span>
-          <span class="progress-count is-active">В работе: <strong id="activeCount">0</strong></span>
-          <span class="progress-count is-idle">Не начато: <strong id="idleCount">12</strong></span>
+          <strong id="activeCount" hidden>0</strong>
+          <strong id="idleCount" hidden>0</strong>
         </div>
       </div>
       <nav id="taskStatusList" class="task-status-list" aria-label="Переход между заданиями раздела"></nav>
@@ -1274,8 +1275,8 @@ button.point-node:hover::before{border-color:#2B3038}
   var PI = Math.PI;
   var TWO_PI = 2 * PI;
   var MODE_ORDER = ["points", "formula", "combine"];
-  var SERIES_COLORS = ["#8B6FEA", "#22B8CF", "#F59E0B"];
-  var SERIES_GLOWS = ["rgba(139, 111, 234, 0.24)", "rgba(34, 184, 207, 0.24)", "rgba(245, 158, 11, 0.24)"];
+  var SERIES_COLORS = ["#E06357", "#22B8CF", "#F59E0B"];
+  var SERIES_GLOWS = ["rgba(224, 99, 87, 0.24)", "rgba(34, 184, 207, 0.24)", "rgba(245, 158, 11, 0.24)"];
 
   function f(n, d) {
     return n / (d || 1);
@@ -2055,7 +2056,7 @@ button.point-node:hover::before{border-color:#2B3038}
       return;
     }
     addLegendItem("доступная точка", "", false);
-    addLegendItem(state.mode === "formula" ? "заданная точка" : "выбранная точка", "#6D4ACB", false);
+    addLegendItem(state.mode === "formula" ? "заданная точка" : "выбранная точка", "#E06357", false);
   }
 
   function updateSelectionCount() {
@@ -2328,8 +2329,8 @@ button.point-node:hover::before{border-color:#2B3038}
         : status === "incorrect"
           ? "есть ошибка"
           : status === "active"
-            ? "в работе"
-            : "не начато";
+            ? "открыто"
+            : "без ответа";
       item.className = "task-status-item is-" + status;
       item.type = "button";
       item.setAttribute("aria-label", "Открыть задание " + tasks[state.mode][index].id + ": " + stateLabel);
@@ -2346,7 +2347,7 @@ button.point-node:hover::before{border-color:#2B3038}
     });
     elements.taskStatusList.setAttribute(
       "aria-label",
-      "Заданий: " + total + ". Верно: " + counts.correct + ". Ошибочных проверок: " + state.wrongAttempts[state.mode] + ". В работе: " + counts.active + ". Не начато: " + counts.idle + "."
+      "Заданий: " + total + ". Верно: " + counts.correct + ". Ошибочных проверок: " + state.wrongAttempts[state.mode] + "."
     );
   }
 
