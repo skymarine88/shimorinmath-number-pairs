@@ -1,0 +1,2712 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#FFFFFF">
+  <meta name="description" content="Интерактивный тренажёр Шиморина Б.В.: числовая окружность, наборы точек и общие формулы.">
+  <title>Зачёт · Числовая окружность · SHIMORINMATH</title>
+  <link rel="icon" href="../../SHIMORINMATH_Favicon.svg"><link rel="stylesheet" href="../../catalog.css"><link rel="stylesheet" href="../../catalog-identity.css"><link rel="stylesheet" href="../../brand-details.css"><link rel="stylesheet" href="../../trainer-scores.css"><script defer src="../../brand-motion.js"></script><style>
+:root {
+  color-scheme: dark;
+  --bg: #08111F;
+  --elevated: #101C2C;
+  --interactive: #16243A;
+  --text: #F8FAFC;
+  --secondary: #A9B4C4;
+  --muted: #748196;
+  --border: #263548;
+  --border-strong: #3A4C63;
+  --blue: #2563EB;
+  --blue-hover: #1D4ED8;
+  --violet: #E06357;
+  --violet-soft: rgba(224, 99, 87, 0.18);
+  --success: #16A34A;
+  --success-soft: rgba(22, 163, 74, 0.13);
+  --error: #DC2626;
+  --error-soft: rgba(220, 38, 38, 0.13);
+  --warning: #D97706;
+  --shadow: 0 24px 80px rgba(0, 0, 0, 0.22);
+  --ui: Manrope, Inter, Arial, sans-serif;
+  --math: "STIX Two Math", "Cambria Math", serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-width: 320px;
+  background: var(--bg);
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--text);
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.018) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.018) 1px, transparent 1px),
+    var(--bg);
+  background-size: 32px 32px;
+  font-family: var(--ui);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible,
+input:focus-visible {
+  outline: 3px solid rgba(37, 99, 235, 0.62);
+  outline-offset: 3px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.topbar {
+  min-height: 72px;
+  padding: 12px clamp(16px, 4vw, 48px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  border-bottom: 1px solid var(--border);
+  background: rgba(8, 17, 31, 0.9);
+}
+
+.brand {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand-mark {
+  width: 52px;
+  height: 52px;
+  flex: 0 0 52px;
+  display: grid;
+  place-items: center;
+  overflow: visible;
+}
+
+.brand-mark img {
+  display: block;
+  width: 48px;
+  height: 48px;
+  filter: brightness(0) invert(1);
+  transform-origin: 50% 50%;
+}
+
+.brand-mark img.logo-turn {
+  animation: logo-quantifier 8000ms linear infinite;
+}
+
+@keyframes logo-quantifier {
+  0% {
+    transform: rotate(0deg);
+    animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  7.5% {
+    transform: rotate(-90deg);
+    animation-timing-function: linear;
+  }
+  18.75% {
+    transform: rotate(-90deg);
+    animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  26.25% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+.brand-copy {
+  min-width: 0;
+  display: grid;
+  gap: 1px;
+}
+
+.author-name {
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  line-height: 1.2;
+}
+
+.product-name {
+  overflow: hidden;
+  color: var(--secondary);
+  font-size: 13px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.level-badge {
+  flex: 0 0 auto;
+  padding: 7px 12px;
+  border: 1px solid rgba(224, 99, 87, 0.58);
+  border-radius: 999px;
+  color: #943F35;
+  background: var(--violet-soft);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.app-shell {
+  width: min(1240px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: 24px 0 32px;
+}
+
+.mode-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.mode-tab {
+  min-height: 52px;
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  color: var(--secondary);
+  background: var(--elevated);
+  cursor: pointer;
+  transition: border-color 160ms ease, color 160ms ease, background 160ms ease;
+}
+
+.mode-tab:hover {
+  color: var(--text);
+  border-color: var(--border-strong);
+}
+
+.mode-tab.is-active {
+  color: var(--text);
+  border-color: var(--violet);
+  background: var(--violet-soft);
+}
+
+.tab-number {
+  color: var(--muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+}
+
+.mode-tab.is-active .tab-number {
+  color: #B34C41;
+}
+
+.progress-panel {
+  margin-bottom: 16px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: rgba(16, 28, 44, 0.82);
+}
+
+.progress-heading {
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.progress-copy {
+  min-width: 0;
+  display: grid;
+  gap: 1px;
+  color: var(--secondary);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.progress-copy #modeLabel {
+  color: var(--text);
+  font-size: 15px;
+}
+
+.progress-counts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.progress-count {
+  padding: 5px 9px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--secondary);
+  background: var(--bg);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.progress-count strong {
+  color: var(--text);
+}
+
+.progress-count.is-correct {
+  border-color: rgba(22, 163, 74, 0.5);
+  color: #9DE0B1;
+}
+
+.progress-count.is-incorrect {
+  border-color: rgba(220, 38, 38, 0.5);
+  color: #FFB4B4;
+}
+
+.progress-count.is-active {
+  border-color: rgba(224, 99, 87, 0.55);
+  color: #943F35;
+}
+
+.task-status-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.task-status-item {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: #66758A;
+  background: #0C1726;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 160ms ease, color 160ms ease, background 160ms ease, box-shadow 160ms ease;
+}
+
+.task-status-item:hover {
+  border-color: #7F8FA6;
+  color: var(--text);
+}
+
+.task-status-item:active {
+  background: #1B2C45;
+}
+
+.task-status-item.is-correct {
+  border-color: rgba(22, 163, 74, 0.72);
+  color: #D8F7E1;
+  background: rgba(22, 163, 74, 0.24);
+}
+
+.task-status-item.is-incorrect {
+  border-color: rgba(220, 38, 38, 0.72);
+  color: #FFE0E0;
+  background: rgba(220, 38, 38, 0.23);
+}
+
+.task-status-item.is-active {
+  border-color: rgba(224, 99, 87, 0.72);
+  color: #FFF1EE;
+  background: rgba(224, 99, 87, 0.23);
+}
+
+.task-status-item.is-current {
+  box-shadow: 0 0 0 2px #E06357;
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(440px, 1.08fr) minmax(380px, 0.92fr);
+  gap: 16px;
+  align-items: stretch;
+}
+
+.circle-panel,
+.task-panel {
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--elevated);
+  box-shadow: var(--shadow);
+}
+
+.circle-panel {
+  padding: 20px;
+}
+
+.panel-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.eyebrow {
+  margin: 0 0 4px;
+  color: #E06357;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+h1,
+h2,
+p {
+  margin-top: 0;
+}
+
+h1 {
+  margin-bottom: 0;
+  font-size: clamp(20px, 2vw, 24px);
+  line-height: 1.25;
+}
+
+h2 {
+  margin-bottom: 12px;
+  font-size: clamp(20px, 2.2vw, 26px);
+  line-height: 1.28;
+}
+
+.selection-count {
+  flex: 0 0 auto;
+  padding: 6px 10px;
+  border-radius: 8px;
+  color: var(--secondary);
+  background: var(--interactive);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.circle-stage {
+  position: relative;
+  width: min(100%, 520px);
+  aspect-ratio: 1;
+  margin: 8px auto 0;
+}
+
+.circle-drawing,
+.point-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.axis {
+  stroke: var(--muted);
+  stroke-width: 1.6;
+}
+
+.unit-circle {
+  fill: rgba(8, 17, 31, 0.44);
+  stroke: #D9E0E8;
+  stroke-width: 2.2;
+}
+
+.origin {
+  fill: var(--muted);
+}
+
+.axis-label {
+  font-family: var(--math);
+  font-size: 18px;
+  font-style: italic;
+}
+
+.axis-label {
+  fill: var(--muted);
+}
+
+.point-node {
+  --x: 50%;
+  --y: 50%;
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  transform: translate(-50%, -50%);
+}
+
+button.point-node {
+  cursor: pointer;
+}
+
+.point-node::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  border: 2px solid #AAB4C2;
+  border-radius: 50%;
+  background: var(--bg);
+  transition: width 160ms ease, height 160ms ease, border-color 160ms ease, background 160ms ease;
+}
+
+button.point-node:hover::before {
+  width: 16px;
+  height: 16px;
+  border-color: #F8FAFC;
+}
+
+.point-node.is-selected::before,
+.point-node.is-highlighted::before,
+.point-node.has-series::before {
+  width: 18px;
+  height: 18px;
+  border-color: var(--point-border, #B34C41);
+  background: var(--point-fill, var(--violet));
+  box-shadow: 0 0 0 5px var(--point-glow, rgba(224, 99, 87, 0.18));
+}
+
+.point-node.is-locked {
+  pointer-events: none;
+}
+
+.circle-legend {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.circle-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.circle-legend span.is-muted {
+  opacity: 0.42;
+}
+
+.legend-dot {
+  width: 10px;
+  height: 10px;
+  border: 2px solid #AAB4C2;
+  border-radius: 50%;
+}
+
+.legend-dot.selected {
+  border-color: #B34C41;
+  background: var(--violet);
+}
+
+.legend-dot.is-series {
+  border-color: var(--legend-color);
+  background: var(--legend-color);
+}
+
+.task-panel {
+  padding: clamp(20px, 3vw, 32px);
+  display: flex;
+  flex-direction: column;
+}
+
+.task-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.task-type,
+.task-id {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+.task-type {
+  color: #E06357;
+}
+
+.task-id {
+  padding: 6px 9px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--secondary);
+  background: var(--interactive);
+}
+
+.task-copy {
+  min-height: 176px;
+}
+
+.math-prompt {
+  min-height: 64px;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  overflow-x: auto;
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  background: var(--bg);
+  font-family: var(--math);
+  font-size: clamp(20px, 2.4vw, 28px);
+  white-space: nowrap;
+}
+
+.math-prompt.is-list {
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 9px;
+  white-space: normal;
+}
+
+.formula-line {
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.formula-line.is-series-line {
+  min-height: 42px;
+  padding: 7px 9px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  transition: opacity 160ms ease, border-color 160ms ease, background 160ms ease;
+}
+
+.formula-line.is-series-line.is-active {
+  border-color: var(--series-color);
+  background: color-mix(in srgb, var(--series-color) 13%, transparent);
+}
+
+.formula-line.is-series-line.is-complete {
+  border-color: color-mix(in srgb, var(--series-color) 42%, transparent);
+  background: color-mix(in srgb, var(--series-color) 8%, transparent);
+}
+
+.formula-line.is-series-line.is-incorrect {
+  border-color: rgba(220, 38, 38, 0.72);
+  background: rgba(220, 38, 38, 0.12);
+}
+
+.formula-line.is-series-line.is-incorrect .series-state {
+  color: #FFB4B4;
+}
+
+.formula-line.is-series-line.is-pending {
+  opacity: 0.46;
+}
+
+.series-swatch {
+  width: 10px;
+  height: 10px;
+  flex: 0 0 10px;
+  border-radius: 50%;
+  background: var(--series-color);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--series-color) 18%, transparent);
+}
+
+.formula-body {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  overflow-x: auto;
+}
+
+.series-state {
+  margin-left: auto;
+  color: var(--series-color);
+  font-family: var(--ui);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+math {
+  font-family: var(--math);
+}
+
+.task-instruction {
+  margin: 12px 0 0;
+  color: var(--secondary);
+  font-size: 14px;
+}
+
+.formula-editor {
+  margin-top: 12px;
+}
+
+.formula-editor label {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--secondary);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.formula-input-wrap {
+  height: 54px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  background: var(--bg);
+  font-family: var(--math);
+  font-size: 21px;
+}
+
+.formula-input-wrap:focus-within {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18);
+}
+
+.formula-input-wrap > span {
+  padding-left: 14px;
+  color: var(--secondary);
+}
+
+.formula-input-wrap input {
+  min-width: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0 14px 0 0;
+  border: 0;
+  outline: 0;
+  color: var(--text);
+  background: transparent;
+  font-family: var(--math);
+  font-size: 21px;
+}
+
+.formula-input-wrap input::placeholder {
+  color: #536176;
+}
+
+.formula-preview {
+  min-height: 52px;
+  margin-top: 8px;
+  padding: 8px 12px;
+  display: flex;
+  align-items: center;
+  border-radius: 10px;
+  color: var(--text);
+  background: var(--interactive);
+  font-family: var(--math);
+  font-size: 22px;
+}
+
+.preview-placeholder {
+  color: var(--muted);
+  font-family: var(--ui);
+  font-size: 13px;
+}
+
+.keyboard {
+  margin-top: 12px;
+  display: grid;
+  gap: 8px;
+}
+
+.keyboard-row {
+  display: grid;
+  gap: 8px;
+}
+
+.keyboard-row-main {
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+}
+
+.keyboard-row-patterns {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.keyboard-row-numbers {
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+}
+
+.keyboard button {
+  min-width: 0;
+  min-height: 46px;
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  background: var(--interactive);
+  font-family: var(--math);
+  font-size: 18px;
+  cursor: pointer;
+}
+
+.keyboard button:hover {
+  border-color: var(--border-strong);
+  background: #1B2C45;
+}
+
+.feedback {
+  margin-top: 16px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  color: var(--secondary);
+  font-size: 14px;
+}
+
+.feedback.is-success {
+  border-color: rgba(22, 163, 74, 0.52);
+  color: #B7EAC6;
+  background: var(--success-soft);
+}
+
+.feedback.is-error {
+  border-color: rgba(220, 38, 38, 0.5);
+  color: #FFC0C0;
+  background: var(--error-soft);
+}
+
+.feedback.is-hint {
+  border-color: rgba(217, 119, 6, 0.5);
+  color: #F6D6A7;
+  background: rgba(217, 119, 6, 0.1);
+}
+
+.task-actions {
+  margin-top: auto;
+  padding-top: 20px;
+  display: grid;
+  grid-template-columns: auto auto minmax(132px, 1fr);
+  gap: 8px;
+}
+
+.button {
+  min-height: 48px;
+  padding: 10px 16px;
+  border-radius: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 160ms ease, border-color 160ms ease, opacity 160ms ease;
+}
+
+.button:disabled {
+  cursor: not-allowed;
+  opacity: 0.48;
+}
+
+.button-primary {
+  border: 1px solid var(--blue);
+  color: #fff;
+  background: var(--blue);
+}
+
+.button-primary:hover:not(:disabled) {
+  border-color: var(--blue-hover);
+  background: var(--blue-hover);
+}
+
+.button-secondary {
+  border: 1px solid var(--border-strong);
+  color: var(--text);
+  background: var(--interactive);
+}
+
+.button-secondary:hover:not(:disabled) {
+  background: #1B2C45;
+}
+
+.button-ghost {
+  border: 1px solid transparent;
+  color: var(--secondary);
+  background: transparent;
+}
+
+.button-ghost:hover:not(:disabled) {
+  color: var(--text);
+  border-color: var(--border);
+}
+
+.footer-note {
+  margin: 20px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  padding: 20px;
+  display: grid;
+  place-items: center;
+  background: rgba(3, 8, 15, 0.78);
+}
+
+.completion-card {
+  width: min(100%, 480px);
+  padding: 32px;
+  border: 1px solid var(--border-strong);
+  border-radius: 24px;
+  background: var(--elevated);
+  box-shadow: 0 32px 100px rgba(0, 0, 0, 0.48);
+}
+
+.completion-card h2 {
+  font-size: 28px;
+}
+
+.completion-card p:not(.eyebrow) {
+  color: var(--secondary);
+}
+
+.completion-actions {
+  margin-top: 24px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+@media (max-width: 940px) {
+  .workspace {
+    grid-template-columns: 1fr;
+  }
+
+  .circle-panel {
+    order: 1;
+  }
+
+  .task-panel {
+    order: 0;
+  }
+
+  .task-copy {
+    min-height: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .topbar {
+    min-height: 64px;
+    padding: 8px 16px;
+  }
+
+  .brand-mark {
+    width: 48px;
+    height: 48px;
+    flex-basis: 48px;
+  }
+
+  .brand-mark img {
+    width: 44px;
+    height: 44px;
+  }
+
+  .author-name {
+    font-size: 17px;
+  }
+
+  .product-name {
+    font-size: 12px;
+  }
+
+  .app-shell {
+    width: min(100% - 20px, 1240px);
+    padding-top: 12px;
+  }
+
+  .mode-tabs {
+    gap: 6px;
+  }
+
+  .progress-panel {
+    padding: 12px;
+  }
+
+  .progress-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .progress-counts {
+    justify-content: flex-start;
+  }
+
+  .task-status-list {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding: 2px;
+    scrollbar-width: thin;
+  }
+
+  .task-status-item {
+    flex: 0 0 34px;
+  }
+
+  .mode-tab {
+    min-height: 48px;
+    padding: 8px 6px;
+    gap: 5px;
+    font-size: 12px;
+  }
+
+  .tab-number {
+    display: none;
+  }
+
+  .workspace {
+    gap: 10px;
+  }
+
+  .task-panel,
+  .circle-panel {
+    border-radius: 12px;
+    box-shadow: none;
+  }
+
+  .task-panel {
+    padding: 18px 16px;
+  }
+
+  .circle-panel {
+    padding: 16px 8px;
+  }
+
+  .task-meta {
+    margin-bottom: 18px;
+  }
+
+  .math-prompt {
+    min-height: 58px;
+    padding: 12px;
+    font-size: 20px;
+  }
+
+  .task-actions {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .task-actions .button-primary {
+    grid-column: 1 / -1;
+  }
+
+  .keyboard-row-main {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .keyboard-row-patterns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .keyboard-row-numbers {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .circle-stage {
+    width: min(100%, 390px);
+  }
+
+  .circle-legend {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .completion-actions {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+
+  .brand-mark img.logo-turn {
+    animation: none !important;
+    transform: rotate(0deg);
+  }
+}
+
+
+/* Integrated SHIMORINMATH light workspace; original geometry and state retained. */
+:root{color-scheme:light;--bg:#FFFFFF;--elevated:#FFFFFF;--interactive:#F4F6F8;--text:#2B3038;--secondary:#667085;--muted:#667085;--border:#D9E0E8;--border-strong:#AAB4C2;--blue:#2563EB;--blue-hover:#1D4ED8;--violet:#E06357;--violet-soft:#FFF1EE;--shadow:none}
+html,body{background:#fff;color:var(--text)}
+.brand-shell{width:min(100%,1320px);padding-inline:clamp(16px,3vw,32px);margin-inline:auto}
+.brand-shell .site-header{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:94px;border-bottom:1px solid #E8E9ED}
+.section-back{color:#667085;text-decoration:none;font-size:14px;white-space:nowrap}
+.section-back:hover{color:#B34C41}
+.app-shell{width:min(1240px,calc(100% - 32px));padding:24px 0 32px}
+.page-title{font-size:clamp(26px,3vw,32px);font-weight:700;letter-spacing:-.65px;margin:0}
+.page-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:16px}
+.mode-tab.is-active{background:#FFF1EE;color:#943F35;border-color:#E06357}
+.mode-tab.is-active .tab-number,.task-type,.eyebrow{color:#943F35}
+.progress-panel{background:#fff;padding:16px}
+.progress-counts .trainer-score{border:0;font-size:14px}
+.progress-counts .trainer-score strong{color:inherit}
+.progress-count.is-active{color:#943F35;background:#FFF1EE;border-color:#F1B9B2}
+.progress-count.is-idle{color:#667085;background:#F4F6F8}
+.task-status-item{width:44px;height:44px;background:#F4F6F8;color:#667085}
+.task-status-item.is-active{background:#FFF1EE;color:#943F35;border-color:#E06357}
+.task-status-item.is-correct{background:#EDF7EF;color:#16653B;border-color:#16A34A}
+.task-status-item.is-incorrect{background:#FFF0F0;color:#A32934;border-color:#DC2626}
+.task-status-item:hover{color:#2B3038}
+.task-status-item.is-current{box-shadow:0 0 0 2px #E06357}
+.task-panel,.circle-panel{box-shadow:none;background:#fff;border:1px solid #E4E8ED}
+.circle-stage{container-type:inline-size}
+.unit-circle{fill:#FBFCFD;stroke:#687484}
+.axis{stroke:#9BA6B3}
+.point-node{width:min(44px,8cqw);height:min(44px,8cqw)}
+.point-node::before{background:#fff;border-color:#748196}
+button.point-node:hover::before{border-color:#2B3038}
+.point-node.is-selected::before,.point-node.is-highlighted::before,.point-node.has-series::before{border-color:var(--point-border,#943F35);background:var(--point-fill,#E06357);box-shadow:none}
+.circle-legend{color:#667085}
+.task-meta{margin-bottom:16px}
+.task-copy{min-height:0}
+.math-prompt{background:#F7F8FA;border-color:#E4E8ED;font-size:clamp(28px,3.2vw,40px);padding:16px}
+.math-prompt.is-list{font-size:clamp(22px,2.4vw,32px)}
+.formula-line.is-series-line{border-radius:8px}
+.series-state{color:#4B5563}
+.formula-line.is-series-line.is-incorrect .series-state{color:#A32934}
+.formula-line.is-series-line.is-pending{opacity:.68}
+.keyboard button:hover,.button-secondary:hover:not(:disabled){background:#EEF2F6}
+.formula-input-wrap input::placeholder{color:#667085}
+.feedback.is-success{background:#EDF7EF;color:#16653B}
+.feedback.is-error{background:#FFF0F0;color:#A32934}
+.feedback.is-hint{background:#FFFBEB;color:#92400E}
+.task-actions{grid-template-columns:auto minmax(132px,1fr)}
+.button{border-radius:12px}
+.button-primary{background:#2563EB;color:white}
+.button-primary:hover:not(:disabled){background:#1D4ED8}
+.button-ghost{border:1px solid #CED5DE;color:#2B3038}
+.completion-card{background:#fff;box-shadow:none}
+.dialog-backdrop{background:rgba(22,30,42,.48)}
+.theory-dialog{width:min(640px,calc(100% - 32px));max-height:85vh;overflow:auto;background:white;color:#2B3038;border:1px solid #D9E0E8;border-radius:16px;padding:24px}
+.theory-dialog::backdrop{background:rgba(22,30,42,.48)}
+.theory-dialog h2{font-size:24px}.theory-dialog p{margin:0 0 16px}.theory-dialog math{font-size:22px}
+.theory-dialog .button{width:100%;margin-top:8px}
+:focus-visible{outline:3px solid #E06357;outline-offset:3px}
+@media(max-width:940px){.workspace{display:grid;grid-template-columns:minmax(0,1fr)}.task-panel{display:contents}.task-meta{display:none}.task-copy{grid-row:1}.circle-panel{grid-row:2;order:0}.formula-editor{grid-row:3;margin-top:0}.feedback{grid-row:4;margin-top:0}.task-actions{grid-row:5;padding-top:0}.task-copy h2{margin-bottom:8px}.task-instruction{margin-bottom:0}.circle-stage{width:min(100%,390px)}}
+@media(max-width:640px){.app-shell{width:calc(100% - 24px);padding-top:16px}.brand-shell .site-header{min-height:78px}.section-back{font-size:12px}.page-heading{gap:8px}.page-heading .button{padding:8px 12px}.task-status-item{flex-basis:44px}.math-prompt{font-size:28px}.math-prompt.is-list{font-size:22px}.task-actions{grid-template-columns:1fr 1fr}.task-actions .button-primary{grid-column:auto}.progress-heading{gap:8px}.circle-panel{padding:12px 8px}.circle-panel h1{font-size:18px}.selection-count{font-size:12px}.keyboard button{min-height:44px}.mode-tab{font-size:14px}.page-title{font-size:24px}}
+
+.button-primary{background:#B34C41;color:#fff}.button-primary:hover:not(:disabled){background:#943F35}.task-status-item.is-active{background:#FFF1EE;color:#943F35;border-color:#E06357}.keyboard-row-numbers{grid-template-columns:repeat(7,minmax(0,1fr))}
+.assessment-card{max-width:920px;margin:0 auto 20px;border:1px solid #D9E0E8;border-radius:16px;padding:24px;display:grid;gap:12px;background:#fff}.assessment-card h2,.assessment-card p{margin:0}.assessment-card label{font-weight:600}.assessment-card input:not([type=checkbox]),.assessment-card select{min-height:44px;border:1px solid #AAB4C2;border-radius:8px;padding:8px 12px;color:#2B3038;background:#fff;font:inherit;width:100%}.assessment-card fieldset{border:1px solid #D9E0E8;border-radius:12px;display:grid;gap:10px;padding:12px 16px}.assessment-card fieldset label{display:flex;align-items:center;gap:10px;font-weight:500;min-height:32px}.assessment-card input[type=checkbox]{accent-color:#B34C41;width:20px;height:20px}.assessment-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.assessment-actions .button{min-height:44px;display:inline-flex;align-items:center;justify-content:center;text-align:center}.assessment-muted{color:#667085;font-size:14px}.assessment-bar{max-width:none;grid-template-columns:1fr auto auto;align-items:center;padding:12px 16px}.assessment-clock{display:block;font-size:24px;font-variant-numeric:tabular-nums}.assessment-bar .assessment-actions{justify-content:flex-end}.assessment-report-top{display:flex;justify-content:space-between;align-items:center;gap:16px}.assessment-grade{font-size:48px;font-weight:700;color:#943F35}.assessment-skill-row{border:1px solid #D9E0E8;border-radius:12px;padding:12px;display:grid;gap:6px}.assessment-meter{height:8px;background:#EEF2F6;border-radius:8px;overflow:hidden}.assessment-meter span{display:block;height:100%;background:#E06357}.assessment-detail{border-top:1px solid #D9E0E8;padding:12px 0;overflow-wrap:anywhere}.assessment-detail summary{cursor:pointer;font-weight:600}.assessment-detail p{margin:6px 0}.assessment-card summary{cursor:pointer}.assessment-series-recorded{font-size:12px}.assessment-card button:disabled{opacity:.5;cursor:not-allowed}.assessment-card #setupMessage:empty{display:none}@media(max-width:640px){.assessment-card{padding:16px}.assessment-bar{grid-template-columns:1fr auto}.assessment-bar .assessment-actions{grid-column:1/-1;justify-content:stretch}.assessment-bar .assessment-actions>*{flex:1}.assessment-actions>*{flex:1 1 140px}.assessment-card h2{font-size:22px}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}.series-state{font-size:12px}
+</style>
+</head>
+<body>
+  <div class="brand-shell"><header class="site-header"><div class="author-identity"><button class="logo-trigger" type="button" data-animated-logo aria-label="Анимировать логотип" style="--logo-size:52px"><img data-logo-mark src="../../brand-logo.svg" width="52" height="52" alt="SHIMORINMATH"></button><a class="author-copy" href="../../"><strong>Шиморин Б.В.</strong><small>Методические разработки</small></a></div><a class="section-back" href="../">← Тригонометрия</a></header></div>
+
+  <main class="app-shell"><div class="page-heading"><h1 class="page-title">Числовая окружность · Зачёт</h1><button type="button" class="button button-secondary" id="theoryButton" hidden>Теория</button></div>
+    <section id="assessmentSetup" class="assessment-card"><h2>Настройка зачёта</h2><p class="assessment-muted">Пилотная версия · 8 заданий на каждый выбранный навык.</p>
+<label for="assessmentMode">Режим</label><select id="assessmentMode"><option value="free">Зачёт без времени</option><option value="timed">Зачёт на время</option><option value="calibration">Калибровка преподавателем</option></select>
+<fieldset id="skillChoices"><legend>Проверяемые навыки</legend><label><input id="allSkills" type="checkbox" checked> Все навыки — комплексный зачёт</label><label><input type="checkbox" value="points" checked> Определение точек по формуле</label><label><input type="checkbox" value="formula" checked> Составление формулы по точкам</label><label><input type="checkbox" value="combine" checked> Объединение наборов точек</label></fieldset>
+<div id="timedSettings" hidden><label for="manualMinutes">Лимит на весь зачёт, минут (необязательно)</label><input id="manualMinutes" type="number" min="0.5" max="180" step="0.5" placeholder="По нормативу"><p id="normText" class="assessment-muted"></p></div>
+<label for="studentName">Имя (необязательно, только в отчёте)</label><input id="studentName" maxlength="100" autocomplete="off" placeholder="Имя и класс">
+<p id="setupSummary" class="assessment-muted"></p><div class="assessment-actions"><button class="button button-primary" id="startAssessment">Начать зачёт</button><button class="button button-secondary" id="shareSettings">Скопировать ссылку с настройками</button><a class="button button-ghost" href="../point-sets.html">Тренировка</a></div><p id="setupMessage" role="status"></p>
+<details><summary>Нормативы и калибровка</summary><div id="calibrationHistory"></div><div class="assessment-actions"><button class="button button-secondary" id="exportCalibration">Скачать данные калибровки</button><label class="button button-ghost" for="importCalibration">Импорт данных</label><input type="file" id="importCalibration" accept=".json,application/json" hidden></div></details></section>
+<section id="assessmentBar" class="assessment-card assessment-bar" hidden><div><strong id="assessmentPosition"></strong><p id="assessmentSkill" class="assessment-muted"></p></div><div><span id="assessmentClockLabel">Время</span><strong id="assessmentClock" class="assessment-clock">00:00</strong></div><div class="assessment-actions"><button id="skipAssessment" class="button button-ghost">Пропустить задание</button><button id="finishAssessment" class="button button-secondary">Завершить зачёт</button></div></section>
+<section id="assessmentReport" class="assessment-card" hidden aria-live="polite"></section>
+    <nav class="mode-tabs" hidden aria-label="Разделы тренажёра">
+      <button class="mode-tab is-active" type="button" data-mode="points">
+        <span class="tab-number">01</span>
+        По формуле
+      </button>
+      <button class="mode-tab" type="button" data-mode="formula">
+        <span class="tab-number">02</span>
+        По точкам
+      </button>
+      <button class="mode-tab" type="button" data-mode="combine">
+        <span class="tab-number">03</span>
+        Объединение
+      </button>
+    </nav>
+
+    <section hidden class="progress-panel" aria-label="Прогресс">
+      <div class="progress-heading">
+        <div class="progress-copy">
+          <span id="modeLabel">По формуле</span>
+          <span id="progressText">Задание 1 из 12</span>
+        </div>
+        <div class="progress-counts" aria-label="Результаты раздела">
+          <span class="trainer-score trainer-score--correct"><span aria-hidden="true">🔥</span> Верно · <strong id="correctCount">0</strong></span>
+          <span class="trainer-score trainer-score--incorrect"><span aria-hidden="true">💩</span> Ошибки · <strong id="incorrectCount">0</strong></span>
+          <strong id="activeCount" hidden>0</strong>
+          <strong id="idleCount" hidden>0</strong>
+        </div>
+      </div>
+      <nav id="taskStatusList" class="task-status-list" aria-label="Переход между заданиями раздела"></nav>
+    </section>
+
+    <section class="workspace" hidden>
+      <article class="circle-panel">
+        <div class="panel-heading">
+          <div>
+            
+            <h2 id="circleTitle" style="margin:0;font-size:18px">Отметьте все точки</h2>
+          </div>
+          <span id="selectionCount" class="selection-count">Выбрано: 0</span>
+        </div>
+
+        <div id="circleStage" class="circle-stage" aria-live="polite">
+          <svg class="circle-drawing" viewBox="0 0 520 520" aria-hidden="true">
+            <defs>
+              <marker id="axisArrow" markerWidth="8" markerHeight="8" refX="6.4" refY="4" orient="auto">
+                <path d="M0,0 L8,4 L0,8 Z" fill="#748196"></path>
+              </marker>
+            </defs>
+            <line x1="62" y1="260" x2="470" y2="260" class="axis" marker-end="url(#axisArrow)"></line>
+            <line x1="260" y1="458" x2="260" y2="50" class="axis" marker-end="url(#axisArrow)"></line>
+            <circle cx="260" cy="260" r="172" class="unit-circle"></circle>
+            <circle cx="260" cy="260" r="4" class="origin"></circle>
+            <text x="478" y="252" class="axis-label">x</text>
+            <text x="270" y="50" class="axis-label">y</text>
+          </svg>
+          <div id="pointLayer" class="point-layer"></div>
+        </div>
+
+        <div id="circleLegend" class="circle-legend">
+          <span><i class="legend-dot"></i> доступная точка</span>
+          <span><i class="legend-dot selected"></i> выбранная точка</span>
+        </div>
+      </article>
+
+      <article class="task-panel">
+        <div class="task-meta">
+          <span id="taskType" class="task-type">ФОРМУЛА → ТОЧКИ</span>
+          <span id="taskId" class="task-id">1.1</span>
+        </div>
+
+        <div class="task-copy">
+          <h2 id="taskTitle">Отметьте все точки, заданные формулой</h2>
+          <div id="taskPrompt" class="math-prompt" aria-label="Условие задачи"></div>
+          <p id="taskInstruction" class="task-instruction">Выберите точки на окружности и нажмите «Проверить».</p>
+        </div>
+
+        <section id="formulaEditor" class="formula-editor" hidden>
+          <label for="formulaInput">Общая формула</label>
+          <div class="formula-input-wrap">
+            <span aria-hidden="true">t =</span>
+            <input id="formulaInput" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Введите формулу">
+          </div>
+          <div id="formulaPreview" class="formula-preview" aria-live="polite">
+            <span class="preview-placeholder">Предпросмотр формулы</span>
+          </div>
+
+          <div class="keyboard" aria-label="Экранная математическая клавиатура">
+            <div class="keyboard-row keyboard-row-main">
+              <button type="button" data-key="π">π</button>
+              <button type="button" data-key="k">k</button>
+              <button type="button" data-key="n">n</button>
+              <button type="button" data-key="±">±</button>
+              <button type="button" data-key="(">(</button>
+              <button type="button" data-key=")">)</button>
+              <button type="button" data-key="^">xʸ</button>
+              <button type="button" data-key="/">a⁄b</button>
+            </div>
+            <div class="keyboard-row keyboard-row-patterns">
+              <button type="button" data-key="(-1)^k">(−1)ᵏ</button>
+              <button type="button" data-key="(-1)^(k+1)">(−1)ᵏ⁺¹</button>
+              <button type="button" data-key="πk">πk</button>
+              <button type="button" data-key="2πk">2πk</button>
+            </div>
+            <div class="keyboard-row keyboard-row-numbers">
+              <button type="button" data-key="1">1</button>
+              <button type="button" data-key="2">2</button>
+              <button type="button" data-key="3">3</button>
+              <button type="button" data-key="4">4</button>
+              <button type="button" data-key="5">5</button>
+              <button type="button" data-key="6">6</button><button type="button" data-key="7">7</button><button type="button" data-key="8">8</button><button type="button" data-key="9">9</button><button type="button" data-key="0">0</button>
+              <button type="button" data-key="+">+</button>
+              <button type="button" data-key="-">−</button>
+              <button type="button" data-action="backspace" aria-label="Удалить последний символ">⌫</button>
+            </div>
+          </div>
+        </section>
+
+        <div id="feedback" class="feedback" role="status" aria-live="polite" hidden></div>
+
+        <div class="task-actions">
+          <button id="hintButton" type="button" hidden>Подсказка</button>
+          <button id="clearButton" class="button button-ghost" type="button">Очистить</button>
+          <button id="checkButton" class="button button-primary" type="button">Проверить</button>
+        </div>
+      </article>
+    </section>
+
+    <footer class="site-footer"><span class="shimorin-wordmark" aria-label="SHIMORINMATH"><span>SHIMORIN</span><span class="wordmark-accent">MATH</span></span></footer>
+  </main>
+
+  <div id="completionDialog" class="dialog-backdrop" hidden>
+    <section class="completion-card" role="dialog" aria-modal="true" aria-labelledby="completionTitle">
+      <p class="eyebrow">Раздел завершён</p>
+      <h2 id="completionTitle">Все задания выполнены</h2>
+      <p id="completionText"></p>
+      <div class="completion-actions">
+        <button id="repeatButton" class="button button-secondary" type="button">Пройти ещё раз</button>
+        <button id="nextModeButton" class="button button-primary" type="button">Следующий раздел</button>
+      </div>
+    </section>
+  </div>
+
+  <dialog id="theoryDialog" class="theory-dialog" aria-labelledby="theoryTitle"><h2 id="theoryTitle">Числовая окружность: теория</h2><p>Параметр <math><mi>k</mi><mo>∈</mo><mi>ℤ</mi></math>. Углы, отличающиеся на целое число оборотов, задают одну точку: <math><mi>t</mi><mo>=</mo><mi>α</mi><mo>+</mo><mn>2</mn><mi>π</mi><mi>k</mi></math>.</p><p><strong>Равномерные наборы.</strong> Для m равноотстоящих точек шаг равен <math><mfrac><mrow><mn>2</mn><mi>π</mi></mrow><mi>m</mi></mfrac></math>. Выберите одну начальную точку α и прибавляйте этот шаг.</p><p><strong>Знак ±.</strong> Например, <math><mo>±</mo><mfrac><mi>π</mi><mn>6</mn></mfrac><mo>+</mo><mn>2</mn><mi>π</mi><mi>k</mi></math> задаёт две точки, симметричные относительно горизонтальной оси.</p><p><strong>«Мигающая единица».</strong> <math><msup><mrow><mo>(</mo><mo>−</mo><mn>1</mn><mo>)</mo></mrow><mi>k</mi></msup></math> равна 1 для чётных k и −1 для нечётных. Подставьте чётное и нечётное значения параметра, учитывая остальные слагаемые.</p><p><strong>Объединение.</strong> Отметьте точки каждой серии, затем найдите одну формулу, которая задаёт все полученные точки и не добавляет лишних.</p><p>Вводите формулы с π или pi, k или n, скобками, дробной чертой и степенью ^. Например, <math><mfrac><mi>π</mi><mn>4</mn></mfrac><mo>+</mo><mfrac><mrow><mi>π</mi><mi>k</mi></mrow><mn>2</mn></mfrac></math>. Критерий освоения: выполнены все три раздела без ошибочных проверок. Следующий шаг — общие решения тригонометрических уравнений.</p><form method="dialog"><button class="button button-primary">Закрыть</button></form></dialog><script src="assessment-engine.js"></script><script>
+(function () {
+  "use strict";
+
+  var PI = Math.PI;
+  var TWO_PI = 2 * PI;
+  var MODE_ORDER = ["points", "formula", "combine"];
+  var SERIES_COLORS = ["#E06357", "#22B8CF", "#F59E0B"];
+  var SERIES_GLOWS = ["rgba(224, 99, 87, 0.24)", "rgba(34, 184, 207, 0.24)", "rgba(245, 158, 11, 0.24)"];
+
+  function f(n, d) {
+    return n / (d || 1);
+  }
+
+  function grid(count, offset) {
+    var result = [];
+    var start = offset || 0;
+    for (var i = 0; i < count; i += 1) {
+      result.push(normalizeFactor(start + (2 * i) / count));
+    }
+    return result;
+  }
+
+  var STANDARD_POINTS = [
+    0,
+    f(1, 6), f(1, 4), f(1, 3),
+    f(1, 2),
+    f(2, 3), f(3, 4), f(5, 6),
+    1,
+    f(7, 6), f(5, 4), f(4, 3),
+    f(3, 2),
+    f(5, 3), f(7, 4), f(11, 6)
+  ];
+
+  var tasks = {
+    points: [
+      { id: "1.1", formula: "2πk", target: [0], candidates: STANDARD_POINTS, explanation: "При любом целом k получается начало отсчёта: t ≡ 0 (mod 2π)." },
+      { id: "1.2", formula: "π/2+πk", target: [f(1, 2), f(3, 2)], candidates: STANDARD_POINTS, explanation: "Шаг π переводит точку в диаметрально противоположную." },
+      { id: "1.3", formula: "πk", target: [0, 1], candidates: STANDARD_POINTS, explanation: "Чётные k дают 0, нечётные — π." },
+      { id: "1.4", formula: "±π/2+2πk", target: [f(1, 2), f(3, 2)], candidates: STANDARD_POINTS, explanation: "Знак ± задаёт две точки: π/2 и −π/2." },
+      { id: "1.5", formula: "±π/6+2πk", target: [f(1, 6), f(11, 6)], candidates: STANDARD_POINTS, explanation: "На одном обороте это точки π/6 и 11π/6." },
+      { id: "1.6", formula: "±π/3+πk", target: [f(1, 3), f(2, 3), f(4, 3), f(5, 3)], candidates: STANDARD_POINTS, explanation: "Каждый из двух начальных углов повторяется с шагом π." },
+      { id: "1.7", formula: "2πk/3", target: [0, f(2, 3), f(4, 3)], candidates: STANDARD_POINTS, explanation: "Шаг равен 2π/3, поэтому за оборот получаются три точки." },
+      { id: "1.8", formula: "πk/3", target: [0, f(1, 3), f(2, 3), 1, f(4, 3), f(5, 3)], candidates: STANDARD_POINTS, explanation: "Шаг π/3 делит окружность на шесть равных частей." },
+      { id: "1.9", formula: "(-1)^kπ/6+πk", target: [f(1, 6), f(5, 6)], candidates: STANDARD_POINTS, explanation: "Чётные и нечётные k дают соответственно π/6 и 5π/6." },
+      { id: "1.10", formula: "π/4+πk/2", target: [f(1, 4), f(3, 4), f(5, 4), f(7, 4)], candidates: STANDARD_POINTS, explanation: "Начальная точка π/4 повторяется с шагом π/2." },
+      { id: "1.11", formula: "(-1)^(k+1)π/3+πk", target: [f(4, 3), f(5, 3)], candidates: STANDARD_POINTS, explanation: "После учёта чётности k остаются точки 4π/3 и 5π/3." },
+      { id: "1.12", formula: "-π/6+2πk/3", target: [f(11, 6), f(1, 2), f(7, 6)], candidates: STANDARD_POINTS, explanation: "Шаг 2π/3 даёт три точки на одном полном обороте." }
+    ],
+    formula: [
+      { id: "1.13а", names: "M, N, P, Q", target: [f(1, 4), f(3, 4), f(5, 4), f(7, 4)], candidates: STANDARD_POINTS, expected: "π/4+πk/2" },
+      { id: "1.13б", names: "A, B, C, D", target: [0, f(1, 2), 1, f(3, 2)], candidates: STANDARD_POINTS, expected: "πk/2" },
+      { id: "1.13в", names: "N, Q", target: [f(3, 4), f(7, 4)], candidates: STANDARD_POINTS, expected: "3π/4+πk" },
+      { id: "1.13г", names: "M, P", target: [f(1, 4), f(5, 4)], candidates: STANDARD_POINTS, expected: "π/4+πk" },
+      { id: "1.13д", names: "B, D", target: [f(1, 2), f(3, 2)], candidates: STANDARD_POINTS, expected: "π/2+πk" },
+      { id: "1.13е", names: "A, M, B, N, C, P, D, Q", target: grid(8), candidates: STANDARD_POINTS, expected: "πk/4" },
+      { id: "1.14а", names: "M, K", target: [f(1, 6), f(7, 6)], candidates: STANDARD_POINTS, expected: "π/6+πk" },
+      { id: "1.14б", names: "P, E", target: [f(2, 3), f(5, 3)], candidates: STANDARD_POINTS, expected: "2π/3+πk" },
+      { id: "1.14в", names: "P, L", target: [f(2, 3), f(4, 3)], candidates: STANDARD_POINTS, expected: "±2π/3+2πk" },
+      { id: "1.14г", names: "M, F", target: [f(1, 6), f(11, 6)], candidates: STANDARD_POINTS, expected: "±π/6+2πk" },
+      { id: "1.15а", names: "A, P, L", target: [0, f(2, 3), f(4, 3)], candidates: STANDARD_POINTS, expected: "2πk/3" },
+      { id: "1.15б", names: "B, F, K", target: [f(1, 2), f(11, 6), f(7, 6)], candidates: STANDARD_POINTS, expected: "π/2+2πk/3" },
+      { id: "1.15в", names: "F, M, Q, K", target: [f(11, 6), f(1, 6), f(5, 6), f(7, 6)], candidates: STANDARD_POINTS, expected: "±π/6+πk" },
+      { id: "1.15г", names: "A, N, P, C, L, E", target: [0, f(1, 3), f(2, 3), 1, f(4, 3), f(5, 3)], candidates: STANDARD_POINTS, expected: "πk/3" }
+    ],
+    combine: [
+      { id: "1.16", formulas: ["2πk", "π+2πk"], target: [0, 1], candidates: STANDARD_POINTS, expected: "πk" },
+      { id: "1.17", formulas: ["πk", "π/2+πk"], target: [0, f(1, 2), 1, f(3, 2)], candidates: STANDARD_POINTS, expected: "πk/2" },
+      { id: "1.18", formulas: ["π/2+2πk", "3π/2+2πk"], target: [f(1, 2), f(3, 2)], candidates: STANDARD_POINTS, expected: "π/2+πk" },
+      { id: "1.19", formulas: ["πk", "πk/2"], target: [0, f(1, 2), 1, f(3, 2)], candidates: STANDARD_POINTS, expected: "πk/2" },
+      { id: "1.20", formulas: ["±π/3+πk", "πk/3"], target: [0, f(1, 3), f(2, 3), 1, f(4, 3), f(5, 3)], candidates: STANDARD_POINTS, expected: "πk/3" },
+      { id: "1.21", formulas: ["(-1)^kπ/4+πk", "(-1)^(k+1)π/4+πk"], target: [f(1, 4), f(3, 4), f(5, 4), f(7, 4)], candidates: STANDARD_POINTS, expected: "π/4+πk/2" },
+      { id: "1.22", formulas: ["±2π/3+2πk", "2πk"], target: [0, f(2, 3), f(4, 3)], candidates: STANDARD_POINTS, expected: "2πk/3" },
+      { id: "1.23", formulas: ["(-1)^kπ/6+πk", "(-1)^(k+1)π/6+πk"], target: [f(1, 6), f(5, 6), f(7, 6), f(11, 6)], candidates: STANDARD_POINTS, expected: "±π/6+πk" },
+      { id: "1.24", formulas: ["-π/6+π(2n+1)", "π/30+2πk/5"], target: [f(1, 30), f(13, 30), f(5, 6), f(37, 30), f(49, 30)], candidates: grid(10, f(1, 30)), expected: "π/30+2πk/5" },
+      { id: "1.25", formulas: ["(-1)^kπ/3+πk", "(-1)^(k+1)π/3+πk", "πk"], target: [0, f(1, 3), f(2, 3), 1, f(4, 3), f(5, 3)], candidates: STANDARD_POINTS, expected: "πk/3" },
+      { id: "1.26", formulas: ["±π/4+πk", "π/2+πk", "πk"], target: grid(8), candidates: STANDARD_POINTS, expected: "πk/4" },
+      { id: "1.27", formulas: ["-π/4+πk", "π/4±π/6+πk"], target: [f(1, 12), f(5, 12), f(3, 4), f(13, 12), f(17, 12), f(7, 4)], candidates: grid(12, f(1, 12)), expected: "π/12+πk/3" },
+      { id: "1.28", formulas: ["π/2+πk", "±π/6+πk"], target: [f(1, 6), f(1, 2), f(5, 6), f(7, 6), f(3, 2), f(11, 6)], candidates: STANDARD_POINTS, expected: "π/6+πk/3" }
+    ]
+  };
+
+  var modeConfig = {
+    points: {
+      label: "По формуле",
+      type: "ФОРМУЛА → ТОЧКИ",
+      title: "Отметьте все точки, заданные формулой",
+      circleTitle: "Отметьте все точки"
+    },
+    formula: {
+      label: "По точкам",
+      type: "ТОЧКИ → ФОРМУЛА",
+      title: "Составьте формулу для указанных точек",
+      circleTitle: "Определите положение точек"
+    },
+    combine: {
+      label: "Объединение",
+      type: "ФОРМУЛЫ → ОБЩАЯ ФОРМУЛА",
+      title: "Объедините наборы точек",
+      circleTitle: "Сначала отметьте объединение"
+    }
+  };
+
+  var state = {
+    mode: "points",
+    index: 0,
+    selected: new Set(),
+    phase: "points",
+    seriesIndex: 0,
+    confirmedSeries: [],
+    seriesStatus: [],
+    solved: false,
+    wrongAttempts: { points: 0, formula: 0, combine: 0 },
+    taskStatus: {
+      points: tasks.points.map(function () { return "idle"; }),
+      formula: tasks.formula.map(function () { return "idle"; }),
+      combine: tasks.combine.map(function () { return "idle"; })
+    },
+    drafts: {
+      points: tasks.points.map(function () { return null; }),
+      formula: tasks.formula.map(function () { return null; }),
+      combine: tasks.combine.map(function () { return null; })
+    },
+    lastFocus: null
+  };
+
+  if (typeof document === "undefined") {
+    globalThis.__trigTrainerTest = {
+      tasks: tasks,
+      setFromFormula: setFromFormula,
+      targetSet: targetSet,
+      seriesTargetSet: seriesTargetSet,
+      setsEqual: setsEqual,
+      nextOpenIndex: nextOpenIndex
+    };
+    return;
+  }
+
+  var elements = {
+    modeTabs: Array.prototype.slice.call(document.querySelectorAll(".mode-tab")),
+    modeLabel: document.getElementById("modeLabel"),
+    progressText: document.getElementById("progressText"),
+    correctCount: document.getElementById("correctCount"),
+    incorrectCount: document.getElementById("incorrectCount"),
+    activeCount: document.getElementById("activeCount"),
+    idleCount: document.getElementById("idleCount"),
+    taskStatusList: document.getElementById("taskStatusList"),
+    circleTitle: document.getElementById("circleTitle"),
+    selectionCount: document.getElementById("selectionCount"),
+    pointLayer: document.getElementById("pointLayer"),
+    circleLegend: document.getElementById("circleLegend"),
+    taskType: document.getElementById("taskType"),
+    taskId: document.getElementById("taskId"),
+    taskTitle: document.getElementById("taskTitle"),
+    taskPrompt: document.getElementById("taskPrompt"),
+    taskInstruction: document.getElementById("taskInstruction"),
+    formulaEditor: document.getElementById("formulaEditor"),
+    formulaInput: document.getElementById("formulaInput"),
+    formulaPreview: document.getElementById("formulaPreview"),
+    feedback: document.getElementById("feedback"),
+    hintButton: document.getElementById("hintButton"),
+    clearButton: document.getElementById("clearButton"),
+    checkButton: document.getElementById("checkButton"),
+    keyboard: document.querySelector(".keyboard"),
+    completionDialog: document.getElementById("completionDialog"),
+    completionText: document.getElementById("completionText"),
+    repeatButton: document.getElementById("repeatButton"),
+    nextModeButton: document.getElementById("nextModeButton")
+  };
+
+  function normalizeFactor(value) {
+    var result = value % 2;
+    if (result < 0) {
+      result += 2;
+    }
+    if (Math.abs(result - 2) < 1e-9 || Math.abs(result) < 1e-9) {
+      return 0;
+    }
+    return result;
+  }
+
+  function factorKey(value) {
+    return String(Math.round(normalizeFactor(value) * 1000000));
+  }
+
+  function currentTask() {
+    return tasks[state.mode][state.index];
+  }
+
+  function gcd(a, b) {
+    var x = Math.abs(a);
+    var y = Math.abs(b);
+    while (y) {
+      var next = x % y;
+      x = y;
+      y = next;
+    }
+    return x || 1;
+  }
+
+  function rationalApprox(value) {
+    var normalized = normalizeFactor(value);
+    if (normalized === 0) {
+      return { n: 0, d: 1 };
+    }
+    var best = { n: Math.round(normalized), d: 1, error: Infinity };
+    for (var d = 1; d <= 60; d += 1) {
+      var n = Math.round(normalized * d);
+      var error = Math.abs(normalized - n / d);
+      if (error < best.error) {
+        best = { n: n, d: d, error: error };
+      }
+    }
+    var divisor = gcd(best.n, best.d);
+    return { n: best.n / divisor, d: best.d / divisor };
+  }
+
+  function factorMathML(value, includeMathTag) {
+    var fraction = rationalApprox(value);
+    var body;
+    if (fraction.n === 0) {
+      body = "<mn>0</mn>";
+    } else {
+      var numerator = fraction.n === 1 ? "<mi>π</mi>" : "<mrow><mn>" + fraction.n + "</mn><mi>π</mi></mrow>";
+      body = fraction.d === 1 ? numerator : "<mfrac>" + numerator + "<mn>" + fraction.d + "</mn></mfrac>";
+    }
+    if (includeMathTag === false) {
+      return body;
+    }
+    return "<math xmlns=\"http://www.w3.org/1998/Math/MathML\">" + body + "</math>";
+  }
+
+  function angleText(value) {
+    var fraction = rationalApprox(value);
+    if (fraction.n === 0) {
+      return "0";
+    }
+    var numerator = fraction.n === 1 ? "π" : String(fraction.n) + "π";
+    return fraction.d === 1 ? numerator : numerator + "/" + fraction.d;
+  }
+
+  function normalizeFormulaSource(source) {
+    return String(source || "")
+      .trim()
+      .replace(/^[tт]\s*=/i, "")
+      .replace(/[\u2212\u2013\u2014]/g, "-")
+      .replace(/[×·]/g, "*")
+      .replace(/pi/gi, "π")
+      .replace(/(\d),(\d)/g, "$1.$2")
+      .replace(/[{}\[\]]/g, function (symbol) {
+        return symbol === "{" || symbol === "[" ? "(" : ")";
+      })
+      .replace(/\s+/g, "");
+  }
+
+  function tokenize(source) {
+    var input = normalizeFormulaSource(source);
+    if (!input) {
+      throw new Error("empty");
+    }
+    var raw = [];
+    var i = 0;
+    while (i < input.length) {
+      var char = input[i];
+      if ((char >= "0" && char <= "9") || char === ".") {
+        var start = i;
+        i += 1;
+        while (i < input.length && /[0-9.]/.test(input[i])) {
+          i += 1;
+        }
+        var number = Number(input.slice(start, i));
+        if (!Number.isFinite(number)) {
+          throw new Error("number");
+        }
+        raw.push({ type: "number", value: number });
+        continue;
+      }
+      if (char === "π") {
+        raw.push({ type: "pi" });
+        i += 1;
+        continue;
+      }
+      if (char === "k" || char === "n") {
+        raw.push({ type: "variable", value: char });
+        i += 1;
+        continue;
+      }
+      if (char === "+") {
+        raw.push({ type: "plus" });
+        i += 1;
+        continue;
+      }
+      if (char === "-") {
+        raw.push({ type: "minus" });
+        i += 1;
+        continue;
+      }
+      if (char === "±") {
+        raw.push({ type: "pm" });
+        i += 1;
+        continue;
+      }
+      if (char === "*") {
+        raw.push({ type: "multiply" });
+        i += 1;
+        continue;
+      }
+      if (char === "/") {
+        raw.push({ type: "divide" });
+        i += 1;
+        continue;
+      }
+      if (char === "^") {
+        raw.push({ type: "power" });
+        i += 1;
+        continue;
+      }
+      if (char === "(") {
+        raw.push({ type: "lparen" });
+        i += 1;
+        continue;
+      }
+      if (char === ")") {
+        raw.push({ type: "rparen" });
+        i += 1;
+        continue;
+      }
+      throw new Error("character");
+    }
+
+    var tokens = [];
+    function canEnd(token) {
+      return token && ["number", "pi", "variable", "rparen"].indexOf(token.type) !== -1;
+    }
+    function canStart(token) {
+      return token && ["number", "pi", "variable", "lparen"].indexOf(token.type) !== -1;
+    }
+    for (var j = 0; j < raw.length; j += 1) {
+      var previous = tokens[tokens.length - 1];
+      var current = raw[j];
+      if (canEnd(previous) && canStart(current)) {
+        tokens.push({ type: "multiply", implicit: true });
+      }
+      tokens.push(current);
+    }
+    return tokens;
+  }
+
+  function parseFormula(source) {
+    var tokens = tokenize(source);
+    var position = 0;
+
+    function peek(type) {
+      return tokens[position] && tokens[position].type === type;
+    }
+
+    function take(type) {
+      if (!peek(type)) {
+        throw new Error("syntax");
+      }
+      return tokens[position++];
+    }
+
+    function parseExpression() {
+      var node = parseTerm();
+      while (peek("plus") || peek("minus") || peek("pm")) {
+        var operatorToken = tokens[position++].type;
+        var operator = operatorToken === "plus" ? "+" : operatorToken === "minus" ? "-" : "±";
+        node = { type: "binary", operator: operator, left: node, right: parseTerm() };
+      }
+      return node;
+    }
+
+    function parseTerm() {
+      var node = parsePower();
+      while (peek("multiply") || peek("divide")) {
+        var token = tokens[position++];
+        node = {
+          type: "binary",
+          operator: token.type === "multiply" ? "*" : "/",
+          implicit: Boolean(token.implicit),
+          left: node,
+          right: parsePower()
+        };
+      }
+      return node;
+    }
+
+    function parsePower() {
+      var node = parseUnary();
+      if (peek("power")) {
+        position += 1;
+        node = { type: "binary", operator: "^", left: node, right: parsePower() };
+      }
+      return node;
+    }
+
+    function parseUnary() {
+      if (peek("plus")) {
+        position += 1;
+        return parseUnary();
+      }
+      if (peek("minus")) {
+        position += 1;
+        return { type: "unary", operator: "-", child: parseUnary() };
+      }
+      if (peek("pm")) {
+        position += 1;
+        return { type: "unary", operator: "±", child: parseUnary() };
+      }
+      return parsePrimary();
+    }
+
+    function parsePrimary() {
+      if (peek("number")) {
+        return { type: "number", value: take("number").value };
+      }
+      if (peek("pi")) {
+        take("pi");
+        return { type: "pi" };
+      }
+      if (peek("variable")) {
+        return { type: "variable", value: take("variable").value };
+      }
+      if (peek("lparen")) {
+        take("lparen");
+        var expression = parseExpression();
+        take("rparen");
+        return { type: "group", child: expression };
+      }
+      throw new Error("primary");
+    }
+
+    var ast = parseExpression();
+    if (position !== tokens.length) {
+      throw new Error("trailing");
+    }
+    return ast;
+  }
+
+  function evaluateAst(node, variable, pmSign) {
+    if (node.type === "number") {
+      return node.value;
+    }
+    if (node.type === "pi") {
+      return PI;
+    }
+    if (node.type === "variable") {
+      return variable;
+    }
+    if (node.type === "group") {
+      return evaluateAst(node.child, variable, pmSign);
+    }
+    if (node.type === "unary") {
+      var unaryValue = evaluateAst(node.child, variable, pmSign);
+      return node.operator === "±" ? pmSign * unaryValue : -unaryValue;
+    }
+    var left = evaluateAst(node.left, variable, pmSign);
+    var right = evaluateAst(node.right, variable, pmSign);
+    if (node.operator === "+") {
+      return left + right;
+    }
+    if (node.operator === "-") {
+      return left - right;
+    }
+    if (node.operator === "±") {
+      return left + pmSign * right;
+    }
+    if (node.operator === "*") {
+      return left * right;
+    }
+    if (node.operator === "/") {
+      return left / right;
+    }
+    if (node.operator === "^") {
+      return Math.pow(left, right);
+    }
+    throw new Error("operator");
+  }
+
+  function astContainsPlusMinus(node) {
+    if (!node) {
+      return false;
+    }
+    if ((node.type === "unary" || node.type === "binary") && node.operator === "±") {
+      return true;
+    }
+    return astContainsPlusMinus(node.left) || astContainsPlusMinus(node.right) || astContainsPlusMinus(node.child);
+  }
+
+  function nodePrecedence(node) {
+    if (!node || node.type !== "binary") {
+      return 10;
+    }
+    if (node.operator === "+" || node.operator === "-") {
+      return 1;
+    }
+    if (node.operator === "*" || node.operator === "/") {
+      return 2;
+    }
+    if (node.operator === "^") {
+      return 3;
+    }
+    return 0;
+  }
+
+  function astToMathML(node, parentPrecedence) {
+    var currentPrecedence = nodePrecedence(node);
+    var body = "";
+    if (node.type === "number") {
+      body = "<mn>" + String(node.value) + "</mn>";
+    } else if (node.type === "pi") {
+      body = "<mi>π</mi>";
+    } else if (node.type === "variable") {
+      body = "<mi>" + node.value + "</mi>";
+    } else if (node.type === "group") {
+      body = "<mrow><mo>(</mo>" + astToMathML(node.child, 0) + "<mo>)</mo></mrow>";
+    } else if (node.type === "unary") {
+      body = "<mrow><mo>" + (node.operator === "±" ? "±" : "−") + "</mo>" + astToMathML(node.child, 4) + "</mrow>";
+    } else if (node.type === "binary" && node.operator === "/") {
+      body = "<mfrac><mrow>" + astToMathML(node.left, 0) + "</mrow><mrow>" + astToMathML(node.right, 0) + "</mrow></mfrac>";
+    } else if (node.type === "binary" && node.operator === "^") {
+      body = "<msup><mrow>" + astToMathML(node.left, 3) + "</mrow><mrow>" + astToMathML(node.right, 0) + "</mrow></msup>";
+    } else if (node.type === "binary") {
+      var symbol = node.operator === "*" ? (node.implicit ? "⁢" : "·") : node.operator === "-" ? "−" : node.operator;
+      body = "<mrow>" + astToMathML(node.left, currentPrecedence) + "<mo>" + symbol + "</mo>" + astToMathML(node.right, currentPrecedence + 0.1) + "</mrow>";
+    }
+    if (currentPrecedence < (parentPrecedence || 0) && node.type === "binary") {
+      return "<mrow><mo>(</mo>" + body + "<mo>)</mo></mrow>";
+    }
+    return body;
+  }
+
+  function formulaMathML(source, withPrefix) {
+    var ast = parseFormula(source);
+    var prefix = withPrefix ? "<mi>t</mi><mo>=</mo>" : "";
+    return "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow>" + prefix + astToMathML(ast, 0) + "</mrow></math>";
+  }
+
+  function setFromFormula(source) {
+    var ast = parseFormula(source);
+    var signs = astContainsPlusMinus(ast) ? [-1, 1] : [1];
+    var result = new Set();
+    for (var k = -180; k <= 180; k += 1) {
+      for (var s = 0; s < signs.length; s += 1) {
+        var value = evaluateAst(ast, k, signs[s]);
+        if (!Number.isFinite(value)) {
+          throw new Error("finite");
+        }
+        var factor = normalizeFactor(value / PI);
+        result.add(factorKey(factor));
+        if (result.size > 120) {
+          return result;
+        }
+      }
+    }
+    return result;
+  }
+
+  function targetSet(task) {
+    return new Set(task.target.map(factorKey));
+  }
+
+  function seriesTargetSet(task, seriesIndex) {
+    var generated = setFromFormula(task.formulas[seriesIndex]);
+    var result = new Set();
+    task.candidates.forEach(function (factor) {
+      var key = factorKey(factor);
+      if (generated.has(key)) {
+        result.add(key);
+      }
+    });
+    return result;
+  }
+
+  function setsEqual(first, second) {
+    if (first.size !== second.size) {
+      return false;
+    }
+    var equal = true;
+    first.forEach(function (key) {
+      if (!second.has(key)) {
+        equal = false;
+      }
+    });
+    return equal;
+  }
+
+  function renderPrompt(task) {
+    elements.taskPrompt.innerHTML = "";
+    elements.taskPrompt.classList.remove("is-list");
+    if (state.mode === "formula") {
+      var pointSet = document.createElement("span");
+      pointSet.className = "named-point-set";
+      pointSet.textContent = task.names;
+      elements.taskPrompt.appendChild(pointSet);
+      elements.taskPrompt.setAttribute("aria-label", "Точки " + task.names);
+      return;
+    }
+
+    var formulas = state.mode === "combine" ? task.formulas : [task.formula];
+    if (formulas.length > 1) {
+      elements.taskPrompt.classList.add("is-list");
+    }
+    formulas.forEach(function (formula, index) {
+      var line = document.createElement("div");
+      line.className = "formula-line";
+      if (state.mode === "combine") {
+        var currentSeriesStatus = state.seriesStatus[index] || "idle";
+        line.classList.add("is-series-line");
+        line.style.setProperty("--series-color", SERIES_COLORS[index]);
+        if (currentSeriesStatus === "correct") {
+          line.classList.add("is-complete");
+        } else if (currentSeriesStatus === "incorrect") {
+          line.classList.add("is-incorrect");
+        } else if (state.phase === "series" && index === state.seriesIndex) {
+          line.classList.add("is-active");
+        } else {
+          line.classList.add("is-pending");
+        }
+
+        var swatch = document.createElement("span");
+        swatch.className = "series-swatch";
+        swatch.setAttribute("aria-hidden", "true");
+        line.appendChild(swatch);
+      }
+
+      var formulaBody = document.createElement("span");
+      formulaBody.className = "formula-body";
+      try {
+        formulaBody.innerHTML = formulaMathML(formula, true);
+      } catch (error) {
+        formulaBody.textContent = "t = " + formula;
+      }
+      line.appendChild(formulaBody);
+
+      if (state.mode === "combine") {
+        var seriesState = document.createElement("span");
+        seriesState.className = "series-state";
+        if (state.seriesStatus[index] === "correct") {
+          seriesState.textContent = "верно";
+        } else if (state.seriesStatus[index] === "incorrect") {
+          seriesState.textContent = "ошибка";
+        } else if (state.phase === "series" && index === state.seriesIndex) {
+          seriesState.textContent = "сейчас";
+        } else {
+          seriesState.textContent = "далее";
+        }
+        line.appendChild(seriesState);
+      }
+      elements.taskPrompt.appendChild(line);
+    });
+    elements.taskPrompt.setAttribute("aria-label", formulas.map(function (formula) {
+      return "t равно " + formula;
+    }).join("; "));
+  }
+
+  function seriesFill(indices) {
+    if (indices.length === 1) {
+      return SERIES_COLORS[indices[0]];
+    }
+    var step = 100 / indices.length;
+    var stops = [];
+    indices.forEach(function (index, position) {
+      stops.push(SERIES_COLORS[index] + " " + (position * step) + "% " + ((position + 1) * step) + "%");
+    });
+    return "conic-gradient(" + stops.join(", ") + ")";
+  }
+
+  function pointSeriesMemberships(key) {
+    var memberships = [];
+    state.confirmedSeries.forEach(function (series, index) {
+      if (series.has(key)) {
+        memberships.push(index);
+      }
+    });
+    if (state.phase === "series" && state.selected.has(key) && memberships.indexOf(state.seriesIndex) === -1) {
+      memberships.push(state.seriesIndex);
+    }
+    return memberships;
+  }
+
+  function renderCircle(task) {
+    elements.pointLayer.innerHTML = "";
+    var interactive = !state.solved && (state.mode === "points" || (state.mode === "combine" && state.phase === "series"));
+    var target = targetSet(task);
+
+    task.candidates.forEach(function (factor) {
+      var angle = factor * PI;
+      var nodeX = 50 + 33.08 * Math.cos(angle);
+      var nodeY = 50 - 33.08 * Math.sin(angle);
+      var key = factorKey(factor);
+      var node = document.createElement(interactive ? "button" : "span");
+      node.className = "point-node";
+      node.style.setProperty("--x", nodeX + "%");
+      node.style.setProperty("--y", nodeY + "%");
+      node.dataset.factor = String(factor);
+
+      if (state.mode === "combine") {
+        var memberships = pointSeriesMemberships(key);
+        if (memberships.length) {
+          var emphasisIndex = state.selected.has(key) && state.phase === "series"
+            ? state.seriesIndex
+            : memberships[memberships.length - 1];
+          node.classList.add("has-series");
+          node.style.setProperty("--point-fill", seriesFill(memberships));
+          node.style.setProperty("--point-border", SERIES_COLORS[emphasisIndex]);
+          node.style.setProperty("--point-glow", SERIES_GLOWS[emphasisIndex]);
+        }
+      }
+
+      if (interactive) {
+        node.type = "button";
+        node.setAttribute("aria-label", "Точка " + angleText(factor));
+        node.setAttribute("aria-pressed", state.selected.has(key) ? "true" : "false");
+        if (state.selected.has(key)) {
+          node.classList.add("is-selected");
+        }
+        node.addEventListener("click", function () {
+          togglePoint(factor);
+        });
+      } else if (state.mode === "points" && state.selected.has(key)) {
+        node.classList.add("is-selected");
+      } else if (state.mode === "formula" && target.has(key)) {
+        node.classList.add("is-highlighted");
+      }
+
+      if (state.mode === "combine" && state.phase === "formula") {
+        node.classList.add("is-locked");
+      }
+
+      elements.pointLayer.appendChild(node);
+    });
+  }
+
+  function togglePoint(factor) {
+    if (state.solved || (state.mode === "combine" && state.phase !== "series")) {
+      return;
+    }
+    var key = factorKey(factor);
+    if (state.selected.has(key)) {
+      state.selected.delete(key);
+    } else {
+      state.selected.add(key);
+    }
+    if (state.mode === "combine" && state.seriesStatus[state.seriesIndex] === "idle") {
+      state.seriesStatus[state.seriesIndex] = "active";
+      renderPrompt(currentTask());
+      renderLegend(currentTask());
+    }
+    markTaskStarted();
+    hideFeedback();
+    renderCircle(currentTask());
+    updateSelectionCount();
+  }
+
+  function addLegendItem(label, color, muted) {
+    var item = document.createElement("span");
+    if (muted) {
+      item.classList.add("is-muted");
+    }
+    var dot = document.createElement("i");
+    dot.className = "legend-dot";
+    if (color) {
+      dot.style.setProperty("--legend-color", color);
+      dot.classList.add("is-series");
+    }
+    item.appendChild(dot);
+    item.appendChild(document.createTextNode(label));
+    elements.circleLegend.appendChild(item);
+  }
+
+  function renderLegend(task) {
+    elements.circleLegend.innerHTML = "";
+    if (state.mode === "combine") {
+      task.formulas.forEach(function (formula, index) {
+        var suffix = state.seriesStatus[index] === "correct"
+          ? " · верно"
+          : state.seriesStatus[index] === "incorrect"
+            ? " · ошибка"
+          : state.phase === "series" && index === state.seriesIndex
+            ? " · сейчас"
+            : "";
+        addLegendItem("Серия " + (index + 1) + suffix, SERIES_COLORS[index], index > state.seriesIndex && state.phase === "series");
+      });
+      return;
+    }
+    addLegendItem("доступная точка", "", false);
+    addLegendItem(state.mode === "formula" ? "заданная точка" : "выбранная точка", "#E06357", false);
+  }
+
+  function updateSelectionCount() {
+    if (state.mode === "formula") {
+      elements.selectionCount.textContent = "Задано: " + currentTask().target.length;
+      return;
+    }
+    if (state.mode === "combine") {
+      if (state.phase === "series") {
+        elements.selectionCount.textContent = "Серия " + (state.seriesIndex + 1) + ": выбрано " + state.selected.size;
+      } else {
+        elements.selectionCount.textContent = "Всего точек: " + currentTask().target.length;
+      }
+      return;
+    }
+    elements.selectionCount.textContent = "Выбрано: " + state.selected.size;
+  }
+
+  function renderFormulaPreview() {
+    var source = elements.formulaInput.value;
+    if (source.trim()) {
+      markTaskStarted();
+    }
+    elements.formulaPreview.innerHTML = "";
+    if (!source.trim()) {
+      var placeholder = document.createElement("span");
+      placeholder.className = "preview-placeholder";
+      placeholder.textContent = "Предпросмотр формулы";
+      elements.formulaPreview.appendChild(placeholder);
+      return;
+    }
+    try {
+      elements.formulaPreview.innerHTML = formulaMathML(source, true);
+    } catch (error) {
+      var raw = document.createElement("span");
+      raw.textContent = "t = " + source;
+      elements.formulaPreview.appendChild(raw);
+    }
+  }
+
+  function hideFeedback() {
+    elements.feedback.hidden = true;
+    elements.feedback.className = "feedback";
+    elements.feedback.textContent = "";
+  }
+
+  function showFeedback(kind, message) {
+    elements.feedback.hidden = false;
+    elements.feedback.className = "feedback is-" + kind;
+    elements.feedback.textContent = message;
+  }
+
+  function showPointError(task, expected, prefix) {
+    var expectedSet = expected || targetSet(task);
+    var missing = [];
+    var extra = [];
+    task.candidates.forEach(function (factor) {
+      var key = factorKey(factor);
+      if (expectedSet.has(key) && !state.selected.has(key)) {
+        missing.push(angleText(factor));
+      }
+      if (!expectedSet.has(key) && state.selected.has(key)) {
+        extra.push(angleText(factor));
+      }
+    });
+    var parts = [];
+    if (missing.length) {
+      parts.push("Не отмечены: " + missing.join(", ") + ".");
+    }
+    if (extra.length) {
+      parts.push("Лишние точки: " + extra.join(", ") + ".");
+    }
+    showFeedback("error", (prefix || "") + (parts.join(" ") || "Набор точек не совпадает с заданным."));
+  }
+
+  function completePointStage(task) {
+    state.solved = true;
+    markTaskStatus("correct");
+    showFeedback("success", "Верно. " + task.explanation);
+    elements.checkButton.textContent = "К следующему";
+    elements.clearButton.disabled = true;
+  }
+
+  function advanceSeriesStage(task) {
+    var completedIndex = state.seriesIndex;
+    state.seriesStatus[completedIndex] = "correct";
+    state.confirmedSeries.push(new Set(state.selected));
+    state.selected = new Set();
+
+    if (completedIndex + 1 < task.formulas.length) {
+      state.seriesIndex += 1;
+      elements.taskInstruction.textContent = "Серия " + (completedIndex + 1) + " верна. Теперь отметьте точки серии " + (state.seriesIndex + 1) + " другим цветом.";
+      elements.checkButton.textContent = "Подтвердить серию " + (state.seriesIndex + 1);
+      elements.clearButton.textContent = "Очистить серию";
+      elements.circleTitle.textContent = "Отметьте серию " + (state.seriesIndex + 1);
+      showFeedback("success", "Серия " + (completedIndex + 1) + " отмечена верно.");
+      renderPrompt(task);
+      renderCircle(task);
+      renderLegend(task);
+      updateSelectionCount();
+      return;
+    }
+
+    state.phase = "formula";
+    elements.formulaEditor.hidden = false;
+    elements.taskInstruction.textContent = "Все серии отмечены верно. Теперь запишите одну общую формулу для всех найденных точек.";
+    elements.checkButton.textContent = "Проверить формулу";
+    elements.clearButton.textContent = "Очистить формулу";
+    elements.circleTitle.textContent = "Все серии отмечены";
+    showFeedback("success", "Все серии верны. Открылся ввод общей формулы.");
+    renderPrompt(task);
+    renderCircle(task);
+    renderLegend(task);
+    updateSelectionCount();
+    window.setTimeout(function () {
+      elements.formulaInput.focus();
+    }, 0);
+  }
+
+  function checkPoints(task) {
+    if (state.selected.size === 0) {
+      showFeedback("error", "Сначала отметьте хотя бы одну точку на окружности.");
+      return;
+    }
+    if (state.mode === "combine") {
+      var expectedSeries = seriesTargetSet(task, state.seriesIndex);
+      if (setsEqual(state.selected, expectedSeries)) {
+        advanceSeriesStage(task);
+        return;
+      }
+      recordWrongAttempt();
+      state.seriesStatus[state.seriesIndex] = "incorrect";
+      renderPrompt(task);
+      renderLegend(task);
+      showPointError(task, expectedSeries, "Серия " + (state.seriesIndex + 1) + ": ");
+      return;
+    }
+    if (setsEqual(state.selected, targetSet(task))) {
+      completePointStage(task);
+      return;
+    }
+    recordWrongAttempt();
+    showPointError(task);
+  }
+
+  function checkFormula(task) {
+    var source = elements.formulaInput.value.trim();
+    if (!source) {
+      showFeedback("error", "Введите общую формулу.");
+      elements.formulaInput.focus();
+      return;
+    }
+    var actual;
+    try {
+      actual = setFromFormula(source);
+    } catch (error) {
+      recordWrongAttempt();
+      showFeedback("error", "Формулу не удалось прочитать. Проверьте дробную черту, скобки и показатель степени.");
+      return;
+    }
+    if (!setsEqual(actual, targetSet(task))) {
+      recordWrongAttempt();
+      showFeedback("error", "Эта формула задаёт другой набор точек. Проверьте начальный угол и шаг изменения параметра.");
+      return;
+    }
+    state.solved = true;
+    markTaskStatus("correct");
+    showFeedback("success", "Верно. Формула задаёт весь требуемый набор точек и не добавляет лишних.");
+    elements.checkButton.textContent = "К следующему";
+    elements.clearButton.disabled = true;
+    elements.formulaInput.disabled = true;
+    elements.keyboard.querySelectorAll("button").forEach(function (button) {
+      button.disabled = true;
+    });
+  }
+
+  function nextTask() {
+    saveCurrentDraft();
+    var nextIndex = nextOpenTaskIndex();
+    if (nextIndex === -1) {
+      showCompletion();
+      return;
+    }
+    state.index = nextIndex;
+    renderTask();
+  }
+
+  function handleCheck() {
+    var task = currentTask();
+    if (state.solved) {
+      nextTask();
+      return;
+    }
+    if (state.mode === "formula" || (state.mode === "combine" && state.phase === "formula")) {
+      checkFormula(task);
+      return;
+    }
+    checkPoints(task);
+  }
+
+  function clearAnswer() {
+    if (state.solved) {
+      return;
+    }
+    hideFeedback();
+    if (state.mode === "formula" || (state.mode === "combine" && state.phase === "formula")) {
+      elements.formulaInput.value = "";
+      renderFormulaPreview();
+      elements.formulaInput.focus();
+      return;
+    }
+    state.selected.clear();
+    renderCircle(currentTask());
+    updateSelectionCount();
+  }
+
+  function showHint() {
+    if (state.solved) {
+      return;
+    }
+    if (state.mode === "points") {
+      showFeedback("hint", "Подставьте несколько целых значений k и приведите каждый угол к промежутку от 0 до 2π.");
+      return;
+    }
+    if (state.mode === "combine" && state.phase === "series") {
+      showFeedback("hint", "Сейчас работайте только с серией " + (state.seriesIndex + 1) + ": подставьте несколько целых значений параметра и отметьте её точки на одном обороте.");
+      return;
+    }
+    showFeedback("hint", "Найдите наименьший положительный шаг между соседними точками. Он задаёт коэффициент при k.");
+  }
+
+  function markTaskStatus(status) {
+    state.taskStatus[state.mode][state.index] = status;
+    updateProgress();
+  }
+
+  function recordWrongAttempt() {
+    state.wrongAttempts[state.mode] += 1;
+    markTaskStatus("incorrect");
+  }
+
+  function markTaskStarted() {
+    if (state.taskStatus[state.mode][state.index] === "idle") {
+      markTaskStatus("active");
+    }
+  }
+
+  function getStatusCounts(mode) {
+    var counts = { correct: 0, incorrect: 0, active: 0, idle: 0 };
+    state.taskStatus[mode].forEach(function (status) {
+      counts[status] += 1;
+    });
+    return counts;
+  }
+
+  function updateProgress() {
+    var total = tasks[state.mode].length;
+    var counts = getStatusCounts(state.mode);
+    elements.progressText.textContent = "Задание " + (state.index + 1) + " из " + total;
+    elements.correctCount.textContent = String(counts.correct);
+    elements.incorrectCount.textContent = String(state.wrongAttempts[state.mode]);
+    elements.activeCount.textContent = String(counts.active);
+    elements.idleCount.textContent = String(counts.idle);
+    elements.taskStatusList.innerHTML = "";
+
+    state.taskStatus[state.mode].forEach(function (status, index) {
+      var item = document.createElement("button");
+      var stateLabel = status === "correct"
+        ? "выполнено верно"
+        : status === "incorrect"
+          ? "есть ошибка"
+          : status === "active"
+            ? "открыто"
+            : "без ответа";
+      item.className = "task-status-item is-" + status;
+      item.type = "button";
+      item.setAttribute("aria-label", "Открыть задание " + tasks[state.mode][index].id + ": " + stateLabel);
+      item.title = "Задание " + tasks[state.mode][index].id + " — " + stateLabel;
+      item.textContent = String(index + 1);
+      if (index === state.index) {
+        item.classList.add("is-current");
+        item.setAttribute("aria-current", "step");
+      }
+      item.addEventListener("click", function () {
+        goToTask(index);
+      });
+      elements.taskStatusList.appendChild(item);
+    });
+    elements.taskStatusList.setAttribute(
+      "aria-label",
+      "Заданий: " + total + ". Верно: " + counts.correct + ". Ошибочных проверок: " + state.wrongAttempts[state.mode] + "."
+    );
+  }
+
+  function saveCurrentDraft() {
+    state.drafts[state.mode][state.index] = {
+      selected: Array.from(state.selected),
+      phase: state.phase,
+      seriesIndex: state.seriesIndex,
+      confirmedSeries: state.confirmedSeries.map(function (series) {
+        return Array.from(series);
+      }),
+      seriesStatus: state.seriesStatus.slice(),
+      solved: state.solved,
+      formula: elements.formulaInput.value
+    };
+  }
+
+  function restoreCurrentDraft(task) {
+    var draft = state.drafts[state.mode][state.index];
+    if (!draft) {
+      state.selected = new Set();
+      state.phase = state.mode === "formula" ? "formula" : state.mode === "combine" ? "series" : "points";
+      state.seriesIndex = 0;
+      state.confirmedSeries = [];
+      state.seriesStatus = state.mode === "combine"
+        ? task.formulas.map(function () { return "idle"; })
+        : [];
+      state.solved = false;
+      return "";
+    }
+
+    state.selected = new Set(draft.selected || []);
+    state.phase = draft.phase;
+    state.seriesIndex = draft.seriesIndex || 0;
+    state.confirmedSeries = (draft.confirmedSeries || []).map(function (series) {
+      return new Set(series);
+    });
+    state.seriesStatus = (draft.seriesStatus || []).slice();
+    state.solved = Boolean(draft.solved);
+    return draft.formula || "";
+  }
+
+  function configureTaskStage(task, config) {
+    var formulaVisible = state.mode === "formula" || (state.mode === "combine" && state.phase === "formula");
+    elements.formulaEditor.hidden = !formulaVisible;
+    elements.formulaInput.disabled = state.solved;
+    elements.keyboard.querySelectorAll("button").forEach(function (button) {
+      button.disabled = state.solved;
+    });
+    elements.clearButton.disabled = state.solved;
+    elements.hintButton.disabled = state.solved;
+
+    if (state.solved) {
+      elements.checkButton.textContent = "К следующему";
+      elements.clearButton.textContent = state.mode === "combine" ? "Очистить формулу" : "Очистить";
+      elements.circleTitle.textContent = "Задание выполнено";
+      elements.taskInstruction.textContent = "Ответ верен. Можно перейти к любому заданию по плашкам сверху.";
+      return;
+    }
+
+    if (state.mode === "points") {
+      elements.circleTitle.textContent = config.circleTitle;
+      elements.taskInstruction.textContent = "Выберите все подходящие точки на одном обороте и нажмите «Проверить».";
+      elements.checkButton.textContent = "Проверить";
+      elements.clearButton.textContent = "Очистить";
+      return;
+    }
+
+    if (state.mode === "formula") {
+      elements.circleTitle.textContent = config.circleTitle;
+      elements.taskInstruction.textContent = "Точки выделены на окружности. Запишите одну общую формулу.";
+      elements.checkButton.textContent = "Проверить";
+      elements.clearButton.textContent = "Очистить";
+      return;
+    }
+
+    if (state.phase === "formula") {
+      elements.circleTitle.textContent = "Все серии отмечены";
+      elements.taskInstruction.textContent = "Все серии отмечены верно. Теперь запишите одну общую формулу для всех найденных точек.";
+      elements.checkButton.textContent = "Проверить формулу";
+      elements.clearButton.textContent = "Очистить формулу";
+      return;
+    }
+
+    elements.circleTitle.textContent = "Отметьте серию " + (state.seriesIndex + 1);
+    elements.checkButton.textContent = "Подтвердить серию " + (state.seriesIndex + 1);
+    elements.clearButton.textContent = "Очистить серию";
+    if (state.seriesIndex === 0) {
+      elements.taskInstruction.textContent = "Отметьте точки только первой серии и нажмите «Подтвердить серию 1».";
+    } else {
+      elements.taskInstruction.textContent = "Предыдущие серии сохранены. Отметьте точки серии " + (state.seriesIndex + 1) + " другим цветом.";
+    }
+  }
+
+  function renderTask() {
+    var task = currentTask();
+    var config = modeConfig[state.mode];
+    var formulaDraft = restoreCurrentDraft(task);
+
+    elements.modeTabs.forEach(function (tab) {
+      var active = tab.dataset.mode === state.mode;
+      tab.classList.toggle("is-active", active);
+      tab.setAttribute("aria-current", active ? "page" : "false");
+    });
+    elements.modeLabel.textContent = config.label;
+    elements.taskType.textContent = config.type;
+    elements.taskId.textContent = task.id;
+    elements.taskTitle.textContent = config.title;
+    elements.formulaInput.value = formulaDraft;
+    configureTaskStage(task, config);
+
+    hideFeedback();
+    renderPrompt(task);
+    renderCircle(task);
+    renderLegend(task);
+    renderFormulaPreview();
+    updateSelectionCount();
+    updateProgress();
+    if (state.solved) {
+      showFeedback("success", "Задание выполнено верно.");
+    }
+  }
+
+  function switchMode(mode) {
+    if (!tasks[mode] || mode === state.mode) {
+      return;
+    }
+    saveCurrentDraft();
+    state.mode = mode;
+    var openIndex = firstOpenTaskIndex(mode);
+    state.index = openIndex === -1 ? 0 : openIndex;
+    renderTask();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function showCompletion() {
+    var total = tasks[state.mode].length;
+    var counts = getStatusCounts(state.mode);
+    var attempts = state.wrongAttempts[state.mode];
+    var attemptsText = attempts === 0
+      ? "Все ответы получены без ошибочных проверок."
+      : "Ошибочных проверок: " + attempts + ". Повторите задания, в которых пришлось исправлять начальный угол или шаг.";
+    elements.completionText.textContent = "Выполнено верно: " + counts.correct + " из " + total + ". " + attemptsText;
+    var modeIndex = MODE_ORDER.indexOf(state.mode);
+    elements.nextModeButton.textContent = modeIndex === MODE_ORDER.length - 1 ? "Начать сначала" : "Следующий раздел";
+    state.lastFocus = document.activeElement;
+    elements.completionDialog.hidden = false;
+    elements.repeatButton.focus();
+  }
+
+  function closeCompletion() {
+    elements.completionDialog.hidden = true;
+    if (state.lastFocus && typeof state.lastFocus.focus === "function") {
+      state.lastFocus.focus();
+    }
+  }
+
+  function repeatMode() {
+    closeCompletion();
+    state.index = 0;
+    state.wrongAttempts[state.mode] = 0;
+    state.taskStatus[state.mode] = tasks[state.mode].map(function () { return "idle"; });
+    state.drafts[state.mode] = tasks[state.mode].map(function () { return null; });
+    renderTask();
+  }
+
+  function firstOpenTaskIndex(mode) {
+    return state.taskStatus[mode].findIndex(function (status) {
+      return status !== "correct";
+    });
+  }
+
+  function nextOpenTaskIndex() {
+    return nextOpenIndex(state.taskStatus[state.mode], state.index);
+  }
+
+  function nextOpenIndex(statuses, currentIndex) {
+    var total = statuses.length;
+    for (var offset = 1; offset <= total; offset += 1) {
+      var index = (currentIndex + offset) % total;
+      if (statuses[index] !== "correct") {
+        return index;
+      }
+    }
+    return -1;
+  }
+
+  function goToTask(index) {
+    if (index < 0 || index >= tasks[state.mode].length || index === state.index) {
+      return;
+    }
+    saveCurrentDraft();
+    state.index = index;
+    renderTask();
+  }
+
+  function goToNextMode() {
+    closeCompletion();
+    var currentIndex = MODE_ORDER.indexOf(state.mode);
+    state.mode = MODE_ORDER[(currentIndex + 1) % MODE_ORDER.length];
+    var openIndex = firstOpenTaskIndex(state.mode);
+    state.index = openIndex === -1 ? 0 : openIndex;
+    renderTask();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function insertAtCursor(text) {
+    var input = elements.formulaInput;
+    if (input.disabled) {
+      return;
+    }
+    var start = input.selectionStart == null ? input.value.length : input.selectionStart;
+    var end = input.selectionEnd == null ? input.value.length : input.selectionEnd;
+    input.value = input.value.slice(0, start) + text + input.value.slice(end);
+    var nextPosition = start + text.length;
+    input.focus();
+    input.setSelectionRange(nextPosition, nextPosition);
+    renderFormulaPreview();
+    hideFeedback();
+  }
+
+  function backspaceAtCursor() {
+    var input = elements.formulaInput;
+    if (input.disabled) {
+      return;
+    }
+    var start = input.selectionStart == null ? input.value.length : input.selectionStart;
+    var end = input.selectionEnd == null ? input.value.length : input.selectionEnd;
+    if (start === end && start > 0) {
+      start -= 1;
+    }
+    input.value = input.value.slice(0, start) + input.value.slice(end);
+    input.focus();
+    input.setSelectionRange(start, start);
+    renderFormulaPreview();
+    hideFeedback();
+  }
+
+
+  // Assessment adapter: original task bank, renderer and keyboard.
+  var A=globalThis.SHIMAssessment;
+  var $=id=>document.getElementById(id);
+  var bank={
+    points:[{label:"Базовый шаг",count:2,items:[0,1,2]},{label:"Две ветви ±",count:2,items:[3,4,5]},{label:"Дробный шаг",count:2,items:[6,7,9,11]},{label:"Чётность параметра",count:2,items:[8,10]}],
+    formula:[{label:"Равномерные наборы",count:5,items:[0,1,2,3,4,5,6,7,10,11,13]},{label:"Две ветви ±",count:3,items:[8,9,12]}],
+    combine:[{label:"Простые серии",count:3,items:[0,1,2,3,4]},{label:"Различные формы записи",count:3,items:[5,6,7,8,11,12]},{label:"Три серии",count:2,items:[9,10,12]}]
+  };
+  // Avoid overlapping strata (1.28 is two series; 1.27 is two series).
+  bank.combine[1].items=[5,6,7,8,11];
+  bank.combine[2].items=[9,10,12];
+  var labels={points:"Определение точек по формуле",formula:"Составление формулы по точкам",combine:"Объединение наборов точек"};
+  var calibrationKey="shimorinmath.circle.assessment.v1.calibration";
+  var history=[];try{var stored=JSON.parse(localStorage.getItem(calibrationKey)||"[]");if(Array.isArray(stored))history=stored.filter(validCalibration)}catch(e){}
+  function validCalibration(x){return x&&MODE_ORDER.includes(x.skill)&&x.total===8&&Number.isInteger(x.correct)&&x.correct>=0&&x.correct<=8&&Number.isFinite(x.seconds)&&x.seconds>0&&x.seconds<86400&&typeof x.id==="string"}
+  function storeHistory(){try{localStorage.setItem(calibrationKey,JSON.stringify(history));return true}catch(e){return false}}
+  function secs(n){n=Math.max(0,Math.ceil(n));return String(Math.floor(n/60)).padStart(2,"0")+":"+String(n%60).padStart(2,"0")}
+  function chosen(){return Array.from($("skillChoices").querySelectorAll('input[value]:checked')).map(x=>x.value).filter(x=>MODE_ORDER.includes(x))}
+  function limits(){return Object.fromEntries(chosen().map(x=>[x,A.norm(history,x)]))}
+  function settings(){var skills=chosen(),mode=$("assessmentMode").value,raw=$("manualMinutes").value,mins=Number(raw),n=limits(),valid=raw===""||Number.isFinite(mins)&&mins>=.5&&mins<=180;
+    var limit=mode!=="timed"?null:raw!==""&&valid?Math.round(mins*60):skills.length&&skills.every(x=>n[x])?skills.reduce((sum,x)=>sum+n[x],0):null;
+    return {skills,mode,limit,n,valid:valid&&skills.length>0&&(mode!=="timed"||!!limit),name:$("studentName").value.trim()}}
+  function setupRefresh(){var c=settings();$("timedSettings").hidden=c.mode!=="timed";$("allSkills").checked=c.skills.length===3;$("allSkills").indeterminate=c.skills.length>0&&c.skills.length<3;$("setupSummary").textContent=c.skills.length*8+" заданий"+(c.limit?" · "+secs(c.limit):"")+(c.mode==="calibration"?" · время фиксируется, ограничений нет":"");$("normText").textContent=c.limit?"Лимит: "+secs(c.limit):"Норматив ещё не установлен. Для пробного зачёта задайте время вручную."; $("startAssessment").disabled=!c.valid;$("shareSettings").disabled=!c.valid||c.mode==="calibration";$("startAssessment").textContent=c.mode==="calibration"?"Начать калибровку":"Начать зачёт";
+    $("calibrationHistory").replaceChildren();MODE_ORDER.forEach(skill=>{var p=document.createElement("p"),h=history.filter(x=>x.skill===skill),good=h.filter(x=>x.correct===8);p.textContent=labels[skill]+": "+good.length+" успешных из "+h.length+"; норматив "+(A.norm(history,skill)?secs(A.norm(history,skill)):"не установлен");$("calibrationHistory").append(p)})}
+  function download(name,data,type){var url=URL.createObjectURL(new Blob([data],{type:type})),a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)}
+  async function copyText(str){try{await navigator.clipboard.writeText(str);return true}catch(e){var t=document.createElement("textarea");t.value=str;document.body.append(t);t.select();var ok=false;try{ok=document.execCommand("copy")}catch(e){}t.remove();return ok}}
+  $("allSkills").onchange=()=>{$("skillChoices").querySelectorAll('input[value]').forEach(x=>x.checked=$("allSkills").checked);setupRefresh()};
+  $("skillChoices").querySelectorAll('input[value]').forEach(x=>x.onchange=setupRefresh);
+  $("assessmentMode").onchange=setupRefresh;$("manualMinutes").oninput=setupRefresh;
+  $("exportCalibration").onclick=()=>download("SHIMORINMATH-circle-calibration.json",JSON.stringify({version:1,history},null,2),"application/json");
+  $("importCalibration").onchange=async e=>{try{var data=JSON.parse(await e.target.files[0].text());if(data.version!==1||!Array.isArray(data.history)||!data.history.every(validCalibration))throw Error();var map=new Map(history.map(x=>[x.id,x]));data.history.forEach(x=>map.set(x.id,x));history=[...map.values()];var saved=storeHistory();setupRefresh();$("setupMessage").textContent=saved?"Данные импортированы.":"Импортировано в текущую сессию; локальное хранение недоступно."}catch(err){$("setupMessage").textContent="Файл калибровки не распознан."}e.target.value=""};
+  $("shareSettings").onclick=async()=>{var c=settings();if(!c.valid)return;var u=new URL(location.href);u.search="";u.hash="";u.searchParams.set("mode",c.mode);u.searchParams.set("skills",c.skills.join(","));if(c.limit)u.searchParams.set("seconds",c.limit);var ok=await copyText(u.href);$("setupMessage").textContent=ok?"Ссылка скопирована.":u.href};
+  var q=new URLSearchParams(location.search);if(["free","timed"].includes(q.get("mode")))$("assessmentMode").value=q.get("mode");if(q.has("skills")){var requested=q.get("skills").split(",");if(requested.some(x=>MODE_ORDER.includes(x)))$("skillChoices").querySelectorAll('input[value]').forEach(x=>x.checked=requested.includes(x.value))}
+  if(q.has("seconds")&&Number(q.get("seconds"))>=30&&Number(q.get("seconds"))<=10800)$("manualMinutes").value=String(Number(q.get("seconds"))/60);
+  var session=null,interval=null,workspace=document.querySelector(".workspace");
+  var originalProgress=updateProgress;
+  updateProgress=function(){if(!session||!session.active)return;var p=session.plan[session.pos];$("assessmentPosition").textContent="Задание "+(session.pos+1)+" из "+session.plan.length;$("assessmentSkill").textContent=labels[p.skill]};
+  function tick(){if(!session?.active)return;var now=Date.now();$("assessmentClock").textContent=secs(session.deadline?A.remaining(session.deadline,now)/1000:(now-session.started)/1000);if(session.deadline&&now>=session.deadline)finish("Время истекло",true)}
+  function resetTask(){var p=session.plan[session.pos];state.mode=p.skill;state.index=p.index;state.drafts[p.skill][p.index]=null;state.taskStatus[p.skill][p.index]="idle";renderTask();session.itemStarted=Date.now();decorate();tick()}
+  function decorate(){var t=currentTask();elements.taskId.textContent=String(session.pos+1);elements.taskInstruction.textContent=state.mode==="combine"?(state.phase==="series"?"Отметьте точки серии "+(state.seriesIndex+1)+". Ответ будет проверен после зачёта.":"Запишите одну общую формулу для объединения исходных серий."):"";elements.checkButton.textContent=state.mode==="combine"&&state.phase==="series"?"Сохранить серию "+(state.seriesIndex+1):"Сдать ответ";if(state.mode==="formula"){elements.taskPrompt.textContent="Выделенные точки";elements.taskPrompt.setAttribute("aria-label","Выделенные точки")}if(state.mode==="combine"){elements.taskPrompt.querySelectorAll(".series-state").forEach((el,i)=>el.textContent=i<state.confirmedSeries.length?"сохранено":i===state.seriesIndex&&state.phase==="series"?"сейчас":"");elements.circleLegend.replaceChildren();t.formulas.forEach((f,i)=>addLegendItem("Серия "+(i+1),SERIES_COLORS[i],false));if(state.phase==="formula"){elements.circleTitle.textContent="Ваши наборы точек";elements.selectionCount.textContent="Отмечено: "+new Set(state.confirmedSeries.flatMap(x=>[...x])).size}}hideFeedback()}
+  $("startAssessment").onclick=()=>{var c=settings();if(!c.valid)return;session={active:true,config:c,plan:A.makePlan(bank,c.skills),records:[],pos:0,started:Date.now(),deadline:null,itemStarted:0};if(c.limit)session.deadline=session.started+c.limit*1000;$("assessmentSetup").hidden=true;$("assessmentReport").hidden=true;$("assessmentBar").hidden=false;workspace.hidden=false;$("assessmentClockLabel").textContent=c.limit?"Осталось":"Прошло";resetTask();clearInterval(interval);interval=setInterval(tick,200);window.scrollTo(0,0)};
+  function describeSet(set){return [...set].map(k=>angleText(Number(k)/1000000)).join(", ")||"нет точек"}
+  function difference(actual,expected){var missing=[...expected].filter(x=>!actual.has(x)),extra=[...actual].filter(x=>!expected.has(x));return [...(missing.length?["Пропущенные точки: "+describeSet(missing)]:[]),...(extra.length?["Лишние точки: "+describeSet(extra)]:[])]}
+  function snapshot(skipped,at){var t=currentTask(),mode=state.mode,r={correct:false,skipped,seconds:Math.max(0,(at-session.itemStarted)/1000),answer:"",expected:"",issues:[]};if(mode==="points"){var actual=new Set(state.selected),expected=targetSet(t);r.answer=describeSet(actual);r.expected=describeSet(expected);r.issues=difference(actual,expected);r.correct=setsEqual(actual,expected)}
+    else {var f=elements.formulaInput.value.trim();r.answer=f||"формула не введена";r.expected=t.expected;try{var actual=setFromFormula(f);r.correct=setsEqual(actual,targetSet(t));if(!r.correct)r.issues.push(...difference(actual,targetSet(t)))}catch(e){r.issues.push(f?"Формула не распознана":"Формула не введена")}
+    if(mode==="combine"){var series=t.formulas.map((formula,i)=>{var actual=state.confirmedSeries[i]||(state.phase==="series"&&i===state.seriesIndex?state.selected:new Set());var expected=seriesTargetSet(t,i);var errors=difference(actual,expected);return {answer:describeSet(actual),expected:describeSet(expected),errors,correct:setsEqual(actual,expected)}});r.answer=series.map((x,i)=>"Серия "+(i+1)+": "+x.answer).join("; ")+"; формула: "+r.answer;r.expected=series.map((x,i)=>"Серия "+(i+1)+": "+x.expected).join("; ")+"; формула: "+r.expected;series.forEach((x,i)=>{if(!x.correct)r.issues.push("Серия "+(i+1)+": "+x.errors.join("; "))});r.correct=r.correct&&series.every(x=>x.correct)}}
+    if(skipped){r.correct=false;r.issues.unshift("Задание не сдано")}return r}
+  function next(skipped){if(!session?.active)return;var now=Date.now();if(session.deadline&&now>=session.deadline){finish("Время истекло",true);return}session.records[session.pos]=snapshot(skipped,now);if(session.pos===session.plan.length-1){finish("Зачёт завершён",false);return}session.pos++;resetTask();window.scrollTo(0,0)}
+  handleCheck=function(){if(!session?.active)return;var now=Date.now();if(session.deadline&&now>=session.deadline){finish("Время истекло",true);return}var t=currentTask();if(state.mode==="combine"&&state.phase==="series"){state.confirmedSeries.push(new Set(state.selected));state.seriesStatus[state.seriesIndex]="recorded";state.selected=new Set();if(state.seriesIndex+1<t.formulas.length){state.seriesIndex++}else{state.phase="formula"}configureTaskStage(t,modeConfig[state.mode]);renderPrompt(t);renderCircle(t);renderLegend(t);updateSelectionCount();decorate();return}if(state.mode==="points"&&!state.selected.size){showFeedback("error","Отметьте хотя бы одну точку или пропустите задание.");return}if(state.mode!=="points"&&!elements.formulaInput.value.trim()){showFeedback("error","Введите формулу или пропустите задание.");return}next(false)};
+  $("skipAssessment").onclick=()=>next(true);
+  $("finishAssessment").onclick=()=>{if(session?.active&&confirm("Завершить зачёт? Несданные задания будут считаться неверными."))finish("Зачёт завершён досрочно",true)};
+  function finish(reason,partial){if(!session?.active)return;var now=Math.min(Date.now(),session.deadline||Infinity);if(partial&&!session.records[session.pos])session.records[session.pos]=snapshot(true,now);session.active=false;clearInterval(interval);var c=session.config,report=A.summarize(session.plan,session.records,Math.max(0,(now-session.started)/1000),c.n);report.reason=reason;report.mode=c.mode;report.name=c.name;report.date=new Date().toISOString();report.limit=c.limit;report.details=session.plan.map((p,i)=>{var t=tasks[p.skill][p.index];return {...p,id:t.id,condition:t.formula||t.formulas?.join("; ")||"Выделенные точки: "+describeSet(targetSet(t)),...(session.records[i]||{correct:false,skipped:true,seconds:0,answer:"не сдано",expected:t.expected||describeSet(targetSet(t)),issues:["Задание не предъявлено"]})}});var note="";if(c.mode==="calibration"){var id=Date.now().toString(36)+"-"+Math.random().toString(36).slice(2);report.skills.forEach(x=>{if(x.seconds>0)history.push({id:id+"-"+x.skill,skill:x.skill,correct:x.correct,total:x.total,seconds:x.seconds,date:report.date})});note=storeHistory()?"Калибровка сохранена на этом устройстве.":"Локальное сохранение недоступно; скачайте данные калибровки."}
+    try{localStorage.setItem("shimorinmath.circle.assessment.last",JSON.stringify(report))}catch(e){}
+    workspace.hidden=true;$("assessmentBar").hidden=true;renderReport(report,note);window.scrollTo(0,0)}
+  function renderReport(r,note){var el=$("assessmentReport");el.replaceChildren();el.hidden=false;function add(tag,txt,parent=el,cls=""){var n=document.createElement(tag);n.textContent=txt;if(cls)n.className=cls;parent.append(n);return n}var top=add("div","",el,"assessment-report-top");var head=add("div","",top);add("h2",r.reason,head);add("p",(r.name?r.name+" · ":"")+(r.mode==="calibration"?"Калибровка":r.mode==="timed"?"Зачёт на время":"Зачёт без времени"),head,"assessment-muted");add("span",String(r.grade),top,"assessment-grade");add("p","Верно "+r.correct+" из "+r.total+" · "+r.percent.toFixed(1)+"% · сдано "+r.answered+" · время "+secs(r.seconds)+(r.limit?" / "+secs(r.limit):""));if(note)add("p",note,el,"assessment-muted");add("h3","Результаты по навыкам");r.skills.forEach(x=>{var box=add("div","",el,"assessment-skill-row");add("strong",labels[x.skill]+" · "+x.correct+"/"+x.total+" · отметка "+x.grade,box);var meter=add("div","",box,"assessment-meter");add("span","",meter).style.width=x.percent+"%";add("p","Время "+secs(x.seconds)+(x.limit?" / норматив "+secs(x.limit):" · норматив не установлен"),box,"assessment-muted");add("p",x.percent>=90?"Сильная сторона: высокий результат." :x.percent>=80?"В целом освоено; разберите ошибки.":x.percent>=50?"Навык нестабилен; требуется тренировка.":"Навык требует повторной проработки.",box);if(x.limit&&x.answered===x.total&&x.percent>=90)add("p",x.seconds<=x.limit?"Темп соответствует предварительному нормативу.":"Правильность высокая, требуется автоматизация.",box);if(x.answered<x.total)add("p","Не все задания сданы; оценка скорости ограничена.",box,"assessment-muted")});
+    var weak=r.skills.filter(x=>x.percent<90);add("h3","Рекомендации");add("p",weak.length?"Повторите: "+weak.map(x=>labels[x.skill]).join("; ")+". Разберите отмеченные ниже расхождения и пересдайте выбранные навыки.":"Все выбранные навыки выполнены с высокой точностью. Проверьте устойчивость результата на другом варианте.");
+    add("h3","Разбор заданий");r.details.forEach((x,i)=>{var d=add("details","",el,"assessment-detail");add("summary",(i+1)+". "+x.id+" · "+(x.correct?"Верно":x.skipped?"Не сдано":"Ошибка")+" · "+secs(x.seconds),d);add("p","Условие: "+x.condition,d);add("p","Ответ: "+x.answer,d);add("p","Один верный ответ: "+x.expected,d);x.issues.forEach(v=>add("p",v,d))});
+    var actions=add("div","",el,"assessment-actions"),b=add("button","Скачать отчёт",actions,"button button-primary"),copy=add("button","Скопировать краткий отчёт",actions,"button button-secondary"),json=add("button","Скачать данные JSON",actions,"button button-secondary"),again=add("button","Новый зачёт",actions,"button button-ghost");var msg=add("p","",el,"assessment-muted");
+    var brief="SHIMORINMATH — Числовая окружность\n"+(r.name?r.name+"\n":"")+r.reason+"\nОтметка: "+r.grade+"\nВерно: "+r.correct+"/"+r.total+" ("+r.percent.toFixed(1)+"%)\nВремя: "+secs(r.seconds)+"\n"+r.skills.map(x=>labels[x.skill]+": "+x.correct+"/"+x.total+", отметка "+x.grade+", "+secs(x.seconds)).join("\n");
+    b.onclick=()=>download("SHIMORINMATH-отчёт.txt",brief+"\n\n"+r.details.map((x,i)=>(i+1)+". "+x.id+" "+x.condition+"\nОтвет: "+x.answer+"\nВерный ответ: "+x.expected+"\n"+x.issues.join("; ")+"\nВремя: "+secs(x.seconds)).join("\n\n"),"text/plain;charset=utf-8");copy.onclick=async()=>msg.textContent=await copyText(brief)?"Отчёт скопирован.":"Копирование недоступно; скачайте отчёт.";json.onclick=()=>download("SHIMORINMATH-отчёт.json",JSON.stringify(r,null,2),"application/json");again.onclick=()=>{el.hidden=true;$("assessmentSetup").hidden=false;setupRefresh();window.scrollTo(0,0)};if(r.mode==="calibration"){var cal=add("button","Скачать калибровку",actions,"button button-secondary");cal.onclick=$("exportCalibration").onclick}}
+  window.addEventListener("beforeunload",e=>{if(session?.active){e.preventDefault();e.returnValue=""}});
+  setupRefresh();
+
+  elements.modeTabs.forEach(function (tab) {
+    tab.addEventListener("click", function () {
+      switchMode(tab.dataset.mode);
+    });
+  });
+  elements.checkButton.addEventListener("click", handleCheck);
+  elements.clearButton.addEventListener("click", clearAnswer);
+  elements.hintButton.addEventListener("click", showHint);
+  elements.formulaInput.addEventListener("input", function () {
+    renderFormulaPreview();
+    hideFeedback();
+  });
+  elements.formulaInput.addEventListener("keydown", function (event) {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      handleCheck();
+    }
+  });
+  elements.keyboard.addEventListener("click", function (event) {
+    var button = event.target.closest("button");
+    if (!button) {
+      return;
+    }
+    if (button.dataset.action === "backspace") {
+      backspaceAtCursor();
+      return;
+    }
+    insertAtCursor(button.dataset.key || "");
+  });
+  elements.repeatButton.addEventListener("click", repeatMode);
+  elements.nextModeButton.addEventListener("click", goToNextMode);
+  elements.completionDialog.addEventListener("keydown", function (event) {
+    if (event.key === "Tab") {
+      var focusables = [elements.repeatButton, elements.nextModeButton];
+      var index = focusables.indexOf(document.activeElement);
+      if (event.shiftKey && index === 0) {
+        event.preventDefault();
+        focusables[1].focus();
+      } else if (!event.shiftKey && index === 1) {
+        event.preventDefault();
+        focusables[0].focus();
+      }
+    }
+  });
+
+})();
+
+</script><script>document.getElementById("theoryButton").addEventListener("click",()=>document.getElementById("theoryDialog").showModal());</script>
+</body>
+</html>
