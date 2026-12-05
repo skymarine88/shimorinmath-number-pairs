@@ -1,0 +1,8 @@
+/* SHIMORINMATH — shared navigation between training and assessment. */
+.trainer-route-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 24px;padding:4px;background:#F4F6F8;border:1px solid #D9E0E8;border-radius:12px}
+.trainer-route-tabs a{display:flex;align-items:center;justify-content:center;text-align:center;min-height:44px;padding:8px 12px;border:1px solid transparent;border-radius:8px;color:#2B3038;font-weight:600;line-height:1.35;font-size:14px;text-decoration:none}
+.trainer-route-tabs a:hover{background:#FFF1EE;border-color:#F1B9B2}
+.trainer-route-tabs a[aria-current="page"]{background:#FFF1EE;border-color:#E06357;color:#943F35}
+.trainer-route-tabs a:focus-visible{outline:2px solid #B34C41;outline-offset:2px}
+.trainer-route-tabs[hidden]{display:none!important}
+@media(max-width:480px){.trainer-route-tabs{gap:4px;margin-bottom:16px}.trainer-route-tabs a{padding:8px 4px;font-size:12px}}
