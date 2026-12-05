@@ -1127,7 +1127,7 @@ button.point-node:hover::before{border-color:#2B3038}
   <div class="brand-shell"><header class="site-header"><div class="author-identity"><button class="logo-trigger" type="button" data-animated-logo aria-label="Анимировать логотип" style="--logo-size:52px"><img data-logo-mark src="../../brand-logo.svg" width="52" height="52" alt="SHIMORINMATH"></button><a class="author-copy" href="../../"><strong>Шиморин Б.В.</strong><small>Методические разработки</small></a></div><a class="section-back" href="../">← Тригонометрия</a></header></div>
 
   <main class="app-shell"><div class="page-heading"><h1 class="page-title">Числовая окружность · Зачёт</h1><button type="button" class="button button-secondary" id="theoryButton" hidden>Теория</button></div>
-    <section id="assessmentSetup" class="assessment-card"><h2>Настройка зачёта</h2><p class="assessment-muted">Пилотная версия · 8 заданий на каждый выбранный навык.</p>
+    <section id="assessmentSetup" class="assessment-card"><h2>Настройка зачёта</h2><p class="assessment-muted">Пилотная версия · 10 заданий на каждый выбранный навык. В формулах используйте π, целый параметр k или n, линейный шаг, ± и степени (−1) для учёта чётности.</p>
 <label for="assessmentMode">Режим</label><select id="assessmentMode"><option value="free">Зачёт без времени</option><option value="timed">Зачёт на время</option><option value="calibration">Калибровка преподавателем</option></select>
 <fieldset id="skillChoices"><legend>Проверяемые навыки</legend><label><input id="allSkills" type="checkbox" checked> Все навыки — комплексный зачёт</label><label><input type="checkbox" value="points" checked> Определение точек по формуле</label><label><input type="checkbox" value="formula" checked> Составление формулы по точкам</label><label><input type="checkbox" value="combine" checked> Объединение наборов точек</label></fieldset>
 <div id="timedSettings" hidden><label for="manualMinutes">Лимит на весь зачёт, минут (необязательно)</label><input id="manualMinutes" type="number" min="0.5" max="180" step="0.5" placeholder="По нормативу"><p id="normText" class="assessment-muted"></p></div>
@@ -2601,26 +2601,23 @@ button.point-node:hover::before{border-color:#2B3038}
   var A=globalThis.SHIMAssessment;
   var $=id=>document.getElementById(id);
   var bank={
-    points:[{label:"Базовый шаг",count:2,items:[0,1,2]},{label:"Две ветви ±",count:2,items:[3,4,5]},{label:"Дробный шаг",count:2,items:[6,7,9,11]},{label:"Чётность параметра",count:2,items:[8,10]}],
-    formula:[{label:"Равномерные наборы",count:5,items:[0,1,2,3,4,5,6,7,10,11,13]},{label:"Две ветви ±",count:3,items:[8,9,12]}],
-    combine:[{label:"Простые серии",count:3,items:[0,1,2,3,4]},{label:"Различные формы записи",count:3,items:[5,6,7,8,11,12]},{label:"Три серии",count:2,items:[9,10,12]}]
+    points:[{label:"Базовый шаг",count:2,items:[0,1,2]},{label:"Две ветви ±",count:2,items:[3,4,5]},{label:"Дробный шаг",count:4,items:[6,7,9,11]},{label:"Чётность параметра",count:2,items:[8,10]}],
+    formula:[{label:"Равномерные наборы",count:7,items:[0,1,2,3,4,5,6,7,10,11,13]},{label:"Две ветви ±",count:3,items:[8,9,12]}],
+    combine:[{label:"Простые серии",count:4,items:[0,1,2,3,4]},{label:"Различные формы записи",count:4,items:[5,6,7,8,11,12]},{label:"Три серии",count:2,items:[9,10]}]
   };
-  // Avoid overlapping strata (1.28 is two series; 1.27 is two series).
-  bank.combine[1].items=[5,6,7,8,11];
-  bank.combine[2].items=[9,10,12];
   var labels={points:"Определение точек по формуле",formula:"Составление формулы по точкам",combine:"Объединение наборов точек"};
   var calibrationKey="shimorinmath.circle.assessment.v1.calibration";
   var history=[];try{var stored=JSON.parse(localStorage.getItem(calibrationKey)||"[]");if(Array.isArray(stored))history=stored.filter(validCalibration)}catch(e){}
-  function validCalibration(x){return x&&MODE_ORDER.includes(x.skill)&&x.total===8&&Number.isInteger(x.correct)&&x.correct>=0&&x.correct<=8&&Number.isFinite(x.seconds)&&x.seconds>0&&x.seconds<86400&&typeof x.id==="string"}
+  function validCalibration(x){return x&&MODE_ORDER.includes(x.skill)&&x.total===10&&Number.isInteger(x.correct)&&x.correct>=0&&x.correct<=10&&Number.isFinite(x.seconds)&&x.seconds>0&&x.seconds<86400&&typeof x.id==="string"}
   function storeHistory(){try{localStorage.setItem(calibrationKey,JSON.stringify(history));return true}catch(e){return false}}
   function secs(n){n=Math.max(0,Math.ceil(n));return String(Math.floor(n/60)).padStart(2,"0")+":"+String(n%60).padStart(2,"0")}
   function chosen(){return Array.from($("skillChoices").querySelectorAll('input[value]:checked')).map(x=>x.value).filter(x=>MODE_ORDER.includes(x))}
   function limits(){return Object.fromEntries(chosen().map(x=>[x,A.norm(history,x)]))}
   function settings(){var skills=chosen(),mode=$("assessmentMode").value,raw=$("manualMinutes").value,mins=Number(raw),n=limits(),valid=raw===""||Number.isFinite(mins)&&mins>=.5&&mins<=180;
     var limit=mode!=="timed"?null:raw!==""&&valid?Math.round(mins*60):skills.length&&skills.every(x=>n[x])?skills.reduce((sum,x)=>sum+n[x],0):null;
-    return {skills,mode,limit,n,valid:valid&&skills.length>0&&(mode!=="timed"||!!limit),name:$("studentName").value.trim()}}
-  function setupRefresh(){var c=settings();$("timedSettings").hidden=c.mode!=="timed";$("allSkills").checked=c.skills.length===3;$("allSkills").indeterminate=c.skills.length>0&&c.skills.length<3;$("setupSummary").textContent=c.skills.length*8+" заданий"+(c.limit?" · "+secs(c.limit):"")+(c.mode==="calibration"?" · время фиксируется, ограничений нет":"");$("normText").textContent=c.limit?"Лимит: "+secs(c.limit):"Норматив ещё не установлен. Для пробного зачёта задайте время вручную."; $("startAssessment").disabled=!c.valid;$("shareSettings").disabled=!c.valid||c.mode==="calibration";$("startAssessment").textContent=c.mode==="calibration"?"Начать калибровку":"Начать зачёт";
-    $("calibrationHistory").replaceChildren();MODE_ORDER.forEach(skill=>{var p=document.createElement("p"),h=history.filter(x=>x.skill===skill),good=h.filter(x=>x.correct===8);p.textContent=labels[skill]+": "+good.length+" успешных из "+h.length+"; норматив "+(A.norm(history,skill)?secs(A.norm(history,skill)):"не установлен");$("calibrationHistory").append(p)})}
+    return {skills,mode,limit,n,valid:(mode!=="timed"||valid)&&skills.length>0&&(mode!=="timed"||!!limit),name:$("studentName").value.trim()}}
+  function setupRefresh(){var c=settings();$("timedSettings").hidden=c.mode!=="timed";$("allSkills").checked=c.skills.length===3;$("allSkills").indeterminate=c.skills.length>0&&c.skills.length<3;$("setupSummary").textContent=c.skills.length*10+" заданий"+(c.limit?" · "+secs(c.limit):"")+(c.mode==="calibration"?" · время фиксируется, ограничений нет":"");$("normText").textContent=c.limit?"Лимит: "+secs(c.limit):"Норматив ещё не установлен. Для пробного зачёта задайте время вручную."; $("startAssessment").disabled=!c.valid;$("shareSettings").disabled=!c.valid||c.mode==="calibration";$("startAssessment").textContent=c.mode==="calibration"?"Начать калибровку":"Начать зачёт";
+    $("calibrationHistory").replaceChildren();MODE_ORDER.forEach(skill=>{var p=document.createElement("p"),h=history.filter(x=>x.skill===skill),good=h.filter(x=>x.correct===10);p.textContent=labels[skill]+": "+good.length+" успешных из "+h.length+"; норматив "+(A.norm(history,skill)?secs(A.norm(history,skill)):"не установлен");$("calibrationHistory").append(p)})}
   function download(name,data,type){var url=URL.createObjectURL(new Blob([data],{type:type})),a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)}
   async function copyText(str){try{await navigator.clipboard.writeText(str);return true}catch(e){var t=document.createElement("textarea");t.value=str;document.body.append(t);t.select();var ok=false;try{ok=document.execCommand("copy")}catch(e){}t.remove();return ok}}
   $("allSkills").onchange=()=>{$("skillChoices").querySelectorAll('input[value]').forEach(x=>x.checked=$("allSkills").checked);setupRefresh()};
@@ -2640,8 +2637,37 @@ button.point-node:hover::before{border-color:#2B3038}
   $("startAssessment").onclick=()=>{var c=settings();if(!c.valid)return;session={active:true,config:c,plan:A.makePlan(bank,c.skills),records:[],pos:0,started:Date.now(),deadline:null,itemStarted:0};if(c.limit)session.deadline=session.started+c.limit*1000;$("assessmentSetup").hidden=true;$("assessmentReport").hidden=true;$("assessmentBar").hidden=false;workspace.hidden=false;$("assessmentClockLabel").textContent=c.limit?"Осталось":"Прошло";resetTask();clearInterval(interval);interval=setInterval(tick,200);window.scrollTo(0,0)};
   function describeSet(set){return [...set].map(k=>angleText(Number(k)/1000000)).join(", ")||"нет точек"}
   function difference(actual,expected){var missing=[...expected].filter(x=>!actual.has(x)),extra=[...actual].filter(x=>!expected.has(x));return [...(missing.length?["Пропущенные точки: "+describeSet(missing)]:[]),...(extra.length?["Лишние точки: "+describeSet(extra)]:[])]}
+
+  // Exact rational arithmetic for the intended affine/alternating formula family.
+  function exactCircle(source){
+    var normalized=normalizeFormulaSource(source);if(normalized.length>180||(/[kn]/.test(normalized)&&normalized.includes("k")&&normalized.includes("n")))throw Error("unsupported");
+    var ast=parseFormula(source);
+    function gcdBig(a,b){a=a<0n?-a:a;b=b<0n?-b:b;while(b){var t=a%b;a=b;b=t}return a||1n}
+    function Q(n,d=1n){if(!d)throw Error("division");if(d<0n){n=-n;d=-d}var g=gcdBig(n,d);n/=g;d/=g;if(n.toString().length>40||d.toString().length>40)throw Error("range");return [n,d]}
+    var z=Q(0n),one=Q(1n);var plus=(a,b)=>Q(a[0]*b[1]+b[0]*a[1],a[1]*b[1]),neg=a=>Q(-a[0],a[1]),mul=(a,b)=>Q(a[0]*b[0],a[1]*b[1]),div=(a,b)=>Q(a[0]*b[1],a[1]*b[0]),nz=a=>a[0]!==0n;
+    function decimal(v){var raw=String(v);if(!/^\d+(\.\d+)?$/.test(raw))throw Error("number");var [a,b=""]=raw.split(".");return Q(BigInt(a+b),10n**BigInt(b.length))}
+    var c=a=>[a,z,z,z];function constant(a){return !a.slice(1).some(nz)}
+    function poly(node,parity,sign){
+      if(node.type==="number")return c(decimal(node.value));if(node.type==="pi")return [z,z,one,z];if(node.type==="variable")return [Q(BigInt(parity)),Q(2n),z,z];if(node.type==="group")return poly(node.child,parity,sign);
+      if(node.type==="unary"){var a=poly(node.child,parity,sign);return (node.operator==="-"||node.operator==="±"&&sign<0)?a.map(neg):a}
+      var a=poly(node.left,parity,sign),b=poly(node.right,parity,sign),op=node.operator;
+      if(op==="+"||op==="-"||op==="±")return a.map((v,i)=>plus(v,(op==="-"||op==="±"&&sign<0)?neg(b[i]):b[i]));
+      if(op==="*"){var out=[z,z,z,z];for(var i=0;i<4;i++)for(var j=0;j<4;j++)if(nz(a[i])&&nz(b[j])){if(i&j)throw Error("nonlinear");out[i|j]=plus(out[i|j],mul(a[i],b[j]))}return out}
+      if(op==="/"){if(!constant(b))throw Error("nonconstant denominator");return a.map(v=>div(v,b[0]))}
+      if(op==="^"){if(!constant(a)||nz(b[2])||nz(b[3])||b[0][1]!==1n||b[1][1]!==1n)throw Error("power");
+        if(a[0][0]===-1n&&a[0][1]===1n&&b[1][0]%2n===0n)return c(Q(b[0][0]%2n===0n?1n:-1n));
+        if(!nz(b[1])&&b[0][0]>=-12n&&b[0][0]<=12n){var pow=b[0][0],r=one;for(var k=0n;k<(pow<0n?-pow:pow);k++)r=mul(r,a[0]);return c(pow<0n?div(one,r):r)}throw Error("power")}
+      throw Error("operator");
+    }
+    function key(a){var mod=2n*a[1],n=(a[0]%mod+mod)%mod,r=Q(n,a[1]);return r[0]+"/"+r[1]}
+    var set=new Set();for(var p=0;p<2;p++)for(var sign of (astContainsPlusMinus(ast)?[-1,1]:[1])){var a=poly(ast,p,sign);if(nz(a[0])||nz(a[1]))throw Error("not multiple of pi");var step=a[3],period=2n*step[1]/gcdBig(step[0],2n*step[1]);if(period>120n)throw Error("too many points");for(var k=0n;k<period;k++)set.add(key(plus(a[2],mul(step,Q(k)))))}return set;
+  }
+  function exactTarget(task){return new Set(task.target.map(v=>{var r=rationalApprox(v);return r.n+"/"+r.d}))}
+  function exactSetText(set){return [...set].map(v=>{var [n,d]=v.split("/");return n==="0"?"0":(n==="1"?"π":n+"π")+(d==="1"?"":"/"+d)}).join(", ")||"нет точек"}
+  function exactDifference(a,b){var missing=[...b].filter(x=>!a.has(x)),extra=[...a].filter(x=>!b.has(x));return [...(missing.length?["Пропущенные точки: "+exactSetText(missing)]:[]),...(extra.length?["Лишние точки: "+exactSetText(extra)]:[])]}
+
   function snapshot(skipped,at){var t=currentTask(),mode=state.mode,r={correct:false,skipped,seconds:Math.max(0,(at-session.itemStarted)/1000),answer:"",expected:"",issues:[]};if(mode==="points"){var actual=new Set(state.selected),expected=targetSet(t);r.answer=describeSet(actual);r.expected=describeSet(expected);r.issues=difference(actual,expected);r.correct=setsEqual(actual,expected)}
-    else {var f=elements.formulaInput.value.trim();r.answer=f||"формула не введена";r.expected=t.expected;try{var actual=setFromFormula(f);r.correct=setsEqual(actual,targetSet(t));if(!r.correct)r.issues.push(...difference(actual,targetSet(t)))}catch(e){r.issues.push(f?"Формула не распознана":"Формула не введена")}
+    else {var f=elements.formulaInput.value.trim();r.answer=f||"формула не введена";r.expected=t.expected;try{var actual=exactCircle(f),expected=exactTarget(t);r.correct=setsEqual(actual,expected);if(!r.correct)r.issues.push(...exactDifference(actual,expected))}catch(e){r.issues.push(f?"Формула вне поддерживаемого вида или содержит ошибку записи; используйте линейную формулу с π, ± и (−1)^k.":"Формула не введена")}
     if(mode==="combine"){var series=t.formulas.map((formula,i)=>{var actual=state.confirmedSeries[i]||(state.phase==="series"&&i===state.seriesIndex?state.selected:new Set());var expected=seriesTargetSet(t,i);var errors=difference(actual,expected);return {answer:describeSet(actual),expected:describeSet(expected),errors,correct:setsEqual(actual,expected)}});r.answer=series.map((x,i)=>"Серия "+(i+1)+": "+x.answer).join("; ")+"; формула: "+r.answer;r.expected=series.map((x,i)=>"Серия "+(i+1)+": "+x.expected).join("; ")+"; формула: "+r.expected;series.forEach((x,i)=>{if(!x.correct)r.issues.push("Серия "+(i+1)+": "+x.errors.join("; "))});r.correct=r.correct&&series.every(x=>x.correct)}}
     if(skipped){r.correct=false;r.issues.unshift("Задание не сдано")}return r}
   function next(skipped){if(!session?.active)return;var now=Date.now();if(session.deadline&&now>=session.deadline){finish("Время истекло",true);return}session.records[session.pos]=snapshot(skipped,now);if(session.pos===session.plan.length-1){finish("Зачёт завершён",false);return}session.pos++;resetTask();window.scrollTo(0,0)}
