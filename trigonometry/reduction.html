@@ -374,8 +374,6 @@
     }
 
     /* Hard mode: hide steps panel */
-    body.hardMode .stepsCard{ display:none; }
-    body.hardMode .wrap{ grid-template-columns: 1fr; }
 
   
     .pageTitle{
@@ -410,9 +408,10 @@
 
   </style>
 <link rel="stylesheet" href="author.css">
-</head>
+<link rel="stylesheet" href="../assessment/navigation.css?v=1"><style>.reduction-routes{max-width:1320px;margin:12px auto 0;padding:0 clamp(16px,3vw,32px)}.reduction-routes .trainer-route-tabs{margin-bottom:0}</style></head>
 <body class="trig-workspace trig-reduction"><div class="brand-shell"><header class="site-header"><div class="author-identity"><button class="logo-trigger" type="button" data-animated-logo aria-label="Анимировать логотип Шиморина Б.В." title="Повернуть логотип" style="--logo-size:52px"><img data-logo-mark src="../brand-logo.svg" width="52" height="52" alt="Логотип Шиморина Б.В."></button><a class="author-copy" href="../" aria-label="Шиморин Б.В. Методические разработки — главная"><strong>Шиморин Б.В.</strong><small>Методические разработки</small></a></div><a href="../">Все тренажёры</a></header></div>
 <nav class="section-nav" aria-label="Раздел"><a href="./">Тригонометрия</a></nav>
+<div class="reduction-routes"><nav id="routes" class="trainer-route-tabs" aria-label="Режим работы"><a data-route="training" href="reduction.html" aria-current="page">Тренировка</a><a data-route="free" href="reduction-assessment.html?mode=free">Зачёт без времени</a><a data-route="timed" href="reduction-assessment.html?mode=timed">Зачёт на время</a></nav></div>
   <div class="wrap">
     <div class="card" id="trainCard">
       <div class="head">
@@ -420,22 +419,12 @@
           <button class="iconbtn" id="theoryBtn" title="Теория и правило">Теория</button>
           <button class="iconbtn" id="settingsBtn" title="Настройки">Настройки</button>
 
-          <label class="mode-control" for="modeSelect">
-            <span>Режим</span>
-            <select id="modeSelect" aria-label="Режим тренировки">
-              <option value="learn">Обучение</option>
-              <option value="lite">Зачёт лайт</option>
-              <option value="hard">Зачёт хард</option>
-              <option value="exam">Зачёт на 5 (таймер)</option>
-            </select>
-          </label>
         </div>
       </div>
       <div class="body">
 
         <div class="countersRow">
           <span class="trainer-score trainer-score--correct"><span aria-hidden="true">🔥</span> Верно <span aria-hidden="true">·</span> <strong id="ok">0</strong></span><span class="trainer-score trainer-score--incorrect"><span aria-hidden="true">💩</span> Ошибки <span aria-hidden="true">·</span> <strong id="bad">0</strong></span><span class="trainer-score">Серия · <strong id="streak">0</strong></span>
-          <div class="pill" id="timerPill" style="display:none;">⏱ <b id="timerText">05:00</b></div>
         </div>
         <div class="pageTitle">Формулы приведения</div>
         <div class="formula" id="formula">…</div>
@@ -657,28 +646,11 @@ window.addEventListener("DOMContentLoaded", () => {
   const sequential = $("sequential");
   const needKT = $("needKT"), needQ = $("needQ"), needSign = $("needSign"), needFinal = $("needFinal");
   const varToggle = $("varToggle");
-  const modeSelect = $("modeSelect");
   const feedbackEl = $("taskFeedback");
   let feedbackTimer = null;
-  const examOverlay = $("examOverlay");
-  const examGrade = $("examGrade");
-  const examSummary = $("examSummary");
-  const repeatExamBtn = $("repeatExamBtn");
-  const timerPill = $("timerPill");
-  const timerText = $("timerText");
-
   const ktNodes = { 0:$("kt0"), 90:$("kt90"), 180:$("kt180"), 270:$("kt270") };
   const qNodes = { 1:$("q1"), 2:$("q2"), 3:$("q3"), 4:$("q4") };
   let stats = { ok:0, bad:0, streak:0 };
-  let mode = "learn";
-  let learnPrefs = null; // remember user toggles for learn mode
-  
-  const EXAM_SECONDS = 5 * 60; // 5 минут
-  let examRemaining = EXAM_SECONDS;
-  let examTimerId = null;
-  let examDeadline = 0;
-  let examEnded = false;
-
   const funcs = ["sin","cos","tg","ctg"];
   const signTable = {
     sin: {1:+1, 2:+1, 3:-1, 4:-1},
@@ -800,105 +772,8 @@ window.addEventListener("DOMContentLoaded", () => {
     streakEl.textContent = stats.streak;
   }
 
-  function fmtTime(sec){
-    const s = Math.max(0, Math.floor(sec));
-    const m = Math.floor(s / 60);
-    const r = s % 60;
-    return String(m).padStart(2,"0") + ":" + String(r).padStart(2,"0");
-  }
-
-  function showTimer(show){
-    timerPill.style.display = show ? "inline-flex" : "none";
-  }
-
-  function stopExamTimer(){
-    if (examTimerId){
-      clearInterval(examTimerId);
-      examTimerId = null;
-    }
-    examDeadline = 0;
-  }
-
-  function startExamTimer(){
-    stopExamTimer();
-    examRemaining = EXAM_SECONDS;
-    examDeadline = Date.now() + EXAM_SECONDS * 1000;
-    timerText.textContent = fmtTime(examRemaining);
-    showTimer(true);
-    // Use the actual deadline so inactive tabs cannot lengthen an attempt.
-    examTimerId = setInterval(()=>{
-      examRemaining = Math.max(0, Math.ceil((examDeadline - Date.now()) / 1000));
-      timerText.textContent = fmtTime(examRemaining);
-      if (examRemaining <= 0) finishExam();
-    }, 250);
-  }
-
-  function examExpired(){
-    if (mode !== "exam") return false;
-    if (examEnded) return true;
-    if (examDeadline && Date.now() >= examDeadline){
-      examRemaining = 0;
-      timerText.textContent = fmtTime(0);
-      finishExam();
-      return true;
-    }
-    return false;
-  }
-
-  function gradeFromExamMetrics(ok, bad){
-    // Эталон: 20 верных из 20 без ошибок.
-    // Учитываем и точность, и количество верных ответов (прогресс к 20).
-    const total = ok + bad;
-    const accuracy = total > 0 ? (ok / total) : 0;      // 0..1
-    const ok20 = Math.min(ok, 20);
-    const volume = ok20 / 20;                           // 0..1 (сколько от эталона по количеству)
-    const score = accuracy * volume;                    // 0..1 (комбинированная оценка)
-
-    // Пороги подобраны так, чтобы "5" реально требовала выйти на 20 и держать точность.
-    if (ok >= 20 && score >= 0.90) return 5;
-    if (ok >= 15 && score >= 0.75) return 4;
-    if (ok >= 10 && score >= 0.60) return 3;
-    return 2;
-  }
-
-  function examStats(ok, bad){
-    const total = ok + bad;
-    const accuracy = total > 0 ? (ok / total) : 0;
-    const ok20 = Math.min(ok, 20);
-    const volume = ok20 / 20;
-    const score = accuracy * volume;
-    return { total, accuracy, ok20, volume, score };
-  }
-function finishExam(){
-    if (examEnded) return;
-    examEnded = true;
-    stopExamTimer();
-
-    document.getElementById("trainCard").classList.add("disabledAll");
-    const sc = document.querySelector(".stepsCard");
-    if (sc) sc.classList.add("disabledAll");
-
-    const s = examStats(stats.ok, stats.bad);
-    const grade = gradeFromExamMetrics(stats.ok, stats.bad);
-examGrade.textContent = "Оценка: " + grade + " ⭐";
-    examSummary.textContent = `Верно: ${stats.ok} · Ошибки: ${stats.bad} · Всего попыток: ${s.total} · Точность: ${Math.round(s.accuracy*100)}%`;
-
-    examOverlay.classList.add("show");
-    examOverlay.setAttribute("aria-hidden","false");
-  }
-
-  function resetExamUI(){
-    examEnded = false;
-    examOverlay.classList.remove("show");
-    examOverlay.setAttribute("aria-hidden","true");
-    document.getElementById("trainCard").classList.remove("disabledAll");
-    const sc = document.querySelector(".stepsCard");
-    if (sc) sc.classList.remove("disabledAll");
-  }
-
-  function wrong(){ if (mode === "learn") return; stats.bad++; stats.streak = 0; updateStats(); }
-  function rightSolvedAll(){ if (mode === "learn") return; stats.ok++; stats.streak++; updateStats(); }
-
+  function wrong(){stats.bad++;stats.streak=0;updateStats();}
+  function rightSolvedAll(){stats.ok++;stats.streak++;updateStats();}
   function popSuccess(){
     feedbackEl.textContent = "Верно.";
     feedbackEl.classList.add("visible");
@@ -976,18 +851,8 @@ examGrade.textContent = "Оценка: " + grade + " ⭐";
     const nonEasy = allKs.filter(k => (k % 4) !== 0);  // not multiple of 360°
     const easy = allKs.filter(k => (k % 4) === 0);     // multiples of 360°
 
-    let k;
-    if (mode === "exam" || mode === "hard"){
-      // In exam/hard: almost never give easy KTs (0, ±360, ±720, ±1080)
-      k = nonEasy[Math.floor(rand01()*nonEasy.length)];
-    } else {
-      // In learn/lite: allow easy rarely (~10%)
-      if (rand01() < 0.10){
-        k = easy[Math.floor(rand01()*easy.length)];
-      } else {
-        k = nonEasy[Math.floor(rand01()*nonEasy.length)];
-      }
-    }
+    const pool=rand01()<0.10?easy:nonEasy;
+    const k=pool[Math.floor(rand01()*pool.length)];
 
     // Combine base KT with turns, keep within [-1080..1080]
     // baseKT is 0/90/180/270, so baseKT = 90*bK where bK in {0,1,2,3}
@@ -1002,28 +867,8 @@ examGrade.textContent = "Оценка: " + grade + " ⭐";
     const tNonEasy = tCandidates.filter(v => (v % 360) !== 0);
     const tEasy = tCandidates.filter(v => (v % 360) === 0);
 
-    let shownKT;
-    if (mode === "exam" || mode === "hard"){
-      // choose from nonEasy if possible
-      shownKT = tNonEasy.length ? tNonEasy[Math.floor(rand01()*tNonEasy.length)]
-                                : tCandidates[Math.floor(rand01()*tCandidates.length)];
-    } else {
-      if (rand01() < 0.10 && tEasy.length){
-        shownKT = tEasy[Math.floor(rand01()*tEasy.length)];
-      } else {
-        shownKT = tNonEasy.length ? tNonEasy[Math.floor(rand01()*tNonEasy.length)]
-                                  : tCandidates[Math.floor(rand01()*tCandidates.length)];
-      }
-    }
-
-    // Override with k-based "noise" occasionally to diversify away from only base+360t:
-    // but still keep multiples of 90 and within bounds.
-    if (rand01() < 0.25){
-      const noisy = 90*k;
-      if (noisy >= -1080 && noisy <= 1080 && (mode !== "exam" && mode !== "hard" ? true : (noisy % 360 !== 0))){
-        shownKT = noisy;
-      }
-    }
+    let shownKT=(tNonEasy.length?tNonEasy:tCandidates)[Math.floor(rand01()*(tNonEasy.length?tNonEasy:tCandidates).length)];
+    if(rand01()<0.25)shownKT=90*k;
 
     // ====== Build inside string with only TWO elements (KT and x), in given order and op ======
     // We support:
@@ -1188,7 +1033,6 @@ examGrade.textContent = "Оценка: " + grade + " ⭐";
   }
 
   function onKTPick(baseDeg){
-    if (examEnded || examExpired()) return;
 const e = enabledSteps();
     if (!e.kt) return;
     if (sequential.checked && stageKey !== "kt") return;
@@ -1210,7 +1054,6 @@ const e = enabledSteps();
   }
 
   function onQuadrantPick(q){
-    if (examEnded || examExpired()) return;
 const e = enabledSteps();
     if (!e.q) return;
     if (sequential.checked && stageKey !== "q") return;
@@ -1231,7 +1074,6 @@ const e = enabledSteps();
   }
 
   function onSignPick(sign){
-    if (examEnded || examExpired()) return;
 const e = enabledSteps();
     if (!e.sign) return;
     if (sequential.checked && stageKey !== "sign") return;
@@ -1252,7 +1094,6 @@ const e = enabledSteps();
   }
 
   function onFinalPick(btn){
-    if (examEnded || examExpired()) return;
 const e = enabledSteps();
     if (!e.final) return;
     if (sequential.checked && stageKey !== "final") return;
@@ -1264,24 +1105,14 @@ const e = enabledSteps();
 
     [...finalBtns.querySelectorAll("button")].forEach(b=> b.classList.remove("good","bad"));
 
-    if (isCorrectFinal && (requiredOk || mode === "learn")){
+    if (isCorrectFinal && requiredOk){
       btn.classList.add("good");
       solved.final = true;
 
-      if (mode === "learn"){
-        popSuccess();
-        // сразу готовим следующий пример, чтобы всё было кликабельно после анимации
-        newTask();
-        return;
-      } else {
-        rightSolvedAll();
-        if (mode === "exam" && stats.ok >= 20){
-          finishExam();
-          return;
-        }
-        gateBySettings();
-        setTimeout(()=> { if (!examEnded && !examExpired()) newTask(); }, 650);
-      }
+      rightSolvedAll();
+      popSuccess();
+      newTask();
+      return;
     } else {
       btn.classList.add("bad");
       wrong();
@@ -1295,13 +1126,8 @@ const e = enabledSteps();
   plusBtn.addEventListener("click", ()=> onSignPick(+1));
   minusBtn.addEventListener("click", ()=> onSignPick(-1));
 
-  newBtn.addEventListener("click", ()=> { if (examEnded || examExpired()) return; wrong(); newTask(); });
-  resetBtn.addEventListener("click", ()=> { if(mode==="exam") return; stats = { ok:0, bad:0, streak:0 }; updateStats(); });
-
-  repeatExamBtn.addEventListener("click", ()=> {
-    modeSelect.value = "exam";
-    applyMode();
-  });
+  newBtn.addEventListener("click",()=>{wrong();newTask();});
+  resetBtn.addEventListener("click",()=>{stats={ok:0,bad:0,streak:0};updateStats();});
 
   // Modals
   function openOverlay(el){ el.classList.add("show"); el.setAttribute("aria-hidden","false"); }
@@ -1316,105 +1142,12 @@ const e = enabledSteps();
   settingsOverlay.addEventListener("click", (e)=> { if (e.target === settingsOverlay) closeOverlay(settingsOverlay); });
 
 
-  function setInputsDisabled(disabled){
-    [sequential, needKT, needQ, needSign, needFinal].forEach(el=> { el.disabled = disabled; });
-  }
-
-  function applyMode(){
-
-const prevMode = mode;
-
-// Remember user-chosen settings for "Обучение" before we jump into exam/hard presets
-if (prevMode === "learn"){
-  learnPrefs = {
-    sequential: sequential.checked,
-    needKT: needKT.checked,
-    needQ: needQ.checked,
-    needSign: needSign.checked,
-    needFinal: needFinal.checked,
-  };
-}
-
-mode = modeSelect.value;
-resetBtn.disabled = mode === "exam";
-
-    if (mode === "learn"){
-
-document.body.classList.remove("hardMode");
-
-// Restore the last "learn" configuration (otherwise badges may appear green after hard/exam)
-if (learnPrefs){
-  sequential.checked = !!learnPrefs.sequential;
-  needKT.checked = !!learnPrefs.needKT;
-  needQ.checked = !!learnPrefs.needQ;
-  needSign.checked = !!learnPrefs.needSign;
-  needFinal.checked = !!learnPrefs.needFinal;
-} else {
-  // sensible defaults for learning
-  sequential.checked = true;
-  needKT.checked = true;
-  needQ.checked = true;
-  needSign.checked = true;
-  needFinal.checked = true;
-}
-      setInputsDisabled(false);
-      showTimer(false);
-      stopExamTimer();
-      resetExamUI();
-    }
-
-    if (mode === "lite"){
-      document.body.classList.remove("hardMode");
-      sequential.checked = true;
-      needKT.checked = true;
-      needQ.checked = true;
-      needSign.checked = true;
-      needFinal.checked = true;
-      setInputsDisabled(true);
-      showTimer(false);
-      stopExamTimer();
-      resetExamUI();
-    }
-
-    if (mode === "hard"){
-      document.body.classList.add("hardMode");
-      sequential.checked = false;
-      needKT.checked = false;
-      needQ.checked = false;
-      needSign.checked = false;
-      needFinal.checked = true;
-      setInputsDisabled(true);
-      showTimer(false);
-      stopExamTimer();
-      resetExamUI();
-    }
-
-    if (mode === "exam"){
-      document.body.classList.add("hardMode");
-      sequential.checked = false;
-      needKT.checked = false;
-      needQ.checked = false;
-      needSign.checked = false;
-      needFinal.checked = true;
-      setInputsDisabled(true);
-      resetExamUI();
-      startExamTimer();
-    }
-stats = { ok:0, bad:0, streak:0 };
-    updateStats();
-
-    setStageToFirst();
-    gateBySettings();
-    newTask();
-  }
-
   function onSettingsChange(){
     if (!showDeg.checked && !showRad.checked) showDeg.checked = true;
     updateAxisLabels();
     newTask();
   }
   showDeg.addEventListener("change", onSettingsChange);
-  modeSelect.addEventListener("change", applyMode);
   showRad.addEventListener("change", onSettingsChange);
   varToggle.addEventListener("change", onSettingsChange);
 
@@ -1424,21 +1157,10 @@ stats = { ok:0, bad:0, streak:0 };
   // Init
   updateStats();
   updateAxisLabels();
-  modeSelect.value = "learn";
-  applyMode();
+  newTask();
 })();
 });
 </script>
-
-  <div class="successOverlay" id="examOverlay" aria-hidden="true">
-    <div class="successCard" style="width:min(640px, 94vw);">
-      <p class="big" id="examGrade">Оценка: 5 ⭐</p>
-      <p class="sub" id="examSummary">Верно: 0 · Ошибки: 0 · Точность: 0%</p>
-      <div style="margin-top:14px;display:flex;justify-content:center;">
-        <button class="iconbtn" id="repeatExamBtn" style="padding:14px 16px;font-size:16px;border-radius:16px;">↻ Повторить</button>
-      </div>
-    </div>
-  </div>
 
 <div class="brand-shell"><footer class="site-footer"><span class="shimorin-wordmark" aria-label="SHIMORINMATH"><span>SHIMORIN</span><span class="wordmark-accent">MATH</span></span></footer></div>
 </body>
