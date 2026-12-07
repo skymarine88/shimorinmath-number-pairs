@@ -1153,6 +1153,7 @@ button.point-node:hover::before{border-color:#2B3038}
           <span class="trainer-score trainer-score--incorrect"><span aria-hidden="true">💩</span> Ошибки · <strong id="incorrectCount">0</strong></span>
           <strong id="activeCount" hidden>0</strong>
           <strong id="idleCount" hidden>0</strong>
+          <button type="button" class="trainer-score-reset" id="resetScores" title="Обнулить счётчики и начать текущий раздел заново">Сбросить счётчики</button>
         </div>
       </div>
       <nav id="taskStatusList" class="task-status-list" aria-label="Переход между заданиями раздела"></nav>
@@ -2616,6 +2617,7 @@ button.point-node:hover::before{border-color:#2B3038}
     }
     insertAtCursor(button.dataset.key || "");
   });
+  document.getElementById("resetScores").addEventListener("click", repeatMode);
   elements.repeatButton.addEventListener("click", repeatMode);
   elements.nextModeButton.addEventListener("click", goToNextMode);
   elements.completionDialog.addEventListener("keydown", function (event) {
