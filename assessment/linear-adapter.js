@@ -34,9 +34,43 @@ globalThis.SHIMTrainer=(function adapter(){
   for(let i=0;i<2;i++)if(!equal(values[i],expected[i]))issues.push(names[i]+": "+(values[i]==null||!String(values[i]).trim()?"ответ не указан.":!parse(values[i])?"некорректная запись числа.":t.skill==="axes"?(i===0?"При y = 0 решите kx + b = 0.":"При x = 0 ордината равна b."):t.skill==="meet"?(i===0?"Приравняйте правые части уравнений.":"Подставьте найденную абсциссу в любое из уравнений."):t.skill==="pp"?(i===0?t.perp?"Для перпендикулярных прямых k₁k₂ = −1.":"Для параллельных прямых угловые коэффициенты равны.":"Подставьте координаты A в y = kx + b."):i===0?"Найдите отношение приращения y к приращению x.":"Подставьте координаты точки в y = kx + b."));
   return {correct:!issues.length,answer:names.map((n,i)=>n+" = "+(values[i]||"не указано")).join("; "),expected:names.map((n,i)=>n+" = "+fmt(expected[i])).join("; "),issues}
  }
+ // Full lengths: rapid graph skills use 10, labor-intensive algebra uses 3.
+ const fullCounts={build:10,read:10,points:3,pp:3,axes:3,meet:3};
+ function allocation(selected){
+   const keys=[...new Set(selected)];
+   if(!keys.length||keys.some(k=>!fullCounts[k]))throw Error("Выберите навыки");
+   const total=Math.min(10,keys.reduce((sum,k)=>sum+fullCounts[k],0)),counts=Object.fromEntries(keys.map(k=>[k,0]));
+   let left=total,eligible=keys;
+   while(left){
+     eligible=keys.filter(k=>counts[k]<fullCounts[k]);
+     if(left<eligible.length)break;
+     eligible.forEach(k=>counts[k]++);left-=eligible.length;
+   }
+   return {total,counts,eligible,left};
+ }
+ function planSize(selected){return selected.length?allocation(selected).total:0}
+ function planLimits(plan,norms){
+   const counts={};for(const p of plan)counts[p.skill]=(counts[p.skill]||0)+1;
+   return Object.fromEntries(Object.entries(counts).map(([k,n])=>[k,Number.isFinite(norms[k])&&norms[k]>0?norms[k]*n/fullCounts[k]:null]));
+ }
+ function limitRange(selected,norms){
+   if(!selected.length||selected.some(k=>!Number.isFinite(norms[k])||norms[k]<=0))return null;
+   const {counts,eligible,left}=allocation(selected);
+   const rates=eligible.map(k=>norms[k]/fullCounts[k]).sort((a,b)=>a-b);
+   const base=Object.entries(counts).reduce((s,[k,n])=>s+n*norms[k]/fullCounts[k],0);
+   const low=base+rates.slice(0,left).reduce((s,x)=>s+x,0),high=base+rates.slice(rates.length-left).reduce((s,x)=>s+x,0);
+   const round=x=>Math.ceil((x-1e-9)/5)*5;return [round(low),round(high)];
+ }
  // Sample slope magnitudes first, then intercepts: distinct slopes rather than distinct task IDs.
  function makePlan(selected,rng=Math.random){
-   const A=globalThis.SHIMAssessment,plan=A.makePlan(bank,selected,rng),count=plan.filter(p=>p.skill==="read").length;
+   const A=globalThis.SHIMAssessment,{counts,eligible,left,total}=allocation(selected);
+   for(const k of A.sample(eligible,left,rng))counts[k]++;
+   const plan=A.sample(Object.entries(counts).flatMap(([skill,count])=>{
+     const groups=bank[skill],base=Math.floor(count/groups.length),extra=new Set(A.sample(groups.map((_,i)=>i),count%groups.length,rng));
+     return groups.flatMap((g,i)=>A.sample(g.items,base+(extra.has(i)?1:0),rng).map(index=>({skill,index,group:g.label})));
+   }),total,rng);
+   if(plan.length!==total)throw Error("Incomplete plan");
+   const count=plan.filter(p=>p.skill==="read").length;
    if(!count)return plan;
    const byMagnitude=new Map();
    for(const g of bank.read)for(const index of g.items){
@@ -69,5 +103,5 @@ globalThis.SHIMTrainer=(function adapter(){
    const replacements=sample(chosen,count);let j=0;
    return plan.map(p=>p.skill==="read"?replacements[j++]:p);
  }
- return {id,title,labels,bank,tasks,task,evaluate,Q,num,fmt,eq,parse,equal,coord,makePlan};
+ return {id,title,labels,bank,tasks,task,evaluate,Q,num,fmt,eq,parse,equal,coord,makePlan,fullCounts,planSize,planLimits,limitRange};
 })();
