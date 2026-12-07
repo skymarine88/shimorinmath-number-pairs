@@ -88,6 +88,7 @@ dialog h2, dialog p {margin:0} dialog h3 {margin:18px 0 4px}
   <span class="trainer-score trainer-score--correct"><span aria-hidden="true">🔥</span> Верно <span aria-hidden="true">·</span> <strong id="totalCount">0</strong></span>
   <span class="trainer-score trainer-score--incorrect"><span aria-hidden="true">💩</span> Ошибки <span aria-hidden="true">·</span> <strong id="mistakesCount">0</strong></span>
   <span class="trainer-score trainer-score--skip">Пропуски <span aria-hidden="true">·</span> <strong id="skippedCount">0</strong></span>
+  <button type="button" class="trainer-score-reset" id="resetScores" title="Обнулить суммарные счётчики всех режимов">Сбросить счётчики</button>
 </section>
 <div class="workspace"><section class="card">
 <div class="canvas-wrap"><canvas id="graph" width="720" height="720" aria-label="Координатная сетка с графиком параболы и отмеченными точками"></canvas></div>
@@ -295,6 +296,10 @@ function loadStats(){
  }
 }
 function saveStats(){try{localStorage.setItem("shimorin-quad-v2",JSON.stringify(stats));}catch(e){}}
+function resetScores(){
+ ["vertex","three","free"].forEach(function(k){stats[k]={ok:0,bad:0,skip:0};});
+ saveStats();refreshStats();
+}
 function refreshStats(){
  var total={ok:0,bad:0,skip:0};
  ["vertex","three","free"].forEach(function(m){var x=getModeStats(m);total.ok+=x.ok;total.bad+=x.bad;total.skip+=x.skip;});
@@ -452,6 +457,7 @@ function handleCanvasPoint(ev){
   setStatus("Выбрано точек: "+manualPoints.length+" из 3.", "");
  }
 }
+$("resetScores").addEventListener("click",resetScores);
 $("check").addEventListener("click",checkCurrent);
 $("skipStep").addEventListener("click",skipCurrent);
 $("next").addEventListener("click",startNew);
