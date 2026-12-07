@@ -615,7 +615,7 @@ body{background:radial-gradient(950px 720px at 5% 0%,#1b254d,#0b1023 70%);paddin
             <button class="btn" id="checkBtn">Проверить</button>
             <button class="btn secondary" id="nextBtn">Следующий</button>
 
-            <button class="btn secondary" id="resetBtn">Сброс</button>
+            <button type="button" class="btn secondary trainer-score-reset" id="resetBtn">Сбросить счётчики</button>
           </div>
 
           <div class="msg" id="msg" role="status" aria-live="polite"></div>
@@ -1053,18 +1053,9 @@ const resetBtn = document.getElementById("resetBtn");
       okCount = 0;
       badCount = 0;
       streak = 0;
-      solved = false;
       elOk.textContent = okCount;
       elBad.textContent = badCount;
       elStreak.textContent = streak;
-      setMsg("", "");
-      // скрыть подсказку
-      
-      // скрыть теорию
-      const theoryBody = document.getElementById("theoryBody");
-      if (theoryBody) theoryBody.style.display = "none";
-      // новое задание
-      newTask();
     });
   }
 
@@ -1233,7 +1224,7 @@ function refreshScore(){
  lastCorrect=correct;lastStreak=streak;
 }
 function endTurbo(message){
- turbo.running=false;$("turboBtn").classList.remove("active");$("turboBtn").textContent="⚡ Начать турбо заново";
+ turbo.running=false;$("resetBtn").disabled=false;$("turboBtn").classList.remove("active");$("turboBtn").textContent="⚡ Начать турбо заново";
  $("turboStatus").textContent=message;
 }
 function tick(){
@@ -1244,7 +1235,7 @@ function tick(){
 }
 $("turboBtn").addEventListener("click",()=>{
  if(turbo.running){endTurbo("Турбо остановлено.");return;}
- turbo={running:true,start:Date.now(),correct:0};
+ turbo={running:true,start:Date.now(),correct:0};$("resetBtn").disabled=true;
  $("turboBtn").classList.add("active");$("turboBtn").textContent="■ Остановить турбо";tick();
 });
 setInterval(tick,250);
