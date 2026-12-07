@@ -23,3 +23,20 @@
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
+
+/* Shared reset action for practice counters. Not used in active assessments. */
+button.trainer-score-reset {
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid #D9E0E8;
+  border-radius: 8px;
+  background: #F4F6F8;
+  color: #2B3038;
+  font: 600 14px/1.35 Manrope, Inter, Arial, sans-serif;
+  cursor: pointer;
+  white-space: normal;
+  text-align: center;
+}
+button.trainer-score-reset:hover:not(:disabled) { background: #FFF1EE; border-color: #E06357; }
+button.trainer-score-reset:focus-visible { outline: 2px solid #E06357; outline-offset: 2px; }
+button.trainer-score-reset:disabled { opacity: .45; cursor: not-allowed; }
