@@ -249,7 +249,7 @@ body.mem .score{font-size:18px}
           
         </div>
         <button class="primary" id="btnNext">Новый угол</button>
-        <button class="ghost" id="btnReset" title="Сбросить счётчики (в режиме запоминания)">Сброс</button>
+        
         <button class="ghost" id="btnToggleAnswer">Показать/скрыть значения</button>
       </div>
     </div>
@@ -291,7 +291,7 @@ body.mem .score{font-size:18px}
               </select>
               <div class="pill mono" id="memHint">клик по ответу</div>
             </div>
-            <div class="trainer-scores" id="score">0 ✓ / 0 ✗</div>
+            <div class="trainer-scores"><div class="trainer-scores" id="score">0 ✓ / 0 ✗</div><button type="button" class="trainer-score-reset" id="btnReset" title="Сбросить счётчики">Сбросить счётчики</button></div>
           </div>
           <h3 style="margin-top:10px;">Задание</h3>
           <div class="prompt mono" id="prompt"></div>
@@ -1280,9 +1280,7 @@ let cur = angles[Math.floor(Math.random()*angles.length)];
     scoreBad = 0;
     streak = 0;
     updateScore();
-    // стартуем новое задание (и считаем текущее "закрытым", чтобы не прибавить ошибку)
-    taskSolved = true;
-    if(appMode==='mem') startTask();
+    // Preserve the current exercise and its completion state.
   });
 
   btnToggleAnswer.addEventListener('click', () => {
