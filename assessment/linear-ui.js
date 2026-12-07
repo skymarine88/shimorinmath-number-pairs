@@ -20,10 +20,10 @@ globalThis.SHIMLinearUI=(function makeUI(T){
   const layer=S("g",svg,{"clip-path":"url(#linear-clip)"}),marks=S("g",svg,{});
   function line(k,b,color,host=layer){S("line",host,{x1:X(-10),y1:Y(k*-10+b),x2:X(10),y2:Y(k*10+b),stroke:color,"stroke-width":2.5,"stroke-linecap":"round"})}
   function point(p,label,host=marks){S("circle",host,{cx:X(p[0]),cy:Y(p[1]),r:5,fill:"#2B3038",stroke:"#fff","stroke-width":1});if(label)tx(X(p[0])+10,Y(p[1])-10,label,{"font-weight":"700","paint-order":"stroke",stroke:"white","stroke-width":3})}
-  if(t.skill==="read"||t.skill==="pp"||t.skill==="meet")line(T.num(t.k),T.num(t.b),"#B34C41");
+  if(t.skill==="read"||["pp","par","perp"].includes(t.skill)||t.skill==="meet")line(T.num(t.k),T.num(t.b),"#B34C41");
   if(t.skill==="meet")line(T.num(t.l),T.num(t.d),"#515963");
   if(t.skill==="points"){point(t.p1,"A");point(t.p2,"B")}
-  if(t.skill==="pp")point(t.p,"A");
+  if(["pp","par","perp"].includes(t.skill))point(t.p,"A");
   if(t.skill!=="build"&&t.skill!=="axes")return;
   const interactive=t.skill==="build";
   let pts=[],cursor=[0,0],cursorNode=S("circle",svg,{cx:X(0),cy:Y(0),r:8,fill:"none",stroke:"#E06357","stroke-width":2,visibility:"hidden","pointer-events":"none"});
