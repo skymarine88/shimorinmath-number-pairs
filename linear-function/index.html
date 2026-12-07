@@ -77,7 +77,7 @@ dialog h2,dialog p {margin:0} dialog h3 {margin:18px 0 4px}
 <div class="trainer-scores" role="group" aria-label="Счётчики выбранного режима">
 <span class="trainer-score trainer-score--correct"><span aria-hidden="true">🔥</span> Верно <span aria-hidden="true">·</span> <strong id="okCnt">0</strong></span>
 <span class="trainer-score trainer-score--incorrect"><span aria-hidden="true">💩</span> Ошибки <span aria-hidden="true">·</span> <strong id="badCnt">0</strong></span>
-<button class="tiny" id="btnResetMode" title="Сбросить счётчики выбранного режима">Сбросить счётчики</button>
+<button type="button" class="tiny trainer-score-reset" id="btnResetMode" title="Сбросить счётчики выбранного режима">Сбросить счётчики</button>
 </div>
   <div class="grid">
     <section class="card">
@@ -1121,8 +1121,7 @@ dialog h2,dialog p {margin:0} dialog h3 {margin:18px 0 4px}
   document.getElementById('btnResetMode').addEventListener('click', ()=>{
     state.stats[state.mode].ok=0;
     state.stats[state.mode].bad=0;
-    state.lock[state.mode]=false;
-    state.solved[state.mode]=false;
+    // A counter reset must not reopen an already graded task.
     updateCounters();
   });
 
