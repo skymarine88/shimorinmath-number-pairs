@@ -103,5 +103,15 @@ globalThis.SHIMTrainer=(function adapter(){
    const replacements=sample(chosen,count);let j=0;
    return plan.map(p=>p.skill==="read"?replacements[j++]:p);
  }
- return {id,title,labels,bank,tasks,task,evaluate,Q,num,fmt,eq,parse,equal,coord,makePlan,fullCounts,planSize,planLimits,limitRange};
+ // Three complete algebra tasks have a discrete marking scale; mixed totals retain the common percentage scale.
+ function gradeReport(report){
+   for(const s of report.skills){
+     if(fullCounts[s.skill]===3&&s.total===3){s.grade=s.correct+2;s.gradingPolicy="three-task";}
+   }
+   if(report.skills.length===1&&report.skills[0].gradingPolicy==="three-task"){
+     report.grade=report.skills[0].grade;report.gradingPolicy="three-task";
+   }
+   return report;
+ }
+ return {id,title,labels,bank,tasks,task,evaluate,Q,num,fmt,eq,parse,equal,coord,makePlan,fullCounts,planSize,planLimits,limitRange,gradeReport};
 })();
