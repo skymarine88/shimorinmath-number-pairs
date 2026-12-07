@@ -15,7 +15,7 @@
 <link rel="stylesheet" href="../catalog.css">
 <link rel="stylesheet" href="../catalog-identity.css">
 <link rel="stylesheet" href="../brand-details.css">
-<link rel="stylesheet" href="../trainer-scores.css">
+<link rel="stylesheet" href="../trainer-scores.css"><link rel="stylesheet" href="../assessment/navigation.css?v=1">
 <script defer src="../brand-motion.js"></script>
 
 <style>
@@ -64,6 +64,7 @@ dialog h2,dialog p {margin:0} dialog h3 {margin:18px 0 4px}
 <div class="page">
 <header class="site-header"><div class="author-identity"><button class="logo-trigger" type="button" data-animated-logo aria-label="Анимировать логотип Шиморина Б.В." title="Повернуть логотип" style="--logo-size:52px"><img data-logo-mark src="../brand-logo.svg" width="52" height="52" alt="Логотип Шиморина Б.В."></button><a class="author-copy" href="../" aria-label="Шиморин Б.В. Методические разработки — главная"><strong>Шиморин Б.В.</strong><small>Методические разработки</small></a></div><a href="../trainers/">← Все тренажёры</a></header>
 <main><div class="title-row"><h1>Линейная функция</h1><button class="btn" id="btnTheory" type="button">Теория</button></div>
+<nav id="routes" class="trainer-route-tabs" aria-label="Режим работы"><a data-route="training" href="./" aria-current="page">Тренировка</a><a data-route="free" href="assessment.html?mode=free">Зачёт без времени</a><a data-route="timed" href="assessment.html?mode=timed">Зачёт на время</a></nav>
 <div class="mode-picker"><label for="mode">Что тренируем?</label>
 <select id="mode">
 <option value="explore">Влияние k и b</option>
