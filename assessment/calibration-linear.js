@@ -19,6 +19,16 @@
     "date": "2026-12-07T11:50:21.013Z",
     "format": "exact",
     "note": "Preliminary; slope distribution revised after this run."
+  },
+  {
+    "skill": "points",
+    "total": 3,
+    "correct": 3,
+    "answered": 3,
+    "seconds": 89.962,
+    "date": "2026-12-07T20:24:05.457Z",
+    "format": "exact",
+    "gradingPolicy": "three-task"
   }
 ];
 const norms=Object.fromEntries(history.map(s=>[s.skill,globalThis.SHIMAssessment.norm(history,s.skill)]));globalThis.SHIMLinearConfig={history,norms};})();
