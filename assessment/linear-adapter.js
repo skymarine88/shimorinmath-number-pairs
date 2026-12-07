@@ -34,5 +34,40 @@ globalThis.SHIMTrainer=(function adapter(){
   for(let i=0;i<2;i++)if(!equal(values[i],expected[i]))issues.push(names[i]+": "+(values[i]==null||!String(values[i]).trim()?"ответ не указан.":!parse(values[i])?"некорректная запись числа.":t.skill==="axes"?(i===0?"При y = 0 решите kx + b = 0.":"При x = 0 ордината равна b."):t.skill==="meet"?(i===0?"Приравняйте правые части уравнений.":"Подставьте найденную абсциссу в любое из уравнений."):t.skill==="pp"?(i===0?t.perp?"Для перпендикулярных прямых k₁k₂ = −1.":"Для параллельных прямых угловые коэффициенты равны.":"Подставьте координаты A в y = kx + b."):i===0?"Найдите отношение приращения y к приращению x.":"Подставьте координаты точки в y = kx + b."));
   return {correct:!issues.length,answer:names.map((n,i)=>n+" = "+(values[i]||"не указано")).join("; "),expected:names.map((n,i)=>n+" = "+fmt(expected[i])).join("; "),issues}
  }
- return {id,title,labels,bank,tasks,task,evaluate,Q,num,fmt,eq,parse,equal,coord};
+ // Sample slope magnitudes first, then intercepts: distinct slopes rather than distinct task IDs.
+ function makePlan(selected,rng=Math.random){
+   const A=globalThis.SHIMAssessment,plan=A.makePlan(bank,selected,rng),count=plan.filter(p=>p.skill==="read").length;
+   if(!count)return plan;
+   const byMagnitude=new Map();
+   for(const g of bank.read)for(const index of g.items){
+     const t=tasks[index],v=Math.abs(num(t.k)),k=fmt(Q(Math.abs(t.k[0]),t.k[1]));
+     if(!byMagnitude.has(k))byMagnitude.set(k,{v,items:[]});
+     byMagnitude.get(k).items.push(index);
+   }
+   const pool=[...byMagnitude.values()],sample=(x,n)=>A.sample(x,n,rng);
+   const one=sample(pool.filter(m=>m.v===0||m.v===1),1);
+   const integers=sample(pool.filter(m=>m.v>=2&&Number.isInteger(m.v)),4);
+   const proper=sample(pool.filter(m=>m.v>0&&m.v<1),2);
+   const improper=sample(pool.filter(m=>m.v>1&&!Number.isInteger(m.v)),3);
+   const chosen=[];
+   function addMagnitudes(mags,signs){
+     for(let i=0;i<mags.length;i++){
+       const m=mags[i],sign=signs[i];
+       const items=m.items.filter(index=>sign===0||Math.sign(tasks[index].k[0])===sign);
+       if(!items.length)throw Error("Missing slope sign");
+       // Prefer unused intercepts, and keep sign/zero cases varied.
+       const unused=items.filter(index=>!chosen.some(p=>tasks[p.index].b[0]===tasks[index].b[0]));
+       const index=sample(unused.length?unused:items,1)[0],t=tasks[index];
+       chosen.push({skill:"read",index,group:t.k[1]===1?"Целые k":"Дробные k"});
+     }
+   }
+   addMagnitudes(one,[0]);
+   addMagnitudes(integers,sample([1,1,-1,-1],4));
+   addMagnitudes(proper,sample([1,-1],2));
+   addMagnitudes(improper,sample(rng()<.5?[1,1,-1]:[1,-1,-1],3));
+   if(chosen.length!==10)throw Error("Incomplete slope sample");
+   const replacements=sample(chosen,count);let j=0;
+   return plan.map(p=>p.skill==="read"?replacements[j++]:p);
+ }
+ return {id,title,labels,bank,tasks,task,evaluate,Q,num,fmt,eq,parse,equal,coord,makePlan};
 })();
