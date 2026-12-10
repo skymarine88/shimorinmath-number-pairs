@@ -49,6 +49,16 @@
     "date": "2026-12-10T10:08:40.219Z",
     "format": "exact",
     "gradingPolicy": "three-task"
+  },
+  {
+    "skill": "pp",
+    "total": 3,
+    "correct": 3,
+    "answered": 3,
+    "seconds": 69.794,
+    "date": "2026-12-10T10:12:00.553Z",
+    "format": "exact",
+    "gradingPolicy": "three-task"
   }
 ];
 const norms=Object.fromEntries(history.map(s=>[s.skill,globalThis.SHIMAssessment.norm(history,s.skill)]));globalThis.SHIMLinearConfig={history,norms};})();
