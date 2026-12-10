@@ -40,11 +40,14 @@ globalThis.SHIMTrainer=(function adapter(){
  // Full lengths: rapid graph skills use 10, labor-intensive algebra uses 3.
  const fullCounts={build:10,read:10,points:3,par:3,perp:3,pp:3,axes:3,meet:3};
  const defaultSkills=["build","read","points","pp","axes","meet"];
+ const fullSkills=["build","read","points","par","perp","axes","meet"];
+ const isFull=keys=>keys.length===defaultSkills.length&&defaultSkills.every(k=>keys.includes(k));
  function normalizeSelection(selected){const set=new Set(selected);if(set.has("pp")||set.has("par")&&set.has("perp")){set.delete("par");set.delete("perp");set.add("pp")}return Object.keys(labels).filter(k=>set.has(k))}
  function selectChange(selected,changed){let set=new Set(selected);if(changed==="pp"&&set.has("pp")){set.delete("par");set.delete("perp")}if((changed==="par"||changed==="perp")&&set.has(changed))set.delete("pp");return normalizeSelection([...set])}
  function allocation(selected){
    const keys=normalizeSelection(selected);
    if(!keys.length||keys.some(k=>!fullCounts[k]))throw Error("Выберите навыки");
+   if(isFull(keys))return {total:fullSkills.length,counts:Object.fromEntries(fullSkills.map(k=>[k,1])),eligible:[],left:0};
    const total=Math.min(10,keys.reduce((sum,k)=>sum+fullCounts[k],0)),counts=Object.fromEntries(keys.map(k=>[k,0]));
    let left=total,eligible=keys;
    while(left){
@@ -57,25 +60,19 @@ globalThis.SHIMTrainer=(function adapter(){
  function planSize(selected){return selected.length?allocation(selected).total:0}
  function available(k,norms){return Number.isFinite(norms[k])&&norms[k]>0}
  function planLimits(plan,norms){
-   const out={};for(const p of plan){const k=p.skill,base=k==="pp"?(tasks[p.index].perp?"perp":"par"):k;
-     if(!available(base,norms)||out[k]===null){out[k]=null;continue}
-     out[k]=(out[k]||0)+norms[base]/fullCounts[base];
+   const out={};for(const p of plan){const k=p.skill;
+     if(!available(k,norms)||out[k]===null){out[k]=null;continue}
+     out[k]=(out[k]||0)+norms[k]/fullCounts[k];
    }return out;
  }
  function limitRange(selected,norms){
-   selected=normalizeSelection(selected);
-   if(!selected.length||selected.some(k=>k==="pp"?!(available("par",norms)&&available("perp",norms)):!available(k,norms)))return null;
-   const {counts,eligible,left}=allocation(selected),rates=[];
-   function visit(i,remaining,extra){
-     if(remaining<0||remaining>eligible.length-i)return;
-     if(i<eligible.length){visit(i+1,remaining,extra);if(remaining)visit(i+1,remaining-1,[...extra,eligible[i]]);return}
-     if(remaining)return;
-     let base=0,mixed=0;for(const [k,n] of Object.entries(counts)){const count=n+(extra.includes(k)?1:0);if(k==="pp")mixed=count;else base+=count*norms[k]/fullCounts[k]}
-     if(!mixed){rates.push(base);return}
-     for(const parCount of new Set([Math.floor(mixed/2),Math.ceil(mixed/2)]))rates.push(base+(parCount*norms.par+(mixed-parCount)*norms.perp)/3);
-   }
-   visit(0,left,[]);
-   const round=x=>Math.ceil((x-1e-9)/5)*5;return [round(Math.min(...rates)),round(Math.max(...rates))];
+   if(!selected.length)return null;
+   const {counts,eligible,left}=allocation(selected),keys=Object.keys(counts);
+   if(keys.some(k=>!available(k,norms)))return null;
+   const base=keys.reduce((sum,k)=>sum+counts[k]*norms[k]/fullCounts[k],0);
+   const rates=eligible.map(k=>norms[k]/fullCounts[k]).sort((a,b)=>a-b);
+   const low=base+rates.slice(0,left).reduce((s,x)=>s+x,0),high=base+rates.slice(rates.length-left).reduce((s,x)=>s+x,0);
+   const round=x=>Math.ceil((x-1e-9)/5)*5;return [round(low),round(high)];
  }
  // Sample slope magnitudes first, then intercepts: distinct slopes rather than distinct task IDs.
  function makePlan(selected,rng=Math.random){
