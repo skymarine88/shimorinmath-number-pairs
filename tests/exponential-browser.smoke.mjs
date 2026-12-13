@@ -40,6 +40,7 @@ try {
       assert.equal(await p.textContent('#correctCount'),String(i+1));
       await p.click('#solution');
       assert.ok((await p.textContent('#detail')).includes('Ответ — '+v+'.'));
+      assert.equal(await p.locator('#detail').evaluate(el=>el.scrollWidth <= el.clientWidth+1),true,'solution '+i);
       if(i===2)await snap('steps');
       await p.click('#submit');
     }
@@ -48,6 +49,7 @@ try {
     await p.click('[data-mode=type]');
     await p.click('[data-kind=vertical]');
     await p.click('[data-ask=inverse]');
+    assert.ok(p.url().endsWith('#vertical-inverse'));
     await p.click('#theme');
     await snap('light');
     await p.fill('#answer','99999');

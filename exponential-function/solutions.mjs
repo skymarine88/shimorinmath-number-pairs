@@ -3,11 +3,11 @@ export const num = n => String(n).replace('-', '−').replace('.', ',');
 export const math = s => `<span class="math">${s}</span>`;
 export const frac = (p,q) => `<span class="frac"><span>${p}</span><span>${q}</span></span>`;
 const sup = e => `<sup>${e}</sup>`;
-const pow = e => '<i>a</i>'+sup(e);
+const pow = e => '<span class="atom"><i>a</i>'+sup(e)+'</span>';
 const f = x => `<i>f</i>(${typeof x === 'number' ? num(x) : x})`;
 const X = '<i>x</i>', B = '<i>b</i>';
 const plus = b => b ? (b < 0 ? ' − ' : ' + ') + Math.abs(b) : '';
-const equals = (...terms) => math(terms.join(' = '));
+const equals = (...terms) => math(terms.map(t=>'<span class="atom">'+t+'</span>').join(' = '));
 const point = ([x,y]) => math('('+num(x)+'; '+num(y)+')');
 export const formulas = {
   plain: pow(X), vertical: pow(X)+' + '+B, horizontal: pow(X+' + '+B), scale:'<i>p</i>'+pow(X)
@@ -66,7 +66,7 @@ export function steps(t) {
   const basePower = M+sup(num(n));
   if (ask === 'inverse') {
     let lhs = X+plus(-u);
-    const reduced = num(Number((v-b).toFixed(6))/c);
+    const reduced = num(Number(((v-b)/c).toFixed(6)));
     if (kind === 'scale') {
       lines.push('Делим на '+equals(f(u),c)+'. Получаем '+equals(pow(lhs),frac(result,c),reduced)+'.');
     } else if (b) {

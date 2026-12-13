@@ -14,6 +14,16 @@ const pick = a => a[Math.floor(Math.random()*a.length)];
 let s = {mode:'mixed',kind:'plain',ask:'value',theme:'dark',index:0,book:[],sessions:{},
   stats:{},recent:[],cycle:[]};
 try { Object.assign(s, JSON.parse(localStorage.getItem(storeKey))); } catch {}
+// A teacher can share a mode or an individual prototype without sharing progress.
+function readLink(){
+  const route=location.hash.slice(1);
+  if (route==='book'||route==='mixed') s.mode=route;
+  if (types.includes(route)) {
+    s.mode='type';
+    [s.kind,s.ask]=route.split('-');
+  }
+}
+readLink();
 function save() { try { localStorage.setItem(storeKey,JSON.stringify(s)); } catch {
   $('history').title='Сохранение на устройстве недоступно';
 }}
@@ -164,6 +174,7 @@ document.querySelector('main').addEventListener('click',e=>{
   if(ask) s.ask=ask;
   if(!types.includes(type(s)))s.ask='value';
   if(variant!==undefined)s.index=+variant;
+  if(mode||kind||ask)history.replaceState(null,'','#'+key());
   render();
   if(!b.isConnected)document.querySelector('[data-'+Object.keys(b.dataset)[0]+'="'+Object.values(b.dataset)[0]+'"]')?.focus({preventScroll:true});
 });
@@ -255,4 +266,5 @@ function theme(){
   $('theme').title=s.theme==='light'?'Тёмная тема':'Светлая тема';
 }
 $('theme').onclick=()=>{s.theme=s.theme==='dark'?'light':'dark';theme();save()};
+window.addEventListener('hashchange',()=>{readLink();render()});
 theme();render();

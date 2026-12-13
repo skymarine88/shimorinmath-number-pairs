@@ -87,3 +87,27 @@ test('Равные дроби принимаются, близкие числа 
     assert.equal(check(examples[0], text), null, text);
   }
 });
+
+import { steps, question, hint } from '../exponential-function/solutions.mjs';
+import { graph } from '../exponential-function/graph.mjs';
+
+test('Условия и разборы всех задач сформированы, обе точки лежат внутри квадратной сетки', () => {
+  const seen = new Set();
+  for (const t of [...examples, ...bank]) {
+    const content = [question(t), hint(t), ...steps(t)].join(' ');
+    assert.doesNotMatch(content, /undefined|NaN|Infinity|[,.]\d{7}/);
+    const signature = JSON.stringify([t.points,t.b]);
+    if (seen.has(signature)) continue;
+    seen.add(signature);
+    const svg = graph(t);
+    const marks = [...svg.matchAll(/<circle cx="(\d+)" cy="(\d+)"/g)];
+    assert.equal(marks.length,2);
+    for (const [,x,y] of marks) {
+      assert.ok(x>24 && x<504 && y>24 && y<424);
+      assert.equal((x-24)%40,0);
+      assert.equal((y-24)%40,0);
+    }
+    assert.equal(marks[1][1]-marks[0][1],40*(t.points[1][0]-t.points[0][0]));
+    assert.equal(marks[0][2]-marks[1][2],40*(t.points[1][1]-t.points[0][1]));
+  }
+});

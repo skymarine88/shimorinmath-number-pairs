@@ -144,3 +144,11 @@ dialog.large{background:var(--plot);width:min(96vw,100dvh);padding:12px}
   #variants>span{display:none}.primary{padding-inline:12px}
   .field input::placeholder{font-size:12px}#asks button{font-size:12px}
 }
+.math sup,.math .atom,.identity b{white-space:nowrap}
+.math .atom{display:inline-block}
+@media(max-width:360px){
+  header{gap:4px}.identity{gap:4px}.identity b{font-size:13px}
+  .identity .logo-trigger{width:32px;height:32px}
+  header .icon{width:36px;min-height:36px}.back{font-size:12px}
+  #asks button{min-width:0;flex:1;padding:4px;line-height:1.2}
+}
