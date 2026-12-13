@@ -15,12 +15,43 @@ try {
       await p.screenshot({path:dir+'/'+width+'-'+name+'.png',fullPage:true});
       assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,name);
     };
+    const checkGraph=async container=>{
+      const palette=await p.locator(container).evaluate(el=>{
+        const style=selector=>getComputedStyle(el.querySelector(selector));
+        return {
+          background:getComputedStyle(el).backgroundColor,
+          curve:style('.curve').stroke, grid:style('.grid').stroke,
+          axes:style('.axes').stroke, arrows:style('.arrows').fill,
+          labels:style('.labels text').fill, points:style('.points circle').fill
+        };
+      });
+      assert.deepEqual(palette,{
+        background:'rgb(255, 255, 255)',
+        curve:'rgb(205, 84, 72)', grid:'rgb(226, 229, 233)',
+        axes:'rgb(130, 137, 149)', arrows:'rgb(130, 137, 149)',
+        labels:'rgb(67, 75, 85)', points:'rgb(43, 48, 56)'
+      },container);
+    };
+    const checkTheme=async theme=>{
+      assert.equal(await p.getAttribute('html','data-theme'),theme);
+      const mark=p.locator('footer .shimorin-wordmark');
+      assert.equal(await mark.textContent(),'SHIMORINMATH');
+      assert.deepEqual(await mark.locator('span').evaluateAll(parts=>parts.map(el=>getComputedStyle(el).color)),
+        [theme==='light'?'rgb(43, 48, 56)':'rgb(248, 250, 252)','rgb(224, 99, 87)']);
+      await checkGraph('.plot');
+      await p.click('#expand');
+      await p.waitForSelector('dialog[open] .curve');
+      await checkGraph('dialog.large');
+      await snap(theme+'-expanded');
+      await p.press('#close','Escape');
+    };
     await p.goto('http://127.0.0.1:8765/trainers/');
     await p.click('a[href="../exponential-function/"]');
     await p.waitForSelector('#graph svg');
     await snap('mixed');
     await p.click('[data-mode=book]');
     await snap('book');
+    await checkTheme('light');
     for(const [i,v] of ['27','25','32','4','18','125','−3'].entries()){
       if (i===0) {
         await p.fill('#answer','1/0');
@@ -51,10 +82,13 @@ try {
     await p.click('[data-ask=inverse]');
     assert.ok(p.url().endsWith('#vertical-inverse'));
     await p.click('#theme');
-    await snap('light');
+    await snap('dark');
+    await checkTheme('dark');
     await p.fill('#answer','99999');
     await p.click('#submit');
     await p.reload();
+    await p.waitForSelector('#graph svg');
+    assert.equal(await p.getAttribute('html','data-theme'),'dark');
     assert.equal(await p.textContent('#incorrectCount'),'1');
     await p.click('#reset');await p.click('#confirm');
     assert.equal(await p.textContent('#incorrectCount'),'0');
