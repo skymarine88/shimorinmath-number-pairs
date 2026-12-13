@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#08111F">
+  <title>Показательная функция · SHIMORINMATH</title>
+  <link rel="icon" href="../SHIMORINMATH_Favicon.svg">
+  <link rel="stylesheet" href="../brand-details.css">
+  <link rel="stylesheet" href="../trainer-scores.css">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="../brand-motion.js"></script>
+  <script type="module" src="app.mjs"></script>
+</head>
+<body>
+<div class="page">
+  <header>
+    <div class="identity">
+      <button data-animated-logo class="logo-trigger" aria-label="Повернуть логотип"><img data-logo-mark src="../SHIMORINMATH_Logo_White.svg" alt="" width="48" height="48"></button>
+      <a href="../"><b>Шиморин Б. В.</b><small>Методические разработки</small></a>
+    </div>
+    <a class="back" href="../trainers/"><svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg>Все тренажёры</a>
+    <button class="icon" id="theme" aria-label="Сменить тему"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></button>
+  </header>
+  <main>
+    <div class="title">
+      <h1>Показательная функция</h1>
+      <div class="trainer-scores" role="group" aria-label="Счётчики результатов">
+        <span class="trainer-score trainer-score--correct"><span aria-hidden="true">🔥</span> Верно <span aria-hidden="true">·</span> <strong id="correctCount">0</strong></span>
+        <span class="trainer-score trainer-score--incorrect"><span aria-hidden="true">💩</span> Ошибки <span aria-hidden="true">·</span> <strong id="incorrectCount">0</strong></span>
+        <button id="reset" class="icon" aria-label="Сбросить счётчики" title="Сбросить счётчики"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg></button>
+      </div>
+    </div>
+    <div class="toolbar">
+      <nav aria-label="Режим тренировки">
+        <button data-mode="mixed">Вперемешку</button>
+        <button data-mode="type">По типам</button>
+        <button data-mode="book">Сборник <span>7</span></button>
+      </nav>
+      <button class="quiet" id="guide"><svg viewBox="0 0 24 24"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></svg>Теория</button>
+    </div>
+    <div id="filters" hidden>
+      <div id="kinds" role="group" aria-label="Вид функции"></div>
+      <div id="asks" role="group" aria-label="Что найти"></div>
+    </div>
+    <div id="variants" hidden aria-label="Варианты Ященко" role="group"></div>
+    <section id="exercise">
+      <div class="plot">
+        <div id="graph"></div>
+        <button id="expand" class="icon" aria-label="Увеличить график"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></svg></button>
+      </div>
+      <div class="work">
+        <div id="label"></div>
+        <div class="prompt" aria-live="polite"><div id="formula"></div><div id="question"></div></div>
+        <form id="form" novalidate>
+          <label for="answer">Ответ</label>
+          <div class="answer-row">
+            <div class="field">
+              <input id="answer" maxlength="48" autocomplete="off" inputmode="decimal" placeholder="Введите число" aria-describedby="message">
+              <button class="icon" type="button" id="keyboard" aria-label="Экранная клавиатура" aria-expanded="false" aria-controls="keys"><svg viewBox="0 0 24 24"><rect x="1" y="5" width="22" height="14" rx="2"/><path d="M5 9h.1M9 9h.1M13 9h.1M17 9h.1M5 12h.1M9 12h.1M13 12h.1M17 12h.1M8 15h8"/></svg></button>
+            </div>
+            <button class="primary" id="submit">Проверить</button>
+          </div>
+          <div id="keys" hidden></div>
+        </form>
+        <div id="message" role="status"></div>
+        <div class="actions">
+          <button class="quiet" id="hint"><svg viewBox="0 0 24 24"><path d="M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9ZM10 21h4"/></svg>Подсказка</button>
+          <button class="quiet" id="solution">Решение</button>
+          <button class="quiet" id="skip">Пропустить <svg viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+        </div>
+        <div id="detail" hidden></div>
+      </div>
+    </section>
+    <div id="summary" hidden></div>
+  </main>
+  <footer><span class="shimorin-wordmark">SHIMORINMATH</span><button class="quiet" id="history">Результаты</button></footer>
+</div>
+<dialog id="modal" aria-labelledby="caption"><div class="modal-head"><h2 id="caption"></h2><button class="icon" id="close" aria-label="Закрыть"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div><div id="content"></div></dialog>
+</body>
+</html>

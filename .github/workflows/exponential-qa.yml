@@ -1,0 +1,45 @@
+name: SHIMORINMATH · показательная функция
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "exponential-function/**"
+      - "tests/exponential.test.mjs"
+      - "tests/exponential-browser.smoke.mjs"
+      - ".github/workflows/exponential-qa.yml"
+  pull_request:
+    paths:
+      - "exponential-function/**"
+      - "tests/exponential.test.mjs"
+      - "tests/exponential-browser.smoke.mjs"
+      - ".github/workflows/exponential-qa.yml"
+
+jobs:
+  verify-exponential:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Проверить математическое ядро и маршруты
+        run: node --test tests/exponential.test.mjs
+      - name: Подготовить Chromium
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Проверить интерфейс на компьютере и телефоне
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/exp-http.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill $SERVER_PID' EXIT
+          node tests/exponential-browser.smoke.mjs
+      - name: Сохранить скриншоты проверки
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: exponential-visual-qa
+          path: artifacts/exponential/
+          if-no-files-found: ignore
