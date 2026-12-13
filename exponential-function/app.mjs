@@ -11,7 +11,7 @@ const type = t => t.kind+'-'+t.ask;
 const decks = Object.fromEntries(types.map(k=>[k,[]]));
 bank.forEach((t,i)=>decks[type(t)].push(i));
 const pick = a => a[Math.floor(Math.random()*a.length)];
-let s = {mode:'mixed',kind:'plain',ask:'value',theme:'dark',index:0,book:[],sessions:{},
+let s = {mode:'mixed',kind:'plain',ask:'value',theme:'light',index:0,book:[],sessions:{},
   stats:{},recent:[],cycle:[]};
 try { Object.assign(s, JSON.parse(localStorage.getItem(storeKey))); } catch {}
 // A teacher can share a mode or an individual prototype without sharing progress.
