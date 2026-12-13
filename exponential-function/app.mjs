@@ -1,5 +1,5 @@
 import {bank,examples,check} from './core.mjs';
-import {formulas,asks,num,math,question,hint,diagnose,steps,frac} from './solutions.mjs';
+import {formulas,asks,num,math,question,hint,diagnose,steps,frac} from './solutions.mjs?v=3';
 import {graph} from './graph.mjs';
 
 const $ = id => document.getElementById(id);

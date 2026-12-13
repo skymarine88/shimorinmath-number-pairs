@@ -64,6 +64,11 @@ try {
     await p.click('#history');assert.equal(await p.locator('tbody tr').count(),9);await p.click('#close');
     await p.click('.back');
     assert.match(p.url(),/trainers\/$/);
+    await p.goto('http://127.0.0.1:8765/exponential-function/#book');
+    await p.waitForSelector('[data-mode="book"][aria-pressed="true"]');
+    await p.goto('http://127.0.0.1:8765/exponential-function/#horizontal-inverse');
+    await p.waitForSelector('[data-kind="horizontal"][aria-pressed="true"]');
+    await p.waitForSelector('[data-ask="inverse"][aria-pressed="true"]');
     assert.deepEqual(errors,[]);
     console.log(width,'OK');
     await p.close();
