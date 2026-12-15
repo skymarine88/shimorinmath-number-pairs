@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Объём по слоям · 3D · SHIMORINMATH</title>
+<link rel="icon" href="../../../../SHIMORINMATH_Favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../../../catalog-identity.css">
+<link rel="stylesheet" href="../../../../brand-details.css">
+<script defer src="../../../../brand-motion.js"></script>
+<style>
+*{box-sizing:border-box}html{background:white;color:#2b3038;--coral:#E06357;--red:#c34236;--ink:#2b3038;--muted:#626c7c;--rule:#e1e5eb;--paper:#f6f7fa;--peach:#fff1ed}body{max-width:1510px;margin:auto;padding:16px clamp(14px,3vw,48px) 10px;font:16px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}h1{font-size:clamp(24px,2.4vw,36px);letter-spacing:-.04em;margin:2px 0 0;line-height:1.15}button,select{font:inherit;font-weight:600;cursor:pointer;background:white;color:var(--ink);border:1px solid #d5dbe3;border-radius:9px;padding:8px 13px;min-height:36px;line-height:1.1}button:hover,select:hover{background:#f7f8fb;border-color:#b3bcca}button:disabled{opacity:.42;cursor:default}input,button,select{accent-color:var(--coral)}:focus-visible{outline:3px solid #ff9585;outline-offset:2px}small,.sub,footer{font-size:14px;color:var(--muted)}header,footer,.row,.heading,.bar,.summary,.flex,.switch,.mini,.stat,.calc{display:flex;align-items:center;gap:10px}header,.row,.heading,footer,.bar,.summary,.stat{justify-content:space-between}.switch{gap:3px;background:#eff1f5;border-radius:11px;padding:4px}.switch button{padding:7px 13px;background:transparent;color:#4b5462;border:none;min-height:32px}.switch [aria-pressed=true]{color:var(--ink);background:white;box-shadow:0 1px 5px #30394820}.dark,.dark:hover,#shapes [aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}.hot,.hot:hover{background:var(--red);color:white;border-color:var(--red)}.bar{margin:14px 0;flex-wrap:wrap}.bar,.heading,.mini,select,header button{font-size:15px}.mini{gap:6px;flex-wrap:wrap}.mini button{font-size:14px;min-height:30px;padding:5px 9px}.mini [aria-pressed=true]{background:#ffefeb;color:#ab352a;border-color:#edb3ab}.stage{display:grid;grid-template-columns:1fr 1fr;gap:16px}.panel{min-width:0;border:1px solid var(--rule);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between}.heading{padding:11px 15px 3px;min-height:47px;flex-wrap:wrap;gap:5px}.heading b{font-size:17px}.equation{font:italic 21px Georgia,"Times New Roman",serif;color:var(--red)}.picture{position:relative;display:grid;align-items:center;justify-items:center}.picture svg{display:block;width:100%;height:auto;max-height:min(43vh,490px);touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden;font:16px Arial;fill:var(--ink)}#model{cursor:grab}#model:active{cursor:grabbing}#plot{cursor:crosshair}.caption{font-size:14px;padding:8px 15px;background:var(--paper);color:#545f70;min-height:39px;display:flex;justify-content:space-between;align-items:center;gap:7px;flex-wrap:wrap}.caption b{color:var(--red)}.controls{display:grid;grid-template-columns:1.13fr 1fr 1fr 1fr;gap:3%;margin:14px 1px}.controls label{font-size:15px;font-weight:600}.row{height:30px;gap:4px}.row output{font-weight:bold;white-space:nowrap;color:var(--red)}input[type=range]{width:100%;height:22px;display:block;margin:4px 0;cursor:pointer}input:disabled{opacity:.5}.controls .mini{flex-wrap:nowrap}.controls .mini button{padding:4px 8px;min-height:26px}.stat{gap:8px;align-items:baseline;color:var(--muted);font-size:14px}.summary{display:grid;grid-template-columns:1.1fr 1fr 1.16fr;gap:15px;border-block:1px solid var(--rule);padding:12px 0}.summary>div{min-width:0;padding:0 0 0 14px;border-left:1px solid var(--rule)}.summary>div:first-child{padding-left:0;border:none}.summary strong,.calc{font-size:clamp(18px,1.58vw,24px);letter-spacing:-.02em;line-height:1.25}.calc{min-height:41px;font-weight:650;gap:4px;flex-wrap:wrap}.accent{color:var(--red)}.formula{font:clamp(19px,1.62vw,25px) Georgia,serif;white-space:nowrap}.guide{display:flex;align-items:center;gap:13px;margin:12px 0}.guide p{margin:0;font-size:16px;font-weight:550}.guide button{flex-shrink:0}footer{margin-top:8px}footer b{letter-spacing:.085em;font-weight:900;color:var(--ink);font-size:15px}footer i{font-style:normal;color:#E06357}.pill{font-size:13px;color:var(--red);font-weight:bold;background:var(--peach);border-radius:6px;padding:4px 8px}.zoom{position:absolute;bottom:8px;right:11px;gap:4px}.zoom button{font-size:18px;background:#fffffff2;width:32px;min-height:32px;padding:0}.select{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:14px}.select select{padding:7px 10px}.select select:disabled{color:#757e8e;cursor:default}#answer{min-height:24px;padding:3px 8px;font-size:13px}#msg{flex:1}#seq{height:4px;border-radius:9px;overflow:hidden;margin:2px 0;background:#eceef3}#progress{height:100%;background:var(--coral);width:0}#demo{min-width:150px}.small{font-size:15px}.check{display:flex;gap:5px;align-items:center;font-size:14px;color:var(--muted)}.check input{width:16px;height:16px}.big{font-size:17px}button{-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+@media(min-width:1000px) and (max-height:820px){body{padding-top:8px}.picture svg{max-height:39vh}.controls,.guide,.bar{margin:8px 0}h1{font-size:28px}.summary{padding:7px 0}.heading{padding-top:7px;min-height:40px}.caption{min-height:34px;padding:6px 12px}.calc{min-height:37px}.guide p{font-size:15px}footer{margin-top:4px}}
+@media(max-width:1090px){.bar,.heading{font-size:14px}.switch button{padding:7px 9px}.mini{gap:4px}.controls{gap:1.7%}.controls label{font-size:14px}.controls .mini button{padding:4px 6px}.summary{gap:7px}.summary>div{padding-left:9px}.stat{font-size:13px;flex-wrap:wrap;gap:3px}.heading b{font-size:15px}.picture svg{max-height:380px}.equation{font-size:18px}.caption{font-size:13px}.select select{font-size:14px}.formula{font-size:18px}}
+@media(max-width:940px){.controls{grid-template-columns:1fr 1fr;gap:6px 5%}.bar{justify-content:flex-start;gap:8px}.summary{grid-template-columns:1fr 1fr}.summary>div:last-child{grid-column:span 2;display:flex;align-items:center;justify-content:space-between;padding:0;border:none;gap:8px}.stage{gap:8px}.heading{padding:9px 10px 0}.caption{padding:6px 10px}.mini button{font-size:13px;padding:4px 8px}.summary .stat{font-size:14px}.heading .equation{font-size:17px}.guide{gap:9px;flex-wrap:wrap}.guide p{font-size:15px}#wide{display:none}.summary .calc{min-height:34px}.summary{padding:8px 0}}
+@media(max-width:700px){body{padding:12px}.stage{grid-template-columns:1fr}.picture svg{max-height:340px}.bar{margin:12px 0}.summary{display:block}.summary>div,.summary>div:last-child{padding:6px 0;border:none;display:block}.summary>div+div{border-top:1px solid var(--rule)}.guide{align-items:flex-start}.guide p{flex-basis:100%}.controls{gap:10px 6%}#reset{font-size:13px;padding:6px 10px}.controls label{font-size:14px}.controls .row{font-size:14px}.switch{width:100%}.switch button{flex:auto}.caption{font-size:13px}.mini button{min-height:30px}.controls .mini{gap:3px}small,footer{font-size:12px}.select{width:100%;justify-content:space-between}.heading{gap:6px}.heading b{font-size:15px}.formula{font-size:21px}}
+@media(max-width:480px){.controls{grid-template-columns:1fr}.heading .mini{gap:3px}.heading .mini button{padding:4px 6px}.caption{font-size:12px}#demo{min-width:0}.switch button{padding:7px 6px}.picture svg{max-height:280px}.row{height:27px}.zoom button{min-height:29px;width:29px}.caption b{font-size:13px}}
+/* One integral sign with two fixed limit positions, independent of OS fonts. */
+.bounds{height:2.2em;width:1.55em;vertical-align:-.83em;overflow:visible;color:inherit;margin:0 .12em 0 .04em}
+.bounds text{font:600 16px Georgia,"Times New Roman",serif;letter-spacing:0;fill:currentColor}
+.summary .calc{overflow-wrap:anywhere}
+.formula{letter-spacing:0;font:clamp(18px,1.5vw,24px)/1.1 Georgia,"Times New Roman",serif}
+#limit{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px 32px;padding:8px 14px;border-radius:10px;background:#fff2ef}
+.limit-math{display:flex;align-items:center;gap:.45em;font:clamp(19px,1.6vw,25px)/1 Georgia,"Times New Roman",serif;color:#b8382c;white-space:nowrap}
+.big-op{display:grid;font-size:1.42em;text-align:center;line-height:1;gap:.06em}
+.big-op small{font:italic .47em/1 Georgia,serif;color:inherit}
+.transition{display:grid;grid-template-rows:1fr 1fr 1fr;justify-items:center;align-items:center;line-height:1}
+.transition span{color:var(--ink);font: .72em Georgia,serif}
+.limit-note{border-left:1px solid #eeccc7;padding-left:28px;font-size:14px;color:#444d5c}
+.limit-note strong{display:block;color:var(--ink);margin-bottom:2px}
+.limit-note b{color:#ae3d32}
+@media(max-width:860px){.limit-note{border:0;padding:0;text-align:center;font-size:13px}#limit{gap:7px 16px}}
+@media(max-width:700px){header,.guide{flex-wrap:wrap}.formula{font-size:clamp(17px,5.25vw,22px)}.limit-math{font-size:clamp(17px,5vw,22px)}#limit{padding:9px 5px}#limit .limit-note{flex-basis:100%}.guide .mini{flex-wrap:nowrap}.guide{gap:8px}.guide #msg{font-size:15px;flex:1 0 100%}.switch button{min-width:0}.bar,.switch{min-width:0}.guide button{padding-inline:9px}}
+@media(max-width:380px){.bar .switch button{font-size:13px;padding:7px 4px}.select select{padding-inline:4px}.select label{font-size:13px}}
+
+.site-nav{display:flex;gap:20px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--rule);padding:0 0 10px;margin-bottom:10px}
+.site-nav a,footer a{text-decoration:none;color:inherit}
+.site-nav a:hover,footer a:hover{color:var(--red)}
+.site-nav .trail{display:flex;gap:10px;align-items:center;color:#58606a;font-size:14px;flex-wrap:wrap}
+.trail span{color:#adb2bc}
+.site-nav .author-identity{font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+.site-nav .author-identity strong{font-size:17px}
+.site-nav .author-identity small{font-size:12px}
+.site-nav .logo-trigger{min-height:0;--logo-size:40px!important}
+.site-nav .logo-trigger:hover{border:none;background:none}
+footer{border-top:1px solid var(--rule);padding-top:10px}
+:fullscreen .site-nav{display:none}
+@media(max-width:730px){.site-nav{flex-wrap:wrap;gap:8px}.site-nav .trail{gap:6px;font-size:13px}footer{flex-wrap:wrap}}
+@media(min-width:1000px) and (max-height:820px){.site-nav{margin-bottom:6px;padding-bottom:5px}.picture svg{max-height:35vh}.site-nav .logo-trigger{--logo-size:36px!important}.site-nav .author-identity small{margin-top:0}.guide{margin:6px 0}}
+@media(min-width:1000px) and (max-height:820px){#limit{padding-block:4px}.picture svg{max-height:clamp(210px,calc(100vh - 531px),280px)}}
+</style></head>
+<body>
+<nav class="site-nav" aria-label="Навигация"><div class="author-identity"><button class="logo-trigger" type="button" data-animated-logo aria-label="Анимировать логотип Шиморина Б.В." title="Повернуть логотип" style="--logo-size:52px"><img data-logo-mark src="../../../../brand-logo.svg" width="52" height="52" alt="Логотип Шиморина Б.В."></button><a class="author-copy" href="../../../../" aria-label="Шиморин Б.В. Методические разработки — главная"><strong>Шиморин Б.В.</strong><small>Методические разработки</small></a></div><div class="trail"><a href="../../../">Объясняющие модели</a><span>/</span><a href="../../../#geometry">Геометрия</a><span>/</span><a href="../../../#geometry-11">11 класс</a></div></nav>
+<header><div><h1>От призм к интегралу</h1></div>
+<div class="flex"><button id="reset">Сбросить</button><button id="wide">На весь экран</button></div></header>
+<div class="bar">
+<div id="shapes" class="switch" aria-label="Выберите тело" role="group"><button data-kind="0">Призма</button><button data-kind="1">Клин</button><button data-kind="2" aria-pressed="true">Пирамида</button></div>
+<div id="views" class="switch" role="group" aria-label="Этап построения"><button data-mode="0">1. Тело</button><button data-mode="1">2. Слои</button><button data-mode="2" aria-pressed="true">3. Призмочки</button></div>
+<div class="select"><label for="sample">Где берём сечение</label><select id="sample"><option value="0">Внизу слоя</option><option value="0.5">Посередине</option><option value="1">Вверху слоя</option></select></div>
+</div>
+<main class="stage">
+<section class="panel">
+<div class="heading"><b id="objectName">Пирамида</b><div class="mini" id="camera"><button data-look="0">3D</button><button data-look="1">Спереди</button><button data-look="2">Сверху</button><button id="spin" aria-pressed="false">Вращать</button></div></div>
+<div class="picture"><svg id="model" viewBox="0 0 530 350" tabindex="0" role="img" aria-label="Вращайте тело мышью, пальцем или клавишами со стрелками. Колесо меняет масштаб"></svg>
+<div class="mini zoom"><button id="minus" aria-label="Отдалить">−</button><button id="plus" aria-label="Приблизить">+</button></div></div>
+<div class="caption"><span>Тяните для вращения</span><label class="check"><input type="checkbox" id="solo">Один слой</label><label class="check"><input type="checkbox" id="outline" checked>Контур тела</label></div>
+</section>
+<section class="panel"><div class="heading"><span class="equation" id="law"></span><div class="mini"><button id="axes">Ось x вправо</button></div></div>
+<div class="picture"><svg id="plot" viewBox="0 0 530 350" role="img" aria-label="График площади сечения. Выберите полосу графика, чтобы выделить соответствующий слой"></svg></div>
+<div class="caption"><span id="graphNote">Нажмите на полосу графика</span><b id="interval"></b></div></section>
+</main>
+<section class="controls">
+<div><div class="row"><label for="count">Слоёв</label><div class="mini"><button id="halve" aria-label="Вдвое меньше слоёв">÷2</button><output id="on"></output><button id="twice" aria-label="Вдвое больше слоёв">×2</button></div></div><input id="count" type="range" min="1" max="256" value="8"></div>
+<div><div class="row"><label for="gap">Раздвинуть</label><output id="og"></output></div><input id="gap" type="range" min="0" max="100" value="0"></div>
+<div><div class="row"><label for="layer">Слой</label><div class="mini"><button id="prev" aria-label="Слой ниже">−</button><output id="oi"></output><button id="next" aria-label="Слой выше">+</button></div></div><input id="layer" type="range" min="1" max="8" value="3"></div>
+<div><div class="row"><label for="shift" id="shiftLabel">Сдвиг вершины</label><output id="od"></output></div><input id="shift" type="range" min="0" max="5" step="0.1" value="0"></div>
+</section>
+<section class="summary">
+<div><div class="stat"><span id="termTitle">Одна призмочка</span><span id="sampleX"></span></div><div class="calc accent" id="product"></div></div>
+<div><div class="stat"><span id="sumTitle">Сумма объёмов</span><span id="err"></span></div><div class="calc" id="sum"></div></div>
+<div><div class="stat"><span>Точный объём</span><button id="answer">Показать</button></div><div class="calc"><span class="formula" id="integral"></span></div></div>
+</section>
+<div class="guide"><button id="demo" class="hot">▶ Показать по шагам</button><div class="mini" id="steppers" hidden><button id="back" aria-label="Предыдущий этап">←</button><button id="forward" aria-label="Следующий этап">→</button><button id="close" aria-label="Закончить показ">×</button></div><p id="msg"></p></div>
+<div id="limit" hidden>
+  <div class="limit-math" role="math" aria-label="При стремлении толщины слоя к нулю сумма объёмов приближённых призм стремится к интегралу от нуля до четырёх от площади сечения по высоте.">
+    <span class="big-op"><small>n</small>∑<small>i = 1</small></span>
+    <span>S(xᵢ) · Δx</span><span class="transition"><span>Δx → 0</span>⟶</span>
+    <span id="limitIntegral"></span>
+  </div>
+  <div class="limit-note"><strong>Пределы интегрирования</strong><b>x = 0</b> — <span id="lowerEnd"></span> · <b>x = 4 см</b> — <span id="upperEnd"></span></div>
+</div>
+<div id="seq" hidden><div id="progress"></div></div>
+<footer><a class="shimorin-wordmark" href="../../../../" aria-label="SHIMORINMATH — главная"><span>SHIMORIN</span><span class="wordmark-accent">MATH</span></a><a href="../../../#geometry-11">← К моделям</a></footer>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),set=(id,s)=>$(id).textContent=s;
+const pi=Math.PI, clamp=(x,a,b)=>Math.max(a,Math.min(x,b)), fmt=(x,n=4)=>String(+x.toFixed(n)).replace('.',','),round=x=>Math.round(x*100)/100,eq=(a,b)=>Math.abs(a-b)<1e-9,pretty=(x,n=4)=> (eq(x,+x.toFixed(n))?'':'≈ ')+fmt(x,n);
+const integralSign='<svg class="bounds" viewBox="0 0 31 44" role="img" aria-label="Интеграл от нуля до четырёх"><path d="M2 40 C4 45 9 42 10 36 S12 10 14 5 Q16 -1 20 3" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><text x="22" y="13">4</text><text x="14" y="43">0</text></svg>';
+$('limitIntegral').innerHTML=integralSign+' S(x) dx';
+const names=['Призма','Клин','Пирамида'],laws=['12','12 − 3x','12(1 − x/4)²'];
+let kind=2,mode=2,n=8,k=2,d=0,g=0,sample=0,show=false,vertical=true,spin=false,az=.57,el=.32,zoom=1,panX=0,panY=0,stepNo=-1,timer=null,acc=0,look=0;
+let morph=1,animId=null,solo=false;
+const S=x=>kind===0?12:12*(1-x/4)**kind;
+const volume=()=>48/(kind+1),antider=x=>volume()*(1-(1-x/4)**(kind+1));
+const red='#c13f34',ink='#303742',muted='#677182',grid='#dce2e9';
+const pt=p=>round(p[0])+','+round(p[1]);
+const path=(a,color,w=1,dash='',fill='none',close=false)=>'<path d="M'+a.map(pt).join('L')+(close?'Z':'')+'" fill="'+fill+'" stroke="'+color+'" stroke-width="'+w+'" stroke-linejoin="round"'+(dash?' stroke-dasharray="'+dash+'"':'')+'/>';
+const line=(a,b,c=ink,w=1,dash='')=>path([a,b],c,w,dash);
+const label=(x,y,t,c=ink,size=16,align='middle',bold=false)=>'<text x="'+round(x)+'" y="'+round(y)+'" text-anchor="'+align+'" fill="'+c+'" font-size="'+size+'" font-weight="'+(bold?700:400)+'">'+t+'</text>';
+const dot=(p,r,c)=>'<circle cx="'+round(p[0])+'" cy="'+round(p[1])+'" r="'+r+'" fill="'+c+'" stroke="white" stroke-width="1.5"/>';
+function rectAt(x,z=x){
+ const center=d*(x/4-.5),w=2*(kind===2?1-x/4:1),b=1.5*(kind?1-x/4:1)
+ return [[center-w,-b,z],[center+w,-b,z],[center+w,b,z],[center-w,b,z]]
+}
+function camera(){
+ const ca=Math.cos(az),sa=Math.sin(az),ce=Math.cos(el),se=Math.sin(el);
+ const raw=([a,b,z])=>[a*ca+b*sa,(a*sa-b*ca)*se-(z-2)*ce];
+ const gap=mode&&n>1?g:0
+ const cloud=[...rectAt(0,-gap),...rectAt(4,4+gap)]
+ if(mode===2){for(const i of [0,n-1])for(const j of [0,1])cloud.push(...rectAt(4*(i+sample)/n,4*(i+j)/n+gap*(i?1:-1)))}
+ const points=cloud.map(raw),xx=points.map(p=>p[0]),yy=points.map(p=>p[1]),a=Math.min(...xx),b=Math.max(...xx),u=Math.min(...yy),v=Math.max(...yy)
+ const scale=Math.min(63,448/(b-a),287/(v-u),look===1?60:100)*zoom
+ const project=p=>{const [x,y]=raw(p);return [265+panX+(x-(a+b)/2)*scale,175+panY+(y-(u+v)/2)*scale]}
+ return {project,raw,scale,gap}
+}
+function facing(f){let s=0;for(let i=0;i<f.length;i++){let p=f[i],q=f[(i+1)%f.length];s+=p[0]*q[1]-p[1]*q[0]}return s<-.00001}
+function faces(a,b){return [0,1,2,3].map(i=>[a[i],a[(i+1)%4],b[(i+1)%4],b[i]]).concat([[...a].reverse(),b])}
+function wire(a,b,color,all=false,thin=false){
+ let out='',done=new Set()
+ for(const f of faces(a,b)){
+  if(!all&&!facing(f))continue
+  for(let j=0;j<4;j++){const p=f[j],q=f[(j+1)%4],key=[pt(p),pt(q)].sort().join('|');if(done.has(key)||pt(p)===pt(q))continue;done.add(key)
+   out+=line(p,q,color,thin?1:1.55,thin?'3 5':'6 4')
+  }
+ }
+ return out
+}
+function shade(f,hit,done,ghost){
+ const colors=ghost?['#f5f7fa','#eef1f6','#e1e6ec']:hit?['#ffd0bf','#f37e6c','#d85647']:done?['#bccbdc','#93a9c2','#7088a4']:['#e3ebf4','#c2d0e0','#96abc4']
+ if(f>=4)return colors[f===5?0:2]
+ const t=Math.sin(az+f*pi/2)*.8+Math.cos(az+f*pi/2)*.2
+ return colors[t>.69?2:1]
+}
+function model(){
+ const {project:P,raw,scale,gap}=camera(),a=rectAt(0).map(P),b=rectAt(4).map(P),contour=$('outline').checked
+ let out='',count=mode===0?1:n,dx=4/count;
+ if(!solo&&contour&&mode===2&&!gap)out+=wire(a,b,'#98a6bb',true,true)
+ const alpha=mode===0?0:gap;
+ const sep=i=>count>1?alpha*(2*i/(count-1)-1):0
+ for(let t=0;t<count;t++){
+  const i=el>=0?t:count-t-1,lo=i*dx,hi=(i+1)*dx,x=(i+sample)*dx,off=sep(i)
+  if(solo&&mode&&i!==k)continue
+  const base=rectAt(mode===2?lo+(x-lo)*morph:lo,lo+off).map(P),top=rectAt(mode===2?hi+(x-hi)*morph:hi,hi+off).map(P)
+  const hit=mode!==0&&i===k,done=acc>0&&i<acc,ghost=acc>0&&i>=acc
+  const w=hit?1.55:count>100?.34:count>30?.56:1.1
+  const stroke=hit?'#b83b2c':ghost?'#bec9d6':count>100?'#95a8bb':'#60758e'
+  out+='<g data-index="'+i+'">'
+  if(mode===2&&kind&&eq(x,4)&&morph===1){
+   out+=line(base[0],top[0],hit?red:muted,2,'4 3')+line(base[1],top[1],hit?red:muted,2,'4 3')+line(top[0],top[1],hit?red:muted,2)
+  }else{
+   faces(base,top).forEach((f,j)=>{if(facing(f))out+=path(f,stroke,w,'',shade(j,hit,done,ghost),true)})
+  }
+  if(mode===1&&hit){
+   const section=rectAt(x,x+off).map(P)
+   out+=path(section,'#9b3327',1.8,'4 3','#ffffff33',true)
+  }
+  out+='</g>'
+ }
+ if(!mode){
+  const x=(k+sample)*4/n,section=rectAt(x).map(P)
+  out+=path(section,red,2,'','#f6746185',true)
+  if(kind&&eq(x,4))out+=dot(section[0],4,red)
+ }
+ if(solo&&mode){
+  const u=k*dx,v=(k+1)*dx,off=sep(k)
+  if(contour)out+=wire(rectAt(u,u+off).map(P),rectAt(v,v+off).map(P),'#303742',true)
+ }else if(contour&&mode===2){
+  if(gap){
+   if(n<50)for(let i=0;i<n;i++)out+=wire(rectAt(i*dx,i*dx+sep(i)).map(P),rectAt((i+1)*dx,(i+1)*dx+sep(i)).map(P),'#5f6676',false,true)
+   else out+=wire(rectAt(0,-gap).map(P),rectAt(4,4+gap).map(P),'#5f6676')
+  }else out+=wire(a,b,'#364354')
+ }
+ if(look===1&&eq(zoom,1)&&!panX&&!panY&&!gap&&vertical&&mode&&scale===60){
+  for(const z of [k,k+1])out+=line([265,295-z*240/n],[530,295-z*240/n],red,1,'4 5')
+ }
+ const o=[25,311]
+ for(const [p,txt,c] of [[[1,0,2],'','#728ca2'],[[0,1,2],'','#9caabd'],[[0,0,3],'x',red]]){
+  const v=raw(p),end=[o[0]+v[0]*18,o[1]+v[1]*18]
+  out+=line(o,end,c,2.4)+dot(end,3,c)
+  if(txt)out+=label(end[0]+10,end[1]+3,txt,c,15)
+ }
+ out+=label(16,23,'4 × 3 см   ·   h = 4 см',muted,15,'start')
+ if(mode&&n>1&&g>0)out+=label(514,23,'Слои раздвинуты',muted,14,'end')
+ $('model').innerHTML=out
+}
+function graph(){
+ const xy=(x,s)=>vertical?[65+s*34,295-x*60]:[65+x*102,295-s*20];
+ const h=4/n,p=(k+sample)*h
+ let out=''
+ for(let i=0;i<5;i++){
+  const u=65+102*i,v=295-60*i
+  out+=line([u,55],[u,295],grid)+line([65,v],[473,v],grid)
+  const showBounds=mode===2&&(show||n>=32)
+  const base=showBounds&&(i===0||(!vertical&&i===4)),top=showBounds&&vertical&&i===4
+  out+=label(u,317,vertical?3*i:i,base?red:muted,base?18:15,'middle',base)
+  if(i)out+=label(51,v+5,vertical?i:3*i,top?red:muted,top?18:15,'end',top)
+ }
+ out+=label(29,22,vertical?'x, см':'S(x), см²',ink,16,'start',true)+label(497,340,vertical?'S(x), см²':'x, см',ink,16,'end',true)
+ const curve=Array.from({length:121},(_,i)=>xy(i/30,S(i/30)))
+ out+=path([xy(0,0),...curve,xy(4,0)],'none',0,'','#ffede7',true)
+ for(let i=0;i<n&&mode;i++){
+  let a=h*i,b=h*(i+1),s=S(a+h*sample),r=i===k
+  let area=mode===2&&morph===1?[xy(a,0),xy(a,s),xy(b,s),xy(b,0)]:[xy(a,0),...Array.from({length:Math.max(3,Math.ceil(72/n)+1)},(_,j)=>{const x=a+h*j/Math.max(2,Math.ceil(72/n));return xy(x,mode===2?S(x)+(s-S(x))*morph:S(x))}),xy(b,0)]
+  if(solo&&!r)continue
+  out+=path(area,r?red:(n>100?'#9babbe':'#77899f'),r?1.7:n>80?.32:n>32?.65:1,'',r?'#ff9b86':acc?(i<acc?'#a6bbd1':'#f3f5f8'):'#d9e3ed',true)
+ }
+ if(!mode)out+=line(xy(p,0),xy(p,S(p)),red,3)
+ out+=path(curve,red,2.6)
+ out+=path([[65,36],[65,295],[496,295]],ink,1.5)+path([[60,44],[65,35],[70,44]],ink,1.5)+path([[488,290],[497,295],[488,300]],ink,1.5)
+ if(mode)out+=line(xy(k*h,0),xy((k+1)*h,0),red,4)
+ let mark=xy(p,S(p))
+ if(mode)out+=line(xy(p,0),mark,'#903327',1.45,'5 4')
+ if(mode===2&&sample===1&&kind&&k===n-1)out+=dot(xy(4,0),5,red)
+ if(look===1&&vertical&&mode&&eq(zoom,1)&&!panX&&!panY&&(!g||n===1)&&camera().scale===60)
+  for(const z of [k,k+1])out+=line([0,295-z*240/n],[33,295-z*240/n],red,1,'4 5')
+ out+=dot(mark,5.5,red)
+ $('plot').innerHTML=out
+}
+function info(){
+ let dx=4/n,x=(k+sample)*dx,s=S(x),v=s*dx,total=0
+ for(let j=0;j<(acc||n);j++)total+=S((j+sample)*dx)*dx
+ const error=Math.abs(total-volume()),narrow=n>50
+ set('objectName',names[kind]);set('law','S(x) = '+laws[kind]);set('axes',vertical?'Ось x вправо':'Ось x вверх')
+ set('interval',mode?'x от '+fmt(dx*k,5)+' до '+fmt(dx*(k+1),5)+' см':'x '+(eq(x,+x.toFixed(5))?'= ':'≈ ')+fmt(x,5)+' см')
+ set('graphNote',mode===0?'Площадь на выбранной высоте':mode===1?'Полоса под графиком ↔ слой':'Δx '+(eq(dx,+dx.toFixed(6))?'= ':'≈ ')+fmt(dx,6)+' см')
+ for(const [id,val] of [['count',n],['layer',k+1],['gap',Math.round(g*100)],['shift',d],['sample',sample]]){
+  if(id==='layer')$('layer').max=n
+  $(id).value=val
+ }
+ set('on',n);set('og',mode&&n>1?Math.round(g*100)+' %':'—');set('oi',(k+1)+' / '+n);set('od',fmt(d)+' см')
+ set('shiftLabel',['Сдвиг верха','Сдвиг ребра','Сдвиг вершины'][kind])
+ $('twice').disabled=n===256;$('halve').disabled=n===1;$('gap').disabled=!mode||n===1
+ $('solo').disabled=!mode;$('solo').checked=solo;
+ $('prev').disabled=k===0;$('next').disabled=k===n-1;$('outline').disabled=mode!==2&&!solo
+ set('sampleX','xᵢ '+(eq(x,+x.toFixed(5))?'= ':'≈ ')+fmt(x,5)+' см')
+ set('termTitle',mode===2?'S(xᵢ) · Δx':mode===1?'Толщина слоя':'Площадь сечения')
+ set('product',!mode?'S(xᵢ) '+(eq(s,+s.toFixed(4))?'= ':'')+pretty(s,4)+' см²':mode===1?'Δx = 4 / '+n+' '+(eq(dx,+dx.toFixed(4))?'= ':'≈ ')+fmt(dx)+' см':(eq(dx,+dx.toFixed(6))&&eq(s,+s.toFixed(5))?fmt(s,5)+' × '+fmt(dx,6)+(eq(v,+v.toFixed(6))?' = ':' ≈ ')+fmt(v,6):'Vᵢ '+(eq(v,+v.toFixed(6))?'= ':'≈ ')+fmt(v,6))+' см³')
+ $('product').style.fontSize=narrow?'17px':''
+ set('sumTitle',mode===2?(acc?'Сложили '+acc+' из '+n:'Сумма объёмов'):mode===1?'Объём выбранного слоя':'Высота тела')
+ set('sum',mode===2?(acc?'':(eq(total,+total.toFixed(5))?'Vₙ = ':'Vₙ '))+pretty(total,5)+' см³':mode===1?(show?pretty(antider((k+1)*dx)-antider(k*dx))+' см³':'Площадь цветной полосы'):'h = 4 см')
+ set('err',mode===2&&show&&(!acc||acc===n)?'Погрешность: '+pretty(error,5)+' см³':'')
+ $('integral').innerHTML='V = '+integralSign+' '+(kind===1?'('+laws[kind]+')':laws[kind])+' dx'+(show?' = '+volume()+' см³':'')
+ set('answer',show?'Скрыть':'Показать');$('answer').setAttribute('aria-expanded',show)
+ for(const [attr,value] of [['kind',kind],['mode',mode],['look',look]])document.querySelectorAll('[data-'+attr+']').forEach(b=>b.setAttribute('aria-pressed',+b.dataset[attr]===value))
+ let msg=!mode?'Перемещайте сечение ползунком «Слой». Какая из величин меняется: высота тела или площадь сечения?':mode===1?'Раздвиньте слои. У каждого толщина Δx. Совпадают ли площади его верхнего и нижнего сечений?':!kind?'Сдвиньте верхнее основание. При постоянной площади сечения сумма точна для любого числа слоёв.':sample===0?'Берём площадь у нижнего края. Каждая призмочка даёт избыток объёма. Нажмите ×2 и сравните суммы.':sample===1?'Берём площадь у верхнего края. Сумма занижена, а последняя призмочка имеет нулевой объём.':kind===1?'У клина площадь убывает линейно. По обе стороны от середины избыток и нехватка точно компенсируют друг друга.':'В середине слоя площадь меньше средней по слою. Удвойте число призмочек и сравните погрешности.'
+ if(mode===2&&sample===1&&k===n-1&&kind)msg='Верхняя грань последнего слоя вырождается в точку или отрезок. Площадь равна нулю, и этот слой даёт в сумму 0 см³.'
+ if(mode===2&&n===256)msg='При Δx → 0 сумма S(xᵢ) · Δx по всем слоям стремится к интегралу. 256 слагаемых — всё ещё конечная сумма.'
+ if(solo&&mode)msg='Выделен один слой. Переключайте «Слои» и «Призмочки», чтобы сравнить настоящий слой и его приближение. Сумма относится ко всему телу.'
+ if(stepNo>=0)msg=stages[stepNo].msg
+ set('msg',msg)
+ set('lowerEnd',kind?'основание':'нижнее основание')
+ set('upperEnd',['верхнее основание','верхнее ребро','вершина'][kind])
+ $('limit').hidden=!(mode===2 && (show||n>=32))
+ $('steppers').hidden=$('seq').hidden=stepNo<0
+ $('back').disabled=stepNo<=0;$('forward').disabled=stepNo===stages.length-1
+ $('progress').style.width=100*(stepNo+1)/stages.length+'%'
+ set('demo',timer!==null?'Ⅱ Пауза':stepNo<0?'▶ Показать по шагам':stepNo===stages.length-1?'↻ Ещё раз':'▶ Продолжить')
+}
+function render(){model();graph();info()}
+function finishMotion(){
+ if(animId!==null)cancelAnimationFrame(animId)
+ animId=null;morph=1
+}
+function animateMorph(){
+ finishMotion()
+ if(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return
+ let start=null
+ morph=0
+ function tick(t){
+  if(start===null)start=t
+  const f=Math.min(1,(t-start)/1450)
+  morph=f*f*(3-2*f)
+  model();graph()
+  animId=f<1?requestAnimationFrame(tick):null
+ }
+ animId=requestAnimationFrame(tick)
+}
+const stages=[]
+function makeStages(){
+ stages.length=0
+ const add=(mode,n,k,g,acc,msg,show=false)=>stages.push({mode,n,k,g,acc,msg,show})
+ add(0,4,1,0,0,'1. Проводим сечение на высоте 1 см. Его площадь S(1) = '+S(1)+' см². Само сечение не имеет толщины.')
+ add(1,4,1,0,0,'2. Делим высоту 4 см на четыре равные части. У каждого слоя толщина 1 см.')
+ add(1,4,1,.95,0,kind?'3. Сравните нижнюю и верхнюю грани выделенного слоя. Пока это не призмочка.':'3. Сечения равны основанию. Слои могут быть наклонными, но их высота одинакова.')
+ add(2,4,1,.95,0,'4. Над нижним сечением каждого слоя строим прямую призму той же высоты. Выделенная даёт '+S(1)+' × 1 = '+S(1)+' см³.')
+ add(2,4,1,0,0,kind?'5. Собираем ступеньки. Пунктир показывает контур тела. Где мы взяли лишний объём?':'5. Собираем призмочки. Сумма их объёмов точна, потому что S(x) постоянна.')
+ let terms=[]
+ for(let i=0;i<4;i++){
+  terms.push(S(i))
+  add(2,4,i,0,i+1,'Складываем объёмы: '+terms.map(x=>fmt(x)).join(' + ')+' = '+fmt(terms.reduce((s,v)=>s+v,0))+' см³. '+(i===3?'Вся высота пройдена.':'Добавляем по одной призмочке.'))
+ }
+ add(2,4,2,0,0,'Сравним сумму с точным объёмом. '+(kind?'При четырёх слоях разница ещё заметна.':'Здесь разницы нет даже при четырёх слоях.'),true)
+ for(const j of [8,16,32,64,128,256])add(2,j,Math.floor(j*.4),0,0,j===256?'В пределе при Δx → 0 получаем интеграл. Для этого тела он равен '+volume()+' см³.':'Слоёв: '+j+'. Толщина каждого — '+fmt(4/j,6)+' см. '+(kind?'Ступеньки мельчают, сумма приближается к '+volume()+' см³.':'При любом разбиении сумма равна 48 см³.'),true)
+}
+function pause(){clearTimeout(timer);timer=null}
+function leave(){pause();finishMotion();stepNo=-1;acc=0}
+function setFrame(i,run=false){
+ pause();finishMotion()
+ const before=stepNo
+ stepNo=clamp(i,0,stages.length-1)
+ if(before===2&&stepNo===3)animateMorph()
+ if(stepNo===4&&before===3)orbit(1)
+ if(stepNo===2&&before===1)orbit(0)
+ if(stepNo===stages.length-1&&before===stepNo-1)orbit(0)
+ const f=stages[stepNo];mode=f.mode;n=f.n;k=f.k;g=f.g;show=f.show;acc=f.acc
+ if(run&&stepNo<stages.length-1)timer=setTimeout(()=>setFrame(stepNo+1,true),stepNo<5?4900:stepNo===9?4000:2300)
+ render()
+}
+function orbit(preset){
+ cancelAnimationFrame(spinFrame);
+ spin=false;look=preset;az=preset===0?.57:0;el=preset===0?.32:preset===1?0:pi/2;zoom=1;panX=panY=0
+ $('spin').setAttribute('aria-pressed','false');set('spin','Вращать')
+}
+$('demo').onclick=()=>{
+ if(timer!==null){pause();finishMotion();render();return}
+ if(stepNo<0||stepNo===stages.length-1){
+  makeStages();orbit(0);vertical=true;sample=0;solo=false;$('outline').checked=true
+  setFrame(0,true)
+ }else setFrame(stepNo+1,true)
+}
+$('back').onclick=()=>setFrame(stepNo-1);$('forward').onclick=()=>setFrame(stepNo+1);$('close').onclick=()=>{leave();render()}
+$('reset').onclick=()=>{leave();solo=false;orbit(0);kind=2;mode=2;n=8;k=2;g=0;d=0;sample=0;vertical=true;show=false;$('outline').checked=true;render()}
+function count(v){const frac=(k+.5)/n;n=clamp(Math.round(v),1,256);k=Math.floor(frac*n)}
+function act(fn){return e=>{leave();fn(e);render()}}
+$('count').oninput=act(e=>count(+e.target.value));$('twice').onclick=act(()=>count(n*2));$('halve').onclick=act(()=>count(n/2))
+$('gap').oninput=act(e=>g=+e.target.value/100)
+$('layer').oninput=act(e=>k=+e.target.value-1)
+$('next').onclick=act(()=>k=clamp(k+1,0,n-1));$('prev').onclick=act(()=>k=clamp(k-1,0,n-1))
+$('shift').oninput=act(e=>d=+e.target.value);$('sample').onchange=act(e=>sample=+e.target.value)
+$('answer').onclick=()=>{pause();show=!show;graph();info()}
+$('axes').onclick=()=>{vertical=!vertical;render()};$('outline').onchange=model;$('solo').onchange=act(e=>solo=e.target.checked)
+$('shapes').onclick=act(e=>{if(e.target.dataset.kind!==undefined){kind=+e.target.dataset.kind;show=false}})
+$('views').onclick=act(e=>{if(e.target.dataset.mode!==undefined){const f=mode;mode=+e.target.dataset.mode;if(mode===2&&f===1)animateMorph();if(!mode)solo=false}})
+$('camera').onclick=e=>{if(e.target.dataset.look!==undefined){orbit(+e.target.dataset.look);render()}}
+let pending=false
+function refresh(){
+ if(pending)return
+ pending=true;requestAnimationFrame(()=>{pending=false;model()})
+}
+let prevStamp=null,spinFrame
+function loop(now){
+ if(!spin)return
+ az+=prevStamp===null?0:Math.min(50,now-prevStamp)*.00047;prevStamp=now;model();spinFrame=requestAnimationFrame(loop)
+}
+function toggleSpin(v){
+ cancelAnimationFrame(spinFrame);spin=v;prevStamp=null
+ if(spin){look=-1;if(Math.abs(el)>1.45)el=.4;spinFrame=requestAnimationFrame(loop)}
+ $('spin').setAttribute('aria-pressed',spin);set('spin',spin?'Стоп':'Вращать');info();graph()
+}
+$('spin').onclick=()=>toggleSpin(!spin)
+const svg=$('model'),touches=new Map()
+function adjust(z){zoom=clamp(z,.55,3.8);refresh();graph()}
+$('minus').onclick=()=>adjust(zoom/1.18);$('plus').onclick=()=>adjust(zoom*1.18)
+svg.onwheel=e=>{e.preventDefault();adjust(zoom*Math.exp(-e.deltaY*.0011))}
+svg.oncontextmenu=e=>e.preventDefault()
+svg.onkeydown=e=>{
+ if(!['ArrowUp','ArrowDown','ArrowRight','ArrowLeft','+','-','0'].includes(e.key))return
+ e.preventDefault();toggleSpin(false);look=-1
+ if(e.key==='0')orbit(0)
+ if(e.key==='ArrowRight')az+=.13
+ if(e.key==='ArrowLeft')az-=.13
+ if(e.key==='ArrowUp')el=clamp(el+.1,-pi/2,pi/2)
+ if(e.key==='ArrowDown')el=clamp(el-.1,-pi/2,pi/2)
+ if(e.key==='+'||e.key==='-')adjust(zoom*(e.key==='+'?1.12:1/1.12))
+ render()
+}
+const gapOf=()=>{const [a,b]=[...touches.values()];return Math.max(1,Math.hypot(a.x-b.x,a.y-b.y))}
+svg.onpointerdown=e=>{
+ const item=e.target.closest('[data-index]')
+ if(spin)toggleSpin(false)
+ svg.setPointerCapture(e.pointerId)
+ touches.set(e.pointerId,{x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY,moved:false,index:item?+item.dataset.index:-1,pan:e.button===2||e.shiftKey})
+ if(touches.size>1)touches.forEach(t=>t.moved=true)
+}
+svg.onpointermove=e=>{
+ const a=touches.get(e.pointerId);if(!a)return
+ if(!a.moved&&Math.hypot(e.clientX-a.startX,e.clientY-a.startY)<4)return
+ if(!a.moved){a.moved=true;look=-1;info();graph()}
+ const oldDist=touches.size===2?gapOf():0,dx=e.clientX-a.x,dy=e.clientY-a.y;a.x=e.clientX;a.y=e.clientY
+ if(oldDist){adjust(zoom*gapOf()/oldDist);return}
+ if(a.pan){panX=clamp(panX+dx*530/svg.getBoundingClientRect().width,-380,380);panY=clamp(panY+dy*350/svg.getBoundingClientRect().height,-280,280)}
+ else{az-=dx*.009;el=clamp(el+dy*.009,-pi/2,pi/2)}
+ refresh()
+}
+svg.onpointerup=e=>{
+ const a=touches.get(e.pointerId);touches.delete(e.pointerId)
+ if(a&&!a.moved&&a.index>=0&&mode!==0&&a.index<n){leave();k=a.index;render()}
+}
+svg.onlostpointercapture=svg.onpointercancel=e=>touches.delete(e.pointerId)
+const graphSVG=$('plot')
+function pick(e){
+ let p=graphSVG.createSVGPoint();p.x=e.clientX;p.y=e.clientY
+ let b=p.matrixTransform(graphSVG.getScreenCTM().inverse())
+ let i=clamp(Math.floor(n*(vertical?(295-b.y)/240:(b.x-65)/408)),0,n-1)
+ if(k!==i||stepNo>=0){leave();k=i;render()}
+}
+graphSVG.onpointerdown=e=>{graphSVG.setPointerCapture(e.pointerId);pick(e)}
+graphSVG.onpointermove=e=>{if(graphSVG.hasPointerCapture(e.pointerId))pick(e)}
+if(!document.fullscreenEnabled)$('wide').hidden=true
+$('wide').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{$('wide').hidden=true})}
+document.addEventListener('fullscreenchange',()=>set('wide',document.fullscreenElement?'Свернуть':'На весь экран'))
+render()
+</script></body></html>
