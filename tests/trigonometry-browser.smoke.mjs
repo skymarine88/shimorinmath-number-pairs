@@ -6,7 +6,7 @@ const origin=process.env.TEST_ORIGIN || 'http://127.0.0.1:8765';
 const root=origin+'/trigonometry/';
 const screenshots='artifacts/trigonometry';
 mkdirSync(screenshots,{recursive:true});
-const browser=await chromium.launch({headless:true});
+const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH});
 const errors=[];
 async function usePage(width,height,path){
   const page=await browser.newPage({viewport:{width,height},deviceScaleFactor:1});
@@ -28,7 +28,7 @@ async function assertLight(page,canvasSelector=null){
 try{
   for(const size of [{width:1365,height:900,label:'desktop'},{width:390,height:844,label:'mobile'}]){
     const landing=await usePage(size.width,size.height,'');
-    assert.equal(await landing.locator('a.trig-topic').count(),2);
+    assert.equal(await landing.locator('a.trig-topic').count(),3);
     assert.ok(await landing.getByRole('heading',{name:'Тригонометрия',exact:true}).count());
     assert.equal(await landing.getByText('Разработчик:',{exact:false}).count(),0);
     await assertLight(landing);
@@ -42,20 +42,13 @@ try{
     await circle.locator('#task').waitFor({state:'visible'});
     assert.ok((await circle.locator('#prompt').textContent())?.length>0);
     await circle.screenshot({path:screenshots+'/circle-'+size.label+'.png',fullPage:true});
-    await circle.locator('#btnModeExam').click();
-    await circle.locator('#examFrame').waitFor({state:'attached'});
-    const frame=circle.frameLocator('#examFrame');
-    await frame.locator('#btnStart').waitFor({state:'visible'});
-    await frame.locator('#examTypeSel').selectOption('time');
-    await frame.locator('#btnStart').click();
-    assert.notEqual(await frame.locator('#timer').textContent(),'—');
-    const examBackground=await frame.locator('body').evaluate(el=>getComputedStyle(el).backgroundColor);
-    const examCanvas=await frame.locator('#cv').evaluate(el=>getComputedStyle(el).backgroundColor);
-    assert.equal(examBackground,'rgb(255, 255, 255)','Embedded assessment has a dark background');
-    assert.equal(examCanvas,'rgb(251, 252, 253)','Embedded assessment canvas is not light');
-    await frame.locator('.wrap').screenshot({path:screenshots+'/exam-'+size.label+'.png',animations:'disabled'});
-    await circle.locator('#btnExamClose').click();
-    assert.equal(await circle.locator('#examOverlay').getAttribute('aria-hidden'),'true');
+    await circle.locator('[data-route="timed"]').click();
+    await circle.locator('#start').click();
+    assert.match(await circle.locator('#clock').innerText(),/^[0-9]+:[0-9]{2}$/);
+    await circle.screenshot({path:screenshots+'/exam-'+size.label+'.png',fullPage:true});
+    circle.once('dialog',d=>d.accept());
+    await circle.locator('#finish').click();
+    assert.match(await circle.locator('#report').innerText(),/Нет сданных ответов/);
     await circle.close();
 
     const reduction=await usePage(size.width,size.height,'reduction.html');
@@ -75,27 +68,25 @@ try{
     assert.match(await finalCard.locator('#finalHint').textContent(),/итоговый результат/);
     assert.equal(await answers.first().isDisabled(),true,'Learning mode must gate step 4');
 
-    await reduction.locator('#modeSelect').selectOption('hard');
-    assert.equal(await reduction.locator('body').getAttribute('class')?.then(x=>x.includes('hardMode')),true);
-    assert.equal(await finalCard.isVisible(),true,'Hard mode must keep step 4 visible');
-    assert.equal(await reduction.locator('.stepsCard .step').first().isVisible(),false);
-    assert.equal(await answers.first().isEnabled(),true,'Hard mode must allow answering');
-    assert.equal(await reduction.locator('.stepsCard .finalBtn:visible').count(),8);
-    await answers.first().click();
-    const hardAttempts=await reduction.locator('#ok, #bad').allTextContents();
-    assert.equal(hardAttempts.reduce((sum,n)=>sum+Number(n),0),1,'Hard-mode answer was not registered');
-
-    await reduction.locator('#modeSelect').selectOption('exam');
-    assert.equal(await finalCard.isVisible(),true,'Timed exam must keep final answers visible');
+    await reduction.locator('#settingsBtn').click();
+    for(const id of ['needKT','needQ','needSign'])await reduction.locator('#'+id).uncheck();
+    await reduction.locator('#closeSettings').click();
     assert.equal(await answers.first().isEnabled(),true);
-    assert.equal(await reduction.locator('#timerPill').isVisible(),true);
-    const examAttempts=await reduction.locator('#ok, #bad').allTextContents();
-    assert.equal(examAttempts.reduce((sum,n)=>sum+Number(n),0),0);
     await answers.first().click();
-    const afterExamAnswer=await reduction.locator('#ok, #bad').allTextContents();
-    assert.equal(afterExamAnswer.reduce((sum,n)=>sum+Number(n),0),1,'Exam answer was not registered');
+    const counts=await reduction.locator('#ok, #bad').allTextContents();
+    assert.equal(counts.reduce((sum,n)=>sum+Number(n),0),1);
     await assertLight(reduction,'.svgwrap svg');
     await reduction.screenshot({path:screenshots+'/reduction-answers-'+size.label+'.png',fullPage:true});
+    await reduction.locator('[data-route="free"]').click();
+    await reduction.locator('#skills input[value="steps"]').check();
+    await reduction.locator('#skills input[value="final"]').uncheck();
+    await reduction.locator('#start').click();
+    await reduction.locator('[data-stage="kt"]').first().click();
+    reduction.once('dialog',d=>d.accept());
+    await reduction.locator('#finish').click();
+    const result=await reduction.locator('#report').innerText();
+    assert.match(result,/Контрольная точка: [01]\/1 с первой попытки/);
+    assert.doesNotMatch(result,/Четверть: [01]\/10 с первой попытки/);
     await reduction.close();
   }
   assert.deepEqual(errors,[],'Uncaught browser exceptions');

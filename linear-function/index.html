@@ -290,14 +290,15 @@ dialog h2,dialog p {margin:0} dialog h3 {margin:18px 0 4px}
     if(str == null) return null;
     str = (""+str).trim();
     if(!str) return null;
-    str = str.replace(/\s+/g,'').replace(',', '.');
+    str = str.replace(/\s+/g,'').replace(/−/g,'-').replace(',', '.');
     if(str.includes('/')){
       const p=str.split('/');
       if(p.length!==2) return null;
       const a=parseNumber(p[0]), b=parseNumber(p[1]);
       if(a==null||b==null||b===0) return null;
-      return a/b;
+      return Number.isFinite(a/b)?a/b:null;
     }
+    if(!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(str)) return null;
     const v=Number(str);
     return Number.isFinite(v)?v:null;
   }
@@ -421,12 +422,11 @@ dialog h2,dialog p {margin:0} dialog h3 {margin:18px 0 4px}
     mode:"explore",
     stats:{explore:{ok:0,bad:0}, build:{ok:0,bad:0}, read:{ok:0,bad:0}, points:{ok:0,bad:0}, pp:{ok:0,bad:0}, axes:{ok:0,bad:0}, meet:{ok:0,bad:0}},
     lock:{explore:false, build:false, read:false, points:false, pp:false, axes:false, meet:false},
-    solved:{explore:false, build:false, read:false, points:false, pp:false, axes:false, meet:false},
 
     explore:{k:1,b:0},
     build:{target:{k:1,b:0}, clicks:[], userLine:null, reveal:false},
     read:{target:{k:2,b:-1}, variant:"graph", points:[]},
-    points:{level:"basic", p1:{x:0,y:0}, p2:{x:2,y:2}, target:{k:1,b:0}, reveal:false},
+    points:{answered:false,level:"basic", p1:{x:0,y:0}, p2:{x:2,y:2}, target:{k:1,b:0}, reveal:false},
     pp:{base:{k:1,b:0}, point:{x:2,y:3}, kind:"par", solution:null, reveal:false},
     axes:{line:{k:1,b:0}, drawPoints:[]},
 
@@ -441,12 +441,19 @@ dialog h2,dialog p {margin:0} dialog h3 {margin:18px 0 4px}
   const setBuildTopClearVisible = () => {
     const btn = document.getElementById('btnClearClicksTop');
     if(!btn) return;
+    btn.disabled = state.mode==='build' && state.lock.build;
     btn.style.display = (state.mode === "build" || state.mode==="axes") ? "inline-flex" : "none";
     btn.textContent = (state.mode==="axes") ? "Сбросить точки" : "Сбросить точки";
   };
-  const lockMode = (mode) => { state.lock[mode] = true; };
-  const unlockMode = (mode) => { state.lock[mode] = false; };
-  const setSolved = (mode, ok) => { state.solved[mode] = !!ok; };
+  const lockMode = (mode) => {
+    state.lock[mode] = true;
+    if(mode==='build') document.getElementById('btnClearClicksTop').disabled=true;
+  };
+  const unlockMode = (mode) => {
+    state.lock[mode] = false;
+    hideMessage(document.getElementById(mode+'Msg'));
+    if(mode==='build') document.getElementById('btnClearClicksTop').disabled=false;
+  };
 
   const updateCounters=()=>{
     const s = state.stats[state.mode] || {ok:0,bad:0};
@@ -768,35 +775,33 @@ dialog h2,dialog p {margin:0} dialog h3 {margin:18px 0 4px}
   function newBuild(){
     state.build.target=genLine();
     state.build.clicks=[]; state.build.userLine=null; state.build.reveal=false;
-    unlockMode('build'); setSolved('build', false);
+    unlockMode('build');
     document.getElementById('buildEq').innerHTML=fmtEq(state.build.target.k,state.build.target.b);
     draw();
   }
   document.getElementById('btnNewBuild').addEventListener('click', ()=>{
-    if(!state.solved.build){ state.stats.build.bad++; }
-    updateCounters();
     newBuild();
   });
 
   document.getElementById('btnCheckBuild').addEventListener('click', ()=>{
     const msg=document.getElementById('buildMsg');
     if(state.lock.build){ setMessage(msg,"warn","Уже проверено. Нажми «Новое»."); return; }
+    if(state.build.clicks.length<2){ setMessage(msg,"warn","Отметьте две точки прямой."); return; }
+    if(!state.build.userLine){ setMessage(msg,"warn","Абсциссы точек должны различаться. Сбросьте точки и выберите две другие."); return; }
     lockMode('build');
-    if(state.build.clicks.length<2 || !state.build.userLine){ setMessage(msg,"warn","Нужно 2 клика (две точки)."); setSolved('build', false); state.stats.build.bad++; updateCounters(); return; }
     const t=state.build.target, u=state.build.userLine;
     const xs=[-6,-3,0,3,6];
     let ok=true;
     for(const x of xs){ if(Math.abs((t.k*x+t.b)-(u.k*x+u.b))>1e-6){ ok=false; break; } }
-    if(ok){ setSolved('build', true); state.stats.build.ok++; setMessage(msg,"good",`Верно! ${fmtEq(t.k,t.b)}.`); }
-    else{ setSolved('build', false); state.stats.build.bad++; setMessage(msg,"bad",`Неверно. Правильно: ${fmtEq(t.k,t.b)}.`); }
+    if(ok){ state.stats.build.ok++; setMessage(msg,"good",`Верно! ${fmtEq(t.k,t.b)}.`); }
+    else{ state.stats.build.bad++; setMessage(msg,"bad",`Неверно. Правильно: ${fmtEq(t.k,t.b)}.`); }
     updateCounters();
   });
 
   document.getElementById('btnShowBuild').addEventListener('click', ()=>{
     const msg=document.getElementById('buildMsg');
     if(state.lock.build){ setMessage(msg,"warn","Уже было. Нажми «Новое»."); return; }
-    lockMode('build'); setSolved('build', false);
-    state.stats.build.bad++;
+    lockMode('build');
     state.build.reveal=true;
     updateCounters();
     setMessage(msg,"warn",`Ответ: ${fmtEq(state.build.target.k,state.build.target.b)}.`); draw();
@@ -813,28 +818,26 @@ dialog h2,dialog p {margin:0} dialog h3 {margin:18px 0 4px}
       state.read.target=l;
       state.read.points=[];
     }
-    unlockMode('read'); setSolved('read', false);
+    unlockMode('read');
     document.getElementById('rdK').value=""; document.getElementById('rdB').value="";
     draw();
   }
   document.getElementById('btnNewRead').addEventListener('click', ()=>{
-    if(!state.solved.read){ state.stats.read.bad++; }
-    updateCounters();
     newRead();
   });
 
   document.getElementById('btnCheckRead').addEventListener('click', ()=>{
     const msg=document.getElementById('readMsg');
     if(state.lock.read){ setMessage(msg,"warn","Уже проверено. Нажми «Новое»."); return; }
-    lockMode('read');
     const k=parseNumber(document.getElementById('rdK').value);
     const b=parseNumber(document.getElementById('rdB').value);
-    if(k==null||b==null){ setSolved('read', false); state.stats.read.bad++; updateCounters(); setMessage(msg,"warn","Введи k и b."); return; }
+    if(k==null||b==null){ setMessage(msg,"warn","Введи k и b."); return; }
+    lockMode('read');
     const t=state.read.target;
     if(Math.abs(k-t.k)<1e-6 && Math.abs(b-t.b)<1e-6){
-      setSolved('read', true); state.stats.read.ok++; setMessage(msg,"good",`Верно! ${fmtEq(t.k,t.b)}.`);
+      state.stats.read.ok++; setMessage(msg,"good",`Верно! ${fmtEq(t.k,t.b)}.`);
     } else {
-      setSolved('read', false); state.stats.read.bad++; setMessage(msg,"bad",`Неверно. Правильно: ${fmtEq(t.k,t.b)}.`);
+      state.stats.read.bad++; setMessage(msg,"bad",`Неверно. Правильно: ${fmtEq(t.k,t.b)}.`);
     }
     updateCounters();
   });
@@ -842,8 +845,7 @@ dialog h2,dialog p {margin:0} dialog h3 {margin:18px 0 4px}
   document.getElementById('btnShowRead').addEventListener('click', ()=>{
     const msg=document.getElementById('readMsg');
     if(state.lock.read){ setMessage(msg,"warn","Уже было. Нажми «Новое»."); return; }
-    lockMode('read'); setSolved('read', false);
-    state.stats.read.bad++;
+    lockMode('read');
     updateCounters();
     setMessage(msg,"warn",`Ответ: ${fmtEq(state.read.target.k,state.read.target.b)}.`);
   });
@@ -856,15 +858,16 @@ dialog h2,dialog p {margin:0} dialog h3 {margin:18px 0 4px}
     state.points.p2=task.p2;
     state.points.target=task.target;
     state.points.reveal=false;
-    unlockMode("points"); setSolved("points",false);
+    state.points.answered=false;
+    unlockMode("points");
     document.getElementById("pointsGiven").textContent=
       "A("+task.p1.x+"; "+task.p1.y+"),  B("+task.p2.x+"; "+task.p2.y+")";
     document.getElementById("ptK").value="";
     document.getElementById("ptB").value="";
-    hideMessage(document.getElementById("pointsMsg"));
     draw();
   }
   function setPointsLevel(level){
+    if(state.points.level===level) return;
     state.points.level=level;
     document.getElementById("pointsBasic").classList.toggle("active",level==="basic");
     document.getElementById("pointsFraction").classList.toggle("active",level==="fraction");
@@ -873,8 +876,7 @@ dialog h2,dialog p {margin:0} dialog h3 {margin:18px 0 4px}
   document.getElementById("pointsBasic").addEventListener("click",()=>setPointsLevel("basic"));
   document.getElementById("pointsFraction").addEventListener("click",()=>setPointsLevel("fraction"));
   document.getElementById("btnNewPoints").addEventListener("click",()=>{
-    if(!state.solved.points) state.stats.points.bad++;
-    newPoints();updateCounters();
+    newPoints();
   });
   document.getElementById("btnCheckPoints").addEventListener("click",()=>{
     const msg=document.getElementById("pointsMsg");
@@ -884,13 +886,15 @@ dialog h2,dialog p {margin:0} dialog h3 {margin:18px 0 4px}
     if(k===null||b===null){setMessage(msg,"warn","Введи оба коэффициента: k и b. Можно использовать дробь, например -3/2.");return;}
     const t=state.points.target;
     if(nearly(k,t.k)&&nearly(b,t.b)){
-      state.stats.points.ok++; setSolved("points",true);lockMode("points");
+      if(!state.points.answered) state.stats.points.ok++;
+      lockMode("points");
       state.points.reveal=true;
       setMessage(msg,"good",
-        "Верно! "+fmtEq(t.k,t.b)+". Обе заданные точки лежат на этой прямой.");
+        (state.points.answered?"Исправлено. ":"Верно! ")+fmtEq(t.k,t.b)+". Обе заданные точки лежат на этой прямой.");
       draw();
     }else{
-      state.stats.points.bad++;
+      if(!state.points.answered) state.stats.points.bad++;
+      state.points.answered=true;
       setMessage(msg,"bad",
         "С этими коэффициентами прямая не проходит через обе заданные точки.");
     }
@@ -900,7 +904,7 @@ dialog h2,dialog p {margin:0} dialog h3 {margin:18px 0 4px}
     const msg=document.getElementById("pointsMsg");
     if(state.lock.points){setMessage(msg,"warn","Задание уже завершено. Нажми «Новое».");return;}
     const {p1,p2,target}=state.points;
-    state.stats.points.bad++;lockMode("points");setSolved("points",false);
+    lockMode("points");
     state.points.reveal=true;
     setMessage(msg,"warn",
       "Решение: k = ("+p2.y+" − ("+p1.y+")) / ("+p2.x+" − ("+p1.x+
@@ -927,7 +931,7 @@ dialog h2,dialog p {margin:0} dialog h3 {margin:18px 0 4px}
     while(nearly(state.pp.base.k,0,1e-12)) state.pp.base=genLine();
     state.pp.point={x:randInt(-6,6), y:randInt(-6,6)};
     state.pp.reveal=false;
-    unlockMode('pp'); setSolved('pp', false);
+    unlockMode('pp');
     document.getElementById('ppEq').innerHTML=fmtEq(state.pp.base.k,state.pp.base.b);
     document.getElementById('ppPoint').innerHTML=`<span class="mono">(${state.pp.point.x}; ${state.pp.point.y})</span>`;
     document.getElementById('ppK').value=""; document.getElementById('ppB').value="";
@@ -937,8 +941,6 @@ dialog h2,dialog p {margin:0} dialog h3 {margin:18px 0 4px}
     draw();
   }
   document.getElementById('btnNewPP').addEventListener('click', ()=>{
-    if(!state.solved.pp){ state.stats.pp.bad++; }
-    updateCounters();
     newPP();
   });
   document.getElementById('btnPPPar').addEventListener('click', ()=>{
@@ -956,23 +958,22 @@ dialog h2,dialog p {margin:0} dialog h3 {margin:18px 0 4px}
   document.getElementById('btnCheckPP').addEventListener('click', ()=>{
     const msg=document.getElementById('ppMsg');
     if(state.lock.pp){ setMessage(msg,"warn","Уже проверено. Нажми «Новое»."); return; }
-    lockMode('pp');
     const k=parseNumber(document.getElementById('ppK').value);
     const b=parseNumber(document.getElementById('ppB').value);
-    if(k==null||b==null){ setSolved('pp', false); state.stats.pp.bad++; updateCounters(); setMessage(msg,"warn","Введи k и b."); return; }
+    if(k==null||b==null){ setMessage(msg,"warn","Введи k и b."); return; }
+    lockMode('pp');
     const sol=state.pp.solution;
     if(Math.abs(k-sol.k)<1e-6 && Math.abs(b-sol.b)<1e-6){
-      setSolved('pp', true); state.stats.pp.ok++; setMessage(msg,"good",`Верно! ${fmtEq(sol.k,sol.b)}.`);
+      state.stats.pp.ok++; setMessage(msg,"good",`Верно! ${fmtEq(sol.k,sol.b)}.`);
     } else {
-      setSolved('pp', false); state.stats.pp.bad++; setMessage(msg,"bad",`Неверно. Правильно: ${fmtEq(sol.k,sol.b)}.`);
+      state.stats.pp.bad++; setMessage(msg,"bad",`Неверно. Правильно: ${fmtEq(sol.k,sol.b)}.`);
     }
     updateCounters();
   });
   document.getElementById('btnShowPP').addEventListener('click', ()=>{
     const msg=document.getElementById('ppMsg');
     if(state.lock.pp){ setMessage(msg,"warn","Уже было. Нажми «Новое»."); return; }
-    lockMode('pp'); setSolved('pp', false);
-    state.stats.pp.bad++;
+    lockMode('pp');
     state.pp.reveal=true;
     updateCounters();
     setMessage(msg,"warn",`Ответ: ${fmtEq(state.pp.solution.k,state.pp.solution.b)}.`);
@@ -983,34 +984,31 @@ dialog h2,dialog p {margin:0} dialog h3 {margin:18px 0 4px}
   function newAxes(){
     state.axes.line=safeLineForAxes();
     state.axes.drawPoints=[];
-    unlockMode('axes'); setSolved('axes', false);
+    unlockMode('axes');
     document.getElementById('axEq').innerHTML=fmtEq(state.axes.line.k,state.axes.line.b);
     document.getElementById('axX').value=""; document.getElementById('axY').value="";
     draw();
   }
   document.getElementById('btnNewAxes').addEventListener('click', ()=>{
-    if(!state.solved.axes){ state.stats.axes.bad++; }
-    updateCounters();
     newAxes();
   });
   document.getElementById('btnCheckAxes').addEventListener('click', ()=>{
     const msg=document.getElementById('axesMsg');
     if(state.lock.axes){ setMessage(msg,"warn","Уже проверено. Нажми «Новое»."); return; }
-    lockMode('axes');
     const x=parseNumber(document.getElementById('axX').value);
     const y=parseNumber(document.getElementById('axY').value);
-    if(x==null||y==null){ setSolved('axes', false); state.stats.axes.bad++; updateCounters(); setMessage(msg,"warn","Введи x и y."); return; }
+    if(x==null||y==null){ setMessage(msg,"warn","Введи x и y."); return; }
+    lockMode('axes');
     const ints=intercepts(state.axes.line.k, state.axes.line.b);
     const ok = ints.ox && Math.abs(x-ints.ox.x)<1e-6 && Math.abs(y-ints.oy.y)<1e-6;
-    if(ok){ setSolved('axes', true); state.stats.axes.ok++; setMessage(msg,"good",`Верно!`); }
-    else{ setSolved('axes', false); state.stats.axes.bad++; setMessage(msg,"bad",`Неверно. Ответ: Oy (0; ${fmtNum(ints.oy.y)}), Ox (${fmtNum(ints.ox.x)}; 0).`); }
+    if(ok){ state.stats.axes.ok++; setMessage(msg,"good",`Верно!`); }
+    else{ state.stats.axes.bad++; setMessage(msg,"bad",`Неверно. Ответ: Oy (0; ${fmtNum(ints.oy.y)}), Ox (${fmtNum(ints.ox.x)}; 0).`); }
     updateCounters();
   });
   document.getElementById('btnShowAxes').addEventListener('click', ()=>{
     const msg=document.getElementById('axesMsg');
     if(state.lock.axes){ setMessage(msg,"warn","Уже было. Нажми «Новое»."); return; }
-    lockMode('axes'); setSolved('axes', false);
-    state.stats.axes.bad++;
+    lockMode('axes');
     const ints=intercepts(state.axes.line.k, state.axes.line.b);
     updateCounters();
     setMessage(msg,"warn",`Ответ: Oy (0; ${fmtNum(ints.oy.y)}), Ox (${fmtNum(ints.ox.x)}; 0).`);
@@ -1038,10 +1036,8 @@ dialog h2,dialog p {margin:0} dialog h3 {margin:18px 0 4px}
   document.getElementById('btnMeetInf').addEventListener('click', ()=>setMeetChoiceUI('inf'));
 
   function newMeet(){
-    if(!state.solved.meet){ state.stats.meet.bad++; }
-    updateCounters();
     nextMeetTask();
-    unlockMode('meet'); setSolved('meet', false);
+    unlockMode('meet');
     draw();
   }
   document.getElementById('btnNewMeet').addEventListener('click', newMeet);
@@ -1049,11 +1045,10 @@ dialog h2,dialog p {margin:0} dialog h3 {margin:18px 0 4px}
   document.getElementById('btnCheckMeet').addEventListener('click', ()=>{
     const msg=document.getElementById('meetMsg');
     if(state.lock.meet){ setMessage(msg,"warn","Уже проверено. Нажми «Новое»."); return; }
-    lockMode('meet');
 
     // In this rewritten meet mode: ALWAYS point tasks.
     if(state.meet.choice !== 'point'){
-      setSolved('meet', false);
+      lockMode('meet');
       state.stats.meet.bad++;
       updateCounters();
       setMessage(msg,"bad","В этом варианте всегда есть точка пересечения. Выбери «Есть точка».");
@@ -1062,13 +1057,14 @@ dialog h2,dialog p {margin:0} dialog h3 {margin:18px 0 4px}
 
     const x=parseNumber(document.getElementById('mx').value);
     const y=parseNumber(document.getElementById('my').value);
-    if(x==null||y==null){ setSolved('meet', false); state.stats.meet.bad++; updateCounters(); setMessage(msg,"warn","Введи x и y."); return; }
+    if(x==null||y==null){ setMessage(msg,"warn","Введи x и y."); return; }
+    lockMode('meet');
 
     const sol = state.meet.solution;
     if(sol && sol.type==="point" && Math.abs(x-sol.x)<1e-6 && Math.abs(y-sol.y)<1e-6){
-      setSolved('meet', true); state.stats.meet.ok++; setMessage(msg,"good",`Верно! (${fmtNum(sol.x)}; ${fmtNum(sol.y)}).`);
+      state.stats.meet.ok++; setMessage(msg,"good",`Верно! (${fmtNum(sol.x)}; ${fmtNum(sol.y)}).`);
     } else {
-      setSolved('meet', false); state.stats.meet.bad++; setMessage(msg,"bad",`Неверно. Правильно: (${fmtNum(sol.x)}; ${fmtNum(sol.y)}).`);
+      state.stats.meet.bad++; setMessage(msg,"bad",`Неверно. Правильно: (${fmtNum(sol.x)}; ${fmtNum(sol.y)}).`);
     }
     updateCounters();
   });
@@ -1076,8 +1072,7 @@ dialog h2,dialog p {margin:0} dialog h3 {margin:18px 0 4px}
   document.getElementById('btnShowMeet').addEventListener('click', ()=>{
     const msg=document.getElementById('meetMsg');
     if(state.lock.meet){ setMessage(msg,"warn","Уже было. Нажми «Новое»."); return; }
-    lockMode('meet'); setSolved('meet', false);
-    state.stats.meet.bad++;
+    lockMode('meet');
     updateCounters();
     const sol=state.meet.solution;
     setMessage(msg,"warn",`Ответ: (${fmtNum(sol.x)}; ${fmtNum(sol.y)}).`);
@@ -1086,8 +1081,8 @@ dialog h2,dialog p {margin:0} dialog h3 {margin:18px 0 4px}
   // ---------- top clear points ----------
   document.getElementById('btnClearClicksTop').addEventListener('click', ()=>{
     if(state.mode==="build"){
+      if(state.lock.build) return;
       state.build.clicks=[]; state.build.userLine=null; state.build.reveal=false;
-      unlockMode('build'); setSolved('build', false);
       hideMessage(document.getElementById('buildMsg'));
       draw(); return;
     }
@@ -1105,9 +1100,8 @@ dialog h2,dialog p {margin:0} dialog h3 {margin:18px 0 4px}
     const x=snap(pxToX(px)), y=snap(pxToY(py));
 
     if(state.mode==="build"){
-      if(state.build.clicks.length>=2) return;
+      if(state.lock.build || state.build.clicks.length>=2) return;
       state.build.clicks.push({x,y});
-      unlockMode('build'); setSolved('build', false);
       if(state.build.clicks.length===2) state.build.userLine=lineFromTwoPoints(state.build.clicks[0], state.build.clicks[1]);
       draw(); return;
     }

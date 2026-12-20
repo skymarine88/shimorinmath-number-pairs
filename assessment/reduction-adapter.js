@@ -15,8 +15,24 @@ globalThis.SHIMTrainer=(function adapter(){
    if(k===0&&order==="x"&&direction===-1)continue;
    const shown=90*k,ctrl=order==="kt"?shown:direction*shown,op=order==="kt"?direction:1,base=mod(ctrl),quarter=Math.floor(mod(base+op*45)/90)+1,sign=signs[f][quarter-1],mapped=base%180===90?co[f]:f;
    const t={id:tasks.length,skill,f,shown,ctrl,op,base,quarter,sign,mapped,order,direction};
-   tasks.push(t);groups[j].items.push(t.id)
+   tasks.push(t);
+   // x ± (−a) repeats x ∓ a. Retain the old task IDs for saved reports.
+   if(order!=="x"||k>=0)groups[j].items.push(t.id)
   }bank[skill]=groups;
+ }
+ function makePlan(selected,rng=Math.random){
+   const engine=globalThis.SHIMAssessment;
+   const plan=engine.makePlan(bank,selected,rng),seen=new Set();
+   // A mixed plan may select the same expression for the two response modes.
+   for(const p of plan){
+     const key=i=>expression(tasks[i],"deg");
+     if(seen.has(key(p.index))){
+       const pool=bank[p.skill].find(g=>g.label===p.group).items.filter(i=>!seen.has(key(i)));
+       p.index=engine.sample(pool,1,rng)[0];
+     }
+     seen.add(key(p.index));
+   }
+   return plan;
  }
  const final=t=>(t.sign<0?"−":"")+t.mapped+"(x)";
  const qnames=["I","II","III","IV"],question={kt:"Выберите положение контрольной точки.",quarter:"Выберите четверть, в которую попадает угол.",sign:"Определите знак исходной функции.",final:"Выберите итоговую формулу."};
@@ -37,5 +53,5 @@ globalThis.SHIMTrainer=(function adapter(){
    });
    return {correct:steps.every(x=>x.correct),answer:steps.map(x=>x.label+": "+(x.attempts.length?x.attempts.map(y=>y.answer).join(" → "):x.answer)).join("; "),expected:steps.map(x=>x.label+": "+x.expected).join("; "),issues:steps.flatMap(x=>x.issues.map(v=>x.label+": "+v)),steps};
  }
- return {id,title,labels,bank,tasks,task,evaluate,fn,final,qnames,stepOrder,stepNames,question};
+ return {id,title,labels,bank,tasks,makePlan,task,evaluate,fn,final,qnames,stepOrder,stepNames,question};
 })();

@@ -234,7 +234,7 @@ body.mem .score{font-size:18px}
 </style>
 <link rel="stylesheet" href="author.css"><link rel="stylesheet" href="../assessment/navigation.css?v=1">
 </head>
-<body class="trig-workspace trig-circle"><div class="brand-shell"><header class="site-header"><div class="author-identity"><button class="logo-trigger" type="button" data-animated-logo aria-label="Анимировать логотип Шиморина Б.В." title="Повернуть логотип" style="--logo-size:52px"><img data-logo-mark src="../brand-logo.svg" width="52" height="52" alt="Логотип Шиморина Б.В."></button><a class="author-copy" href="../" aria-label="Шиморин Б.В. Методические разработки — главная"><strong>Шиморин Б.В.</strong><small>Методические разработки</small></a></div><a href="../">Все тренажёры</a></header></div>
+<body class="trig-workspace trig-circle"><div class="brand-shell"><header class="site-header"><div class="author-identity"><button class="logo-trigger" type="button" data-animated-logo aria-label="Анимировать логотип Шиморина Б.В." title="Повернуть логотип" style="--logo-size:52px"><img data-logo-mark src="../brand-logo.svg" width="52" height="52" alt="Логотип Шиморина Б.В."></button><a class="author-copy" href="../" aria-label="Шиморин Б.В. Методические разработки — главная"><strong>Шиморин Б.В.</strong><small>Методические разработки</small></a></div><a href="../trainers/">Все тренажёры</a></header></div>
 <nav class="section-nav" aria-label="Раздел"><a href="./">Тригонометрия</a></nav>
   <div class="wrap">
 <nav id="routes" class="trainer-route-tabs" aria-label="Режим работы"><a data-route="training" href="unit-circle.html" aria-current="page">Тренировка</a><a data-route="free" href="unit-circle-exam.html?mode=free">Зачёт без времени</a><a data-route="timed" href="unit-circle-exam.html?mode=timed">Зачёт на время</a></nav>
@@ -1328,6 +1328,7 @@ let cur = angles[Math.floor(Math.random()*angles.length)];
 
   // --- Перетаскивание красной точки по окружности (в реальном времени) ---
   let isDragging = false;
+  let dragPointer = null;
   let didDrag = false;
   let rafPending = false;
   let lastEv = null;
@@ -1352,6 +1353,7 @@ let cur = angles[Math.floor(Math.random()*angles.length)];
   }
 
   cv.addEventListener('pointerdown', (ev) => {
+    if(isDragging) return;
     // 1) если тыкнули в табличную точку на окружности — просто выбираем её (в обучении)
     if(appMode!=='mem' && tryPickRingPoint(ev)){
       didDrag = false;
@@ -1373,6 +1375,7 @@ let cur = angles[Math.floor(Math.random()*angles.length)];
     const nearRed = dpr <= 16;
 
     if(nearRing || nearRed){
+      dragPointer = ev.pointerId;
       isDragging = true;
       didDrag = false;
       cv.setPointerCapture(ev.pointerId);
@@ -1382,16 +1385,26 @@ let cur = angles[Math.floor(Math.random()*angles.length)];
   }, {passive:false});
 
   cv.addEventListener('pointermove', (ev) => {
-    if(!isDragging) return;
+    if(!isDragging || ev.pointerId!==dragPointer) return;
     didDrag = true;
     requestUpdateFromEvent(ev);
     ev.preventDefault();
   }, {passive:false});
 
   function endDrag(ev){
-    if(!isDragging) return;
+    if(!isDragging || ev.pointerId!==dragPointer) return;
     isDragging = false;
+    dragPointer = null;
+    lastEv = null;
     try{ cv.releasePointerCapture(ev.pointerId); }catch(e){}
+
+    if(ev.type!=="pointerup"){
+      didDrag=false;
+      return;
+    }
+    // Read the release position even if the last pointermove frame is pending.
+    const {x,y}=canvasPointFromEvent(ev);
+    setFreeRad(angleFromCanvasXY(x,y));
 
     // уровень 2: после отпускания проверяем, попали ли в нужный табличный угол
     if(appMode==='mem' && memLevel===2 && currentTask){
@@ -1428,6 +1441,7 @@ let cur = angles[Math.floor(Math.random()*angles.length)];
   }
   cv.addEventListener('pointerup', endDrag, {passive:true});
   cv.addEventListener('pointercancel', endDrag, {passive:true});
+  cv.addEventListener('lostpointercapture', endDrag, {passive:true});
 
   // клик по номеру/точке на окружности → переходим в этот угол
   cv.addEventListener('click', (ev) => {

@@ -1,4 +1,4 @@
-import {PREP,EGE,generatePrep,generateEge,checkTask,parseLinear} from './catalog.js?v=cosine-20261117';
+import {PREP,EGE,generatePrep,generateEge,checkTask,parseLinear} from './catalog.js?v=construction-20261221';
 import {scheduledCosine} from './cosine.js';
 import {VectorBoard} from './graph.js?v=midpoint-20261116';
 import {add,sub,vec,fmt,parseNumber,same} from './engine.js';
@@ -31,6 +31,13 @@ function nextTask(section,type){
 }
 function ensureCurrent(section=state.section){const types=list(section);if(!types.some(x=>x.id===state.selected[section]))state.selected[section]=types[0].id;if(!state.currents[section])state.currents[section]=taskCurrent(nextTask(section,state.selected[section]));}
 ensureCurrent('prepare');ensureCurrent('ege');
+// Repair a restored, unfinished construction whose starting arrow was the answer.
+const saved=state.currents.prepare;
+if(saved?.task.build && !saved.done && same(sub(saved.task.endpoint,saved.task.anchor),saved.task.expected)){
+ const initial=saved.task.endpoint;
+ saved.task.endpoint=add(saved.task.anchor,[-1,1]);
+ if(same(saved.endpoint,initial))saved.endpoint=clone(saved.task.endpoint);
+}
 state.version='2.1.0';
 if(state.currents.prepare?.task.type==='length'&&!state.currents.prepare.task.modulusVersion)state.currents.prepare=taskCurrent(nextTask('prepare','length'));
 async function persist(){state.savedAt=new Date().toISOString();await saveState(state);}
@@ -56,7 +63,7 @@ function scoreMarkup(){
 }
 function resetCounters(){state.counterBaselines??={};state.counterBaselines[mode()]=answerTotals(state.attempts,mode());counterBump=null;const controls=$('.score-controls');if(controls)controls.outerHTML=scoreMarkup();persist();toast('Счётчики обнулены');}
 function feedbackMarkup(c){if(!c.feedback)return'<div id="feedback" class="feedback" role="status" aria-live="polite"></div>';if(c.feedback.correct)return`<div id="feedback" class="feedback correct ${celebrateId===c.task.id?'celebrate':''}" role="status" aria-live="polite"><span class="success-stamp" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M8 16l5 5L24 10"/></svg></span><strong>Верно!</strong><span class="success-flame" aria-hidden="true">🔥</span><div class="success-sparks" aria-hidden="true">${Array.from({length:6},(_,i)=>`<i style="--i:${i}"></i>`).join('')}</div></div>`;return`<div id="feedback" class="feedback ${c.feedback.valid?'answer-error':''}" role="status" aria-live="polite"><strong>${c.feedback.valid?'💩 Неверно':'Проверьте запись'}</strong>${rich(c.feedback.message)}</div>`;}
-function answerMarkup(c){const t=c.task;if(t.answerKind==='construction')return'<div class="answer-zone"><span class="answer-label">Ответ — ваше построение на поле</span></div>';if(t.answerKind==='linear')return`<div class="answer-zone"><label class="answer-label" for="answer-0">${rich(t.type==='basis'?'c⃗ =':t.geometry.target+'⃗ =')}</label><input id="answer-0" data-answer="0" class="number-input linear-answer" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Линейная комбинация через a и b" placeholder="Например: (a+b)/2" value="${esc(c.raw[0]||'')}" ${c.done?'disabled':''}></div>`;return`<div class="answer-zone"><label class="answer-label" for="answer-0">Ответ</label><input id="answer-0" data-answer="0" class="number-input" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Числовой ответ" placeholder="${t.answerKind==='radical'?'Точный ответ, например 2√5':'Число или дробь через /'}" value="${esc(c.raw[0]||'')}" ${c.done?'disabled':''}></div>`;}
+function answerMarkup(c){const t=c.task;if(t.answerKind==='construction')return'<div class="answer-zone"><span class="answer-label">Ответ — вектор c⃗. Переместите его конец или задайте координаты. Вспомогательные векторы не проверяются.</span></div>';if(t.answerKind==='linear')return`<div class="answer-zone"><label class="answer-label" for="answer-0">${rich(t.type==='basis'?'c⃗ =':t.geometry.target+'⃗ =')}</label><input id="answer-0" data-answer="0" class="number-input linear-answer" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Линейная комбинация через a и b" placeholder="Например: (a+b)/2" value="${esc(c.raw[0]||'')}" ${c.done?'disabled':''}></div>`;return`<div class="answer-zone"><label class="answer-label" for="answer-0">Ответ</label><input id="answer-0" data-answer="0" class="number-input" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Числовой ответ" placeholder="${t.answerKind==='radical'?'Точный ответ, например 2√5':'Число или дробь через /'}" value="${esc(c.raw[0]||'')}" ${c.done?'disabled':''}></div>`;}
 function mathKeyboard(c){
  if(c.task.answerKind!=='radical'||c.done)return '';
  const keys=['7','8','9','⌫','4','5','6','√','1','2','3','²','0',',','/','−','(',')','×','+'];
@@ -107,7 +114,7 @@ function chooseType(type){if(!list(state.section).some(x=>x.id===type))return;if
 function readAnswers(c){document.querySelectorAll('[data-answer]').forEach(i=>c.raw[+i.dataset.answer]=i.value);}
 function record(c,result,skipped=false){c.tries++;state.attempts.push({taskId:c.task.id,taskType:c.task.type,section:state.section,mode:mode(),seedIndex:c.task.seed,source:c.task.source||null,presentedAt:c.presentedAt,answeredAt:new Date().toISOString(),durationMs:Date.now()-Date.parse(c.presentedAt),rawAnswer:clone(c.raw),normalizedAnswer:result.values||null,construction:c.task.build?clone(c.endpoint):null,correct:result.correct,independent:result.correct&&c.tries===1&&!c.helped,errorCodes:skipped?['skipped']:result.error?[result.error]:[],hintIds:c.helped?['reference']:[],attemptNo:c.tries});}
 function recordSkipped(){const c=current();if(c&&!c.done&&!c.tries)record(c,{correct:false},true);}
-function submit(){const c=current();if(c.done)return;readAnswers(c);c.feedback=checkTask(c.task,c.raw,c.endpoint,c.work);if(c.feedback.valid){record(c,c.feedback);if(c.tries===1)counterBump=c.feedback.correct?'correct':'incorrect';if(c.feedback.correct){c.done=true;celebrateId=c.task.id;}}render();persist();$('#feedback')?.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});}
+function submit(){const c=current();if(c.done)return;readAnswers(c);c.feedback=checkTask(c.task,c.raw,c.endpoint);if(c.feedback.valid){record(c,c.feedback);if(c.tries===1)counterBump=c.feedback.correct?'correct':'incorrect';if(c.feedback.correct){c.done=true;celebrateId=c.task.id;}}render();persist();$('#feedback')?.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});}
 function newTask(){recordSkipped();state.currents[state.section]=taskCurrent(nextTask(state.section,state.selected[state.section]));render();persist();}
 function canvasCurrent(){return state.view==='lab'?state.lab:current();}
 function readPlotPoint(){const p=[$('#plot-x'),$('#plot-y')].map(x=>parseNumber(x.value||'0'));if(p.some(x=>x===null||Math.abs(x)>45)){toast('Введите координаты от −45 до 45. Дроби через / поддерживаются.');return null;}return p;}

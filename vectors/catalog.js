@@ -46,6 +46,7 @@ export function generatePrep(type,seed,options={}){
   t.coefficients=[g.pick([-2,-1,-.5,.5,1,1.5,2]),g.pick([-2,-1,-.5,.5,1,1.5,2])];t.a=a;t.b=b;t.c=add(mul(t.coefficients[0],a),mul(t.coefficients[1],b));t.expected=t.coefficients;t.answerKind='linear';t.given=[V('a',a),V('b',b),V('c',t.c)];t.prompt='Разложите вектор c⃗ по базису a⃗, b⃗. Запишите c⃗ как линейную комбинацию a⃗ и b⃗.';t.solution=`c⃗ = ${linearText(t.expected)}.`;
  }else if(type==='geometry')return geometryTask(seed);
  else throw new Error('Unknown preparatory type');
+ if(t.build && same(sub(t.endpoint,t.anchor),t.expected))t.endpoint=add(t.anchor,[-1,1]);
  return t;
 }
 export function linearText([a,b]){const first=a===0?'':coefficient(a,'a');const second=b===0?'':coefficient(Math.abs(b),'b');if(!first)return b<0?'−'+second:second||'0';return first+(second?(b<0?' − ':' + ')+second:'');}
@@ -112,10 +113,12 @@ export function parseLinear(input){
  function sum(){let x=term();while(tokens[i]==='+'||tokens[i]==='-'){const op=tokens[i++],y=term(),sign=op==='-'?-1:1;if(x.v&&y.v)x=vector(add(x.v,mul(sign,y.v)));else if(!x.v&&!y.v)x=scalar(x.n+sign*y.n);else if(x.v&&y.n===0){}else if(x.n===0&&y.v)x=vector(mul(sign,y.v));else throw Error();}return x;}
  try{const x=sum();if(i!==tokens.length)return null;const result=x.v||(x.n===0?[0,0]:null);return result?.every(Number.isFinite)?result:null;}catch{return null;}
 }
-export function checkTask(task,raw,endpoint,work=[]){
+export function checkTask(task,raw,endpoint){
  if(task.answerKind==='radical')return checkRootAnswer(raw[0],task.radicand);
  let values;if(task.answerKind==='construction'){
-  const possible=[{start:task.anchor,end:endpoint||task.endpoint},...work.filter(x=>x.kind==='vector')];const found=possible.some(x=>same(sub(x.end,x.start),task.expected));
+  const answer=endpoint||task.endpoint;
+  if(same(answer,task.endpoint))return {valid:false,correct:false,message:'Переместите конец вектора c⃗ или введите координаты его конца.'};
+  const found=same(sub(answer,task.anchor),task.expected);
   return {valid:true,correct:found,error:found?null:'construction',values:null,message:found?'Верно!':'Проверьте направление и перемещение по обеим осям.'};
  }
  if(task.answerKind==='linear'){values=parseLinear(raw[0]);if(!values)return{valid:false,correct:false,error:'format',message:'Запишите выражение через a и b. Например: (a+b)/2 или b−a.'};}

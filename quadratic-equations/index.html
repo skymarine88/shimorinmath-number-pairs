@@ -761,7 +761,7 @@ body{background:radial-gradient(950px 720px at 5% 0%,#1b254d,#0b1023 70%);paddin
     const b2 = parseIntStrict(rb.value);
     const c2 = parseIntStrict(rc.value);
     if (a2 === null || b2 === null || c2 === null){
-      return {error: "Включено «Сократить». Впиши все три коэффициента a', b', c'."};
+      return {invalid:true, error: "Включено «Сократить». Впиши все три коэффициента a', b', c'."};
     }
     if (a2 === 0) return {error: "Коэффициент a' не может быть 0."};
 
@@ -914,14 +914,11 @@ body{background:radial-gradient(950px 720px at 5% 0%,#1b254d,#0b1023 70%);paddin
       auxSign.textContent = (b < 0) ? " − " : " + ";
       auxCoef.textContent = (Math.abs(b) === 1) ? "" : String(Math.abs(b));
 
-      refreshAuxDisplay();
-
       const yRoots = findIntRootsForMonic(b, C);
       current = {level:2, a,b,c,C, yRoots};
 
       eff = null;
       if (reduceChk && reducePanel){
-    [ra, rb, rc].forEach(inp => { if (inp) inp.addEventListener("input", refreshAuxDisplay); });
         reduceChk.checked = false;
         reducePanel.style.display = "none";
       }
@@ -940,7 +937,7 @@ body{background:radial-gradient(950px 720px at 5% 0%,#1b254d,#0b1023 70%);paddin
     const v2 = parseIntStrict(x2.value);
     if (v1===null || v2===null) {
       setMsg("bad", "Впиши два целых числа (можно с минусом).");
-      return false;
+      return null;
     }
     const [r1,r2] = current.roots;
     const ok = (v1===r1 && v2===r2) || (v1===r2 && v2===r1);
@@ -954,40 +951,39 @@ body{background:radial-gradient(950px 720px at 5% 0%,#1b254d,#0b1023 70%);paddin
 
   function checkLevel2() {
     const effRes = getEffectiveCoefficients();
-    if (effRes && effRes.error){
-      setMsg("bad", "❌ " + effRes.error);
+    if (effRes.invalid) {
+      setMsg("bad", effRes.error);
+      return null;
+    }
+    const C_in = parseIntStrict(auxC.value);
+    const yy1 = parseIntStrict(y1.value);
+    const yy2 = parseIntStrict(y2.value);
+    const fxv1 = parseRational(fx1.value);
+    const fxv2 = parseRational(fx2.value);
+    if (C_in===null) {
+      setMsg("bad", "Впишите целое число в поле |C|.");
+      return null;
+    }
+    if (yy1===null || yy2===null) {
+      setMsg("bad", "Впишите два целых корня y₁ и y₂.");
+      return null;
+    }
+    if (!fxv1 || !fxv2) {
+      setMsg("bad", "Впишите x₁ и x₂. Можно использовать обыкновенные дроби, например −7/3.");
+      return null;
+    }
+    if (effRes.error) {
+      setMsg("bad", effRes.error);
       return false;
     }
     const effA = effRes.a, effB = effRes.b, effC = effRes.c;
     const effAuxC = effA * effC;
-
-    const C_in = parseIntStrict(auxC.value);
-    if (C_in===null) {
-      setMsg("bad", "Сначала впиши |C| (целое число) во вспомогательном уравнении.");
-      return false;
-    }
-    const CinAbs = Math.abs(C_in);
-    const CneedAbs = Math.abs(effAuxC);
-    if (CinAbs !== CneedAbs) {
-      setMsg("bad", "❌ Неверно: во вспомогательном нужно вписать модуль |C|, где C = a·c.");
-      return false;
-    }
-
-    const yy1 = parseIntStrict(y1.value);
-    const yy2 = parseIntStrict(y2.value);
-    if (yy1===null || yy2===null) {
-      setMsg("bad", "Впиши два целых корня y₁ и y₂.");
+    if (C_in !== Math.abs(effAuxC)) {
+      setMsg("bad", "В поле |C| требуется модуль произведения a·c. Знак уже указан перед полем.");
       return false;
     }
     if (yy1 + yy2 !== -effB || yy1 * yy2 !== effAuxC) {
-      setMsg("bad", "❌ Корни y₁, y₂ не подходят (проверь сумму и произведение).");
-      return false;
-    }
-
-    const fxv1 = parseRational(fx1.value);
-    const fxv2 = parseRational(fx2.value);
-    if (!fxv1 || !fxv2) {
-      setMsg("bad", "Впиши x₁ и x₂ как дроби/целые (пример: -7/3 или 2).");
+      setMsg("bad", "Проверьте корни вспомогательного уравнения. Их сумма равна −b, произведение равно a·c.");
       return false;
     }
 
@@ -1017,6 +1013,7 @@ body{background:radial-gradient(950px 720px at 5% 0%,#1b254d,#0b1023 70%);paddin
   function check() {
     if (!current || solved) return;
     const ok = current.level === 1 ? checkLevel1() : checkLevel2();
+    if (ok===null) return;
     if (ok) solved = true;
 
     if (ok) { okCount++; streak++; } else { badCount++; streak=0; }
@@ -1061,10 +1058,22 @@ const resetBtn = document.getElementById("resetBtn");
 
   // Keep visible method buttons and the original level selector synchronized.
   const levelTabs=[...document.querySelectorAll("[data-select-level]")];
+  // Each panel retains its own inputs and unfinished task when switching methods.
+  const unfinished = new Map();
   function selectLevel(value){
+    const level=Number(value);
+    if(current?.level===level) return;
+    if(current && !solved) unfinished.set(current.level,current);
+    if(nextTaskTimer!==null){ clearTimeout(nextTaskTimer);nextTaskTimer=null; }
     elLevel.value=String(value);
     levelTabs.forEach(btn=>{const on=btn.dataset.selectLevel===elLevel.value;btn.classList.toggle("active",on);btn.setAttribute("aria-pressed",String(on));});
-    newTask();
+    if(!unfinished.has(level)){ newTask(); return; }
+    current=unfinished.get(level);
+    unfinished.delete(level);
+    solved=false;
+    lvl1Block.style.display=level===1?"block":"none";
+    lvl2Block.style.display=level===2?"block":"none";
+    setMsg("", "");
   }
   levelTabs.forEach(btn=>btn.addEventListener("click",()=>selectLevel(btn.dataset.selectLevel)));
   elLevel.addEventListener("change",()=>selectLevel(elLevel.value));

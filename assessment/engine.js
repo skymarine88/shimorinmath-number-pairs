@@ -18,6 +18,43 @@ globalThis.SHIMAssessment = (function createEngine(){
 
  function norm(history,skill){const x=history.filter(x=>x.skill===skill&&Number.isInteger(x.total)&&x.total>0&&Number.isInteger(x.correct)&&x.correct<=x.total&&10*x.correct>=9*x.total&&x.answered===x.total&&x.seconds>0&&Number.isFinite(x.seconds)).slice(-1)[0];return x?Math.ceil(2*x.seconds/5)*5:null}
  function summarize(plan,records,seconds,limits={}){const skills=[...new Set(plan.map(x=>x.skill))].map(skill=>{const entries=plan.map((p,i)=>({p,r:records[i]})).filter(x=>x.p.skill===skill);const correct=entries.filter(x=>x.r?.correct).length;const answered=entries.filter(x=>x.r&&!x.r.skipped).length;const total=entries.length;const time=entries.reduce((sum,x)=>sum+(x.r?.seconds||0),0);const limit=limits[skill]||null;return {skill,total,correct,answered,seconds:time,limit,grade:grade(correct,total),percent:100*correct/total}});const total=plan.length,correct=skills.reduce((s,x)=>s+x.correct,0);return {total,correct,answered:skills.reduce((s,x)=>s+x.answered,0),grade:grade(correct,total),percent:100*correct/total,seconds,skills}}
+ // Keep scoring by the assigned plan. Only evidence actually recorded can inform diagnosis.
+ function diagnostics(report){
+   for(const s of report.skills){
+     const rows=report.details.filter(d=>d.skill===s.skill);
+     s.notPresented=rows.filter(d=>!d.presented).length;
+     s.skipped=rows.filter(d=>d.presented&&d.skipped).length;
+     s.answeredPercent=s.answered?100*s.correct/s.answered:null;
+   }
+   const stages=new Map();
+   for(const d of report.details){
+     if(!d.presented)continue;
+     for(const step of d.steps||[]){
+       if(!step.attempts?.length)continue;
+       if(!stages.has(step.step))stages.set(step.step,{step:step.step,label:step.label,answered:0,correct:0});
+       const row=stages.get(step.step);
+       row.answered++;
+       if(step.attempts[0].correct)row.correct++;
+     }
+   }
+   report.stageResults=[...stages.values()];
+ }
+ function skillResult(s){
+   if(s.answered===s.total)return s.correct+"/"+s.total+" · отметка "+s.grade;
+   const facts=[s.answered?"Верно среди сданных: "+s.correct+"/"+s.answered:"Нет сданных ответов"];
+   if(s.skipped)facts.push("не сдано: "+s.skipped);
+   if(s.notPresented)facts.push("не показано: "+s.notPresented);
+   return facts.join(" · ");
+ }
+ function recommendations(report,labels){
+   const weak=report.skills.filter(s=>s.answered>0&&s.answeredPercent<90);
+   const incomplete=report.skills.filter(s=>s.answered<s.total);
+   const names=rows=>rows.map(s=>labels[s.skill]).join(", ");
+   const tips=[];
+   if(weak.length)tips.push("Разберите ошибки в сданных заданиях по темам: "+names(weak)+".");
+   if(incomplete.length)tips.push("Для полной проверки завершите новый вариант по темам: "+names(incomplete)+".");
+   return tips.join(" ")||"Все выбранные навыки выполнены с высокой точностью. Проверьте устойчивость результата на другом варианте.";
+ }
  function remaining(deadline,now){return Math.max(0,deadline-now)}
- return {grade,median,sample,makePlan,planLimits,totalLimit,limitRange,norm,summarize,remaining}
+ return {grade,median,sample,makePlan,planLimits,totalLimit,limitRange,norm,summarize,diagnostics,skillResult,recommendations,remaining}
 })();
