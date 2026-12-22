@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
-<meta name="description" content="SHIMORINMATH — тренажёр квадратичной функции. Два способа по графику: вершина и точка, три точки. Проверка значения функции и обратной задачи.">
+<meta name="description" content="SHIMORINMATH — квадратичная функция по графику. Вершина и точка, коэффициенты a, b, c по узлам решётки, три заданные или свои точки.">
 <title>Квадратичная функция · SHIMORINMATH</title>
 <link rel="icon" type="image/svg+xml" href="../SHIMORINMATH_Favicon.svg">
 
@@ -44,6 +44,10 @@ canvas[data-mode=free] {cursor:crosshair}
 .step-label {color:#656b75; font-size:14px}
 .question {font-size:clamp(19px,2vw,23px); font-weight:600; line-height:1.4; margin:8px 0 16px}
 .fields {align-items:end}
+.fields.grid-coefficients {display:grid; grid-template-columns:repeat(3,minmax(0,1fr))}
+.grid-coefficients .field, .grid-coefficients input {min-width:0}
+.grid-coefficients label {font:italic 18px "STIX Two Math","Cambria Math",serif}
+.grid-formula {white-space:nowrap}
 .field {display:grid; gap:4px; flex:1; min-width:90px}
 .field label {color:#505966; font-size:14px}
 .field input {width:100%; font-size:18px}
@@ -58,6 +62,12 @@ dialog::backdrop {background:rgba(43,48,56,.45)}
 dialog header {display:flex; align-items:center; justify-content:space-between; gap:12px}
 dialog h2, dialog p {margin:0} dialog h3 {margin:18px 0 4px}
 @media(max-width:740px){.workspace {grid-template-columns:1fr} .page {padding:0 14px} .card {padding:14px} .site-header {gap:8px}}
+@media(max-width:700px){
+ .tabs {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:stretch}
+ .tab {padding:8px 4px; min-height:44px; font-size:14px; text-wrap:balance}
+ .practice-controls {grid-template-columns:minmax(0,1fr)}
+ .grid-coefficients input {padding:10px 6px}
+}
 </style>
 </head>
 <body>
@@ -67,6 +77,7 @@ dialog h2, dialog p {margin:0} dialog h3 {margin:18px 0 4px}
 <section>
 <div class="tabs" role="group" aria-label="Способ нахождения функции">
 <button type="button" class="tab active" data-mode="vertex" aria-pressed="true">Вершина и точка</button>
+<button type="button" class="tab" data-mode="grid" aria-pressed="false">Узлы решётки · <span class="math">a, b, c</span></button>
 <button type="button" class="tab" data-mode="three" aria-pressed="false">Три точки</button>
 <button type="button" class="tab" data-mode="free" aria-pressed="false">Свои три точки</button>
 </div>
@@ -119,6 +130,9 @@ dialog h2, dialog p {margin:0} dialog h3 {margin:18px 0 4px}
 <h3>Вершина и точка</h3>
 <p>Для вершины V(m; n) функция имеет вид <span class="math">f(x) = a(x − m)² + n</span>. Пусть P(u; v) — другая точка параболы. Подставьте её координаты, чтобы найти <span class="math">a = <span class="frac"><span class="num">v − n</span><span class="den">(u − m)²</span></span></span>. При a &gt; 0 ветви направлены вверх, при a &lt; 0 — вниз.</p>
 <p>Например, для V(2; 3) и P(4; 1) получаем <span class="math">1 = 4a + 3</span>, поэтому <span class="math">a = −½</span>.</p>
+<h3>Узлы решётки</h3>
+<p>Вершина V и точки A, B на ветвях имеют целые координаты. Найдите <span class="math">a</span> по вершине и любой из двух точек. Раскройте скобки и приведите подобные слагаемые. Получится <span class="math">b = −2am</span> и <span class="math">c = am² + n</span>.</p>
+<p>Для V(1; −3), A(0; −1) и B(2; −1) получаем <span class="math">f(x) = 2(x − 1)² − 3 = 2x² − 4x − 1</span>. Введите <span class="math">a = 2, b = −4, c = −1</span>.</p>
 <h3>Три точки</h3>
 <p>Подставьте координаты каждой точки в <span class="math">y = ax² + bx + c</span> и решите систему. Три точки с разными абсциссами задают параболу, если они не лежат на одной прямой.</p>
 <p>Например, точки (0; 1), (1; 2) и (−1; 4) дают c = 1, a + b = 1 и a − b = 3. Сложение последних двух уравнений даёт a = 2, откуда b = −1. Получаем <span class="math">f(x) = 2x² − x + 1</span>.</p>
@@ -132,7 +146,14 @@ dialog h2, dialog p {margin:0} dialog h3 {margin:18px 0 4px}
 "use strict";
 var $=function(id){return document.getElementById(id);};
 var canvas=$("graph"),ctx=canvas.getContext("2d");
-var mode="vertex",task=null,manualPoints=[],stepIndex=0,steps=[],hadSkip=false,done=false,stats={};
+var modes=["vertex","grid","three","free"];
+var mode=location.hash==="#grid"?"grid":"vertex",task=null,manualPoints=[],stepIndex=0,steps=[],hadSkip=false,done=false,stats={};
+var lastA=null;
+try{lastA=Number(sessionStorage.getItem("shimorin-quad-last-a"))||null;}catch(e){}
+function rememberA(a){
+ lastA=a;
+ try{sessionStorage.setItem("shimorin-quad-last-a",String(a));}catch(e){}
+}
 function rnd(lo,hi){return Math.floor(Math.random()*(hi-lo+1))+lo;}
 function pick(a){return a[rnd(0,a.length-1)];}
 function formatN(n){return Number.isInteger(n)?String(n):String(n).replace('.',',');}
@@ -153,22 +174,32 @@ function fractionHTML(value){
 }
 function f(q,x){return q.a*(x-q.m)*(x-q.m)+q.n;}
 function generate(which){
+ var vertexOnGrid=which==='vertex'||which==='grid';
+ var coefficients=(vertexOnGrid?[-2,-1,-0.5,0.5,1,2]:[-2,-1,1,2]).filter(function(a){return !close(a,lastA);});
  for(var tries=0;tries<1200;tries++){
   var q;
-  if(which==='vertex'){
-   q={mode:which,m:rnd(-2,2),n:rnd(-4,4),a:pick([-2,-1,-0.5,0.5,1,2])};
+  if(vertexOnGrid){
+   q={mode:which,m:rnd(-2,2),n:rnd(-4,4),a:pick(coefficients)};
    q.b=-2*q.a*q.m;q.c=q.a*q.m*q.m+q.n;
   }else{
    // Integer lattice points, but the vertex lies strictly between grid nodes.
-   var qa=pick([-2,-1,1,2]),qm=pick([-2.5,-1.5,-0.5,0.5,1.5,2.5]),qc=rnd(-3,3);
+   var qa=pick(coefficients),qm=pick([-2.5,-1.5,-0.5,0.5,1.5,2.5]),qc=rnd(-3,3);
    q={mode:which,a:qa,m:qm,b:-2*qa*qm,c:qc,n:qc-qa*qm*qm};
   }
   var possible=[];
   for(var x=-(which==='three'?3:5);x<=(which==='three'?3:5);x++){var y=f(q,x);if(Number.isInteger(y)&&y>=-7&&y<=7)possible.push({x:x,y:y});}
-  if(which==='vertex'){
+  if(vertexOnGrid){
    var options=possible.filter(function(p){return p.x!==q.m && Math.abs(p.x-q.m)>=1 && Math.abs(p.y-q.n)>=1 && Math.abs(p.x-q.m)<=3;});
    if(options.length<1)continue;
-   q.points=[{name:'V',x:q.m,y:q.n},Object.assign({name:'P'},pick(options))];
+   var vertex={name:'V',x:q.m,y:q.n};
+   if(which==='grid'){
+    var left=options.filter(function(p){return p.x<q.m;});
+    var right=options.filter(function(p){return p.x>q.m;});
+    if(!left.length||!right.length)continue;
+    q.points=[Object.assign({name:'A'},pick(left)),vertex,Object.assign({name:'B'},pick(right))];
+   }else{
+    q.points=[vertex,Object.assign({name:'P'},pick(options))];
+   }
   }else{
    if(possible.length<3 || !possible.some(function(p){return p.x===0;}))continue;
    var candidates=possible.filter(function(p){return p.x!==0;}),selected=[possible.find(function(p){return p.x===0;})];
@@ -229,7 +260,12 @@ function drawGraph(q){
   ctx.beginPath();ctx.arc(px,py,6,0,2*Math.PI);ctx.fillStyle="#2b3038";ctx.fill();
   ctx.strokeStyle="#ffffff";ctx.lineWidth=2;ctx.stroke();
   ctx.fillStyle="#2b3038";ctx.font="bold 20px system-ui";
-  ctx.fillText(p.name,px+10,py-10);
+  if(q&&q.mode==="grid"){
+   var dx=p.name==="A"?-24:p.name==="B"?10:-7;
+   var dy=p.name==="V"?(q.a>0?26:-12):7;
+   ctx.lineWidth=4;ctx.strokeStyle="#fff";ctx.strokeText(p.name,px+dx,py+dy);
+   ctx.fillText(p.name,px+dx,py+dy);
+  }else ctx.fillText(p.name,px+10,py-10);
  });
 }
 function parabolaFromThree(points){
@@ -284,7 +320,7 @@ function getModeStats(which){
 }
 function loadStats(){
  var old={};try{old=JSON.parse(localStorage.getItem("shimorin-quad-v2"))||{};}catch(e){}
- ["vertex","three","free"].forEach(function(k){
+ modes.forEach(function(k){
   var s=old[k]||{};
   stats[k]={ok:Number.isInteger(s.ok)?Math.max(0,s.ok):0,bad:Number.isInteger(s.bad)?Math.max(0,s.bad):0,skip:Number.isInteger(s.skip)?Math.max(0,s.skip):0};
  });
@@ -297,12 +333,12 @@ function loadStats(){
 }
 function saveStats(){try{localStorage.setItem("shimorin-quad-v2",JSON.stringify(stats));}catch(e){}}
 function resetScores(){
- ["vertex","three","free"].forEach(function(k){stats[k]={ok:0,bad:0,skip:0};});
+ modes.forEach(function(k){stats[k]={ok:0,bad:0,skip:0};});
  saveStats();refreshStats();
 }
 function refreshStats(){
  var total={ok:0,bad:0,skip:0};
- ["vertex","three","free"].forEach(function(m){var x=getModeStats(m);total.ok+=x.ok;total.bad+=x.bad;total.skip+=x.skip;});
+ modes.forEach(function(m){var x=getModeStats(m);total.ok+=x.ok;total.bad+=x.bad;total.skip+=x.skip;});
  $("totalCount").textContent=total.ok;
  $("mistakesCount").textContent=total.bad;
  $("skippedCount").textContent=total.skip;
@@ -344,14 +380,24 @@ function renderStep(message,kind){
  steps=getSelectedSteps();
  if(stepIndex>=steps.length)stepIndex=0;
  var name=steps[stepIndex],total=steps.length;
+ $("fields").classList.toggle("grid-coefficients",mode==="grid"&&name==="coeff");
  $("stepLabel").textContent="Шаг "+(stepIndex+1)+" из "+total;
  $("fields").innerHTML="";$("check").disabled=false;$("skipStep").disabled=false;
  var show=$("onlyAction").checked&&!($("actionSelect").value==="formula");
  $("givenFormula").hidden=!show;
  if(show)$("givenFormula").innerHTML="Дана функция: <span class='math'>"+displayFormula(task)+"</span>";
  if(name==="coeff"){
-  $("question").innerHTML=mode==="vertex"?"По вершине и второй точке восстанови <span class='math'>f(x)=a(x−m)²+n</span>.":"По трём точкам восстанови <span class='math'>f(x)=ax²+bx+c</span>.";
-  var fields=mode==="vertex"?[["a","Коэффициент a"],["m","Абсцисса m"],["n","Ордината n"]]:[["a","Коэффициент a"],["b","Коэффициент b"],["c","Коэффициент c"]];
+  var fields;
+  if(mode==="grid"){
+   $("question").innerHTML="По вершине V и точкам A и B найди коэффициенты <span class='math grid-formula'>f(x) = ax² + bx + c</span>.";
+   fields=[["a","a"],["b","b"],["c","c"]];
+  }else if(mode==="vertex"){
+   $("question").innerHTML="По вершине и второй точке восстанови <span class='math'>f(x)=a(x−m)²+n</span>.";
+   fields=[["a","Коэффициент a"],["m","Абсцисса m"],["n","Ордината n"]];
+  }else{
+   $("question").innerHTML="По трём точкам восстанови <span class='math'>f(x)=ax²+bx+c</span>.";
+   fields=[["a","Коэффициент a"],["b","Коэффициент b"],["c","Коэффициент c"]];
+  }
   fields.forEach(function(pair){addField(pair[0],pair[1]);});
  }else if(name==="eval"){
   $("question").innerHTML="Найди <span class='math'>f("+task.evalX+")</span>.";
@@ -426,7 +472,7 @@ function resetTask(modeChanged){
   task=null;drawGraph(null);
   $("dotsText").textContent=manualPoints.length?manualPoints.map(function(p){return p.name+"("+p.x+"; "+p.y+")";}).join(" · "):"";
  }else{
-  task=generate(mode);drawGraph(task);
+  task=generate(mode);rememberA(task.a);drawGraph(task);
   $("dotsText").textContent=task.points.map(function(p){return p.name+"("+formatN(p.x)+"; "+formatN(p.y)+")";}).join(" · ")+"  |  клетка = 1";
  }
  updateOptions();refreshStats();renderStep();
@@ -448,7 +494,7 @@ function handleCanvasPoint(ev){
  if(test.length===3){
   var q=parabolaFromThree(test);
   if(!q){setStatus("Три точки оказались на одной прямой. Выбери другое положение третьей точки.","bad");return;}
-  manualPoints=test;task=enrichFree(q);
+  manualPoints=test;task=enrichFree(q);rememberA(task.a);
   drawGraph(task);$("dotsText").textContent=manualPoints.map(function(p){return p.name+"("+p.x+"; "+p.y+")";}).join(" · ");
   done=false;hadSkip=false;stepIndex=0;renderStep("Парабола построена.","ok");
  }else{
