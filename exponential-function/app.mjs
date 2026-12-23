@@ -259,12 +259,5 @@ $('history').onclick=()=>{
     <div class="table"><table><thead><tr><th>Вид</th><th>Задание</th><th>🔥</th><th>💩</th><th>Помощь</th><th>Пропуск</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>
     <p>Для тренировки выберите тип с ошибками. Ориентир — пять верных ответов подряд без подсказки. Затем переходите к смешанным заданиям.</p>`);
 };
-function theme(){
-  document.documentElement.dataset.theme=s.theme;
-  document.querySelector('[data-logo-mark]').src=s.theme==='light'?'../brand-logo.svg':'../SHIMORINMATH_Logo_White.svg';
-  document.querySelector('meta[name=theme-color]').content=s.theme==='light'?'#FFFFFF':'#08111F';
-  $('theme').title=s.theme==='light'?'Тёмная тема':'Светлая тема';
-}
-$('theme').onclick=()=>{s.theme=s.theme==='dark'?'light':'dark';theme();save()};
 window.addEventListener('hashchange',()=>{readLink();render()});
-theme();render();
+render();
