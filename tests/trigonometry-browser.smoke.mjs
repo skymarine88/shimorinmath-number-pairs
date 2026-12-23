@@ -13,6 +13,9 @@ async function usePage(width,height,path){
   page.on('pageerror',e=>errors.push(path+': '+e.message));
   const response=await page.goto(root+path,{waitUntil:'networkidle'});
   assert.ok(response?.ok(),path+' returned '+response?.status());
+  assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
+  assert.equal(await page.evaluate(()=>getComputedStyle(document.body).backgroundColor),'rgb(8, 17, 31)');
+  await page.locator('.sm-theme').click();
   return page;
 }
 async function assertLight(page,canvasSelector=null){
@@ -43,12 +46,22 @@ try{
     assert.ok((await circle.locator('#prompt').textContent())?.length>0);
     await circle.screenshot({path:screenshots+'/circle-'+size.label+'.png',fullPage:true});
     await circle.locator('[data-route="timed"]').click();
+    assert.equal(await circle.locator('html').getAttribute('data-theme'),'light');
+    assert.equal(await circle.locator('#start').isDisabled(),true);
+    await circle.locator('#manual').fill('0.4');
+    assert.equal(await circle.locator('#start').isDisabled(),true);
+    await circle.locator('.sm-times button').first().click();
+    assert.equal(await circle.locator('#manual').inputValue(),'3');
     await circle.locator('#start').click();
     assert.match(await circle.locator('#clock').innerText(),/^[0-9]+:[0-9]{2}$/);
     await circle.screenshot({path:screenshots+'/exam-'+size.label+'.png',fullPage:true});
     circle.once('dialog',d=>d.accept());
     await circle.locator('#finish').click();
     assert.match(await circle.locator('#report').innerText(),/Нет сданных ответов/);
+    assert.ok(await circle.locator('#report .sm-track').count()>=2);
+    assert.equal(await circle.locator('#report .speed strong').first().innerText(),'—');
+    await circle.reload();
+    assert.ok(await circle.locator('#setup .sm-track').count()>=2);
     await circle.close();
 
     const reduction=await usePage(size.width,size.height,'reduction.html');

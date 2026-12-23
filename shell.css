@@ -139,3 +139,6 @@ html[data-sm] .sm-progress .sm-mini.accuracy{background:#16a34a}
  html[data-sm] .sm-header{row-gap:0}
  html[data-sm] .sm-header .author-identity{min-width:0}
 }
+html[data-sm] body.trig-workspace #cv,html[data-sm] body.trig-workspace .svgwrap svg,html[data-sm] body.trig-assessment #cv{background:#fbfcfd!important}
+html[data-sm=exponential-function] dialog.large{background:#fff;color:#111827}
+html[data-sm=exponential-function] dialog.large :is(h2,button){color:#111827!important}

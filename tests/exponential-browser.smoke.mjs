@@ -1,7 +1,7 @@
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 import {mkdir} from 'node:fs/promises';
-const browser=await chromium.launch();
+const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH});
 const dir='artifacts/exponential';
 await mkdir(dir,{recursive:true});
 try {
@@ -37,7 +37,7 @@ try {
       const mark=p.locator('footer .shimorin-wordmark');
       assert.equal(await mark.textContent(),'SHIMORINMATH');
       assert.deepEqual(await mark.locator('span').evaluateAll(parts=>parts.map(el=>getComputedStyle(el).color)),
-        [theme==='light'?'rgb(43, 48, 56)':'rgb(248, 250, 252)','rgb(224, 99, 87)']);
+        [theme==='light'?'rgb(17, 24, 39)':'rgb(248, 250, 252)','rgb(224, 99, 87)']);
       await checkGraph('.plot');
       await p.click('#expand');
       await p.waitForSelector('dialog[open] .curve');
@@ -46,6 +46,9 @@ try {
       await p.press('#close','Escape');
     };
     await p.goto('http://127.0.0.1:8765/trainers/');
+    assert.equal(await p.getAttribute('html','data-theme'),'dark');
+    await p.click('.sm-theme');
+    assert.equal(await p.getAttribute('html','data-theme'),'light');
     await p.click('a[href="../exponential-function/"]');
     await p.waitForSelector('#graph svg');
     await snap('mixed');
