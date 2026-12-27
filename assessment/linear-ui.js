@@ -11,12 +11,19 @@ globalThis.SHIMLinearUI=(function makeUI(T){
   const defs=S("defs",svg,{}),clip=S("clipPath",defs,{id:"linear-clip"});S("rect",clip,{x:X(-10),y:Y(8),width:440,height:352});
   for(let x=-10;x<=10;x++)S("line",svg,{x1:X(x),x2:X(x),y1:Y(8),y2:Y(-8),stroke:"#D9E0E8","stroke-width":.8});
   for(let y=-8;y<=8;y++)S("line",svg,{x1:X(-10),x2:X(10),y1:Y(y),y2:Y(y),stroke:"#D9E0E8","stroke-width":.8});
-  S("path",svg,{d:"M"+X(-10)+" "+Y(0)+"H"+(X(10)+12)+"M"+X(0)+" "+Y(-8)+"V"+(Y(8)-12),stroke:"#2B3038","stroke-width":1.5,fill:"none"});
-  S("path",svg,{d:`M${X(10)+5} ${Y(0)-4}L${X(10)+12} ${Y(0)}L${X(10)+5} ${Y(0)+4}M${X(0)-4} ${Y(8)-5}L${X(0)} ${Y(8)-12}L${X(0)+4} ${Y(8)-5}`,stroke:"#2B3038","stroke-width":1.5,fill:"none"});
-  const tx=(x,y,v,extra={})=>{S("text",svg,{x,y,"font-size":13,fill:"#515963","text-anchor":"middle",...extra}).textContent=v};
-  for(let x=-10;x<=10;x++)if(x)tx(X(x),Y(0)+15,x);
-  for(let y=-8;y<=8;y++)if(y)tx(X(0)-8,Y(y)+4,y,{"text-anchor":"end"});
-  tx(X(0)-8,Y(0)+15,"0");tx(X(10)+18,Y(0)-6,"x");tx(X(0)+12,Y(8)-12,"y");
+  const ink="#263548";
+  S("path",svg,{d:"M"+X(-10)+" "+Y(0)+"H"+(X(10)+12)+"M"+X(0)+" "+Y(-8)+"V"+(Y(8)-12),stroke:ink,"stroke-width":2.4,fill:"none"});
+  S("path",svg,{d:`M${X(10)+3} ${Y(0)-4}l10 4 -10 4Z M${X(0)-4} ${Y(8)-3}l4 -10 4 10Z`,fill:ink});
+  let ticks="";
+  for(let x=-10;x<=10;x++)if(x)ticks+="M"+X(x)+" "+(Y(0)-3)+"v6";
+  for(let y=-8;y<=8;y++)if(y)ticks+="M"+(X(0)-3)+" "+Y(y)+"h6";
+  S("path",svg,{d:ticks,stroke:ink,"stroke-width":1.6});
+  const tx=(x,y,v,extra={})=>{S("text",svg,{x,y,"font-size":14,fill:ink,stroke:"#fff","stroke-width":2,"paint-order":"stroke","text-anchor":"middle",...extra}).textContent=v};
+  for(let x=-10;x<=10;x++)if(x)tx(X(x),Y(0)+18,x,{class:x%2?"axis-minor":"axis-value"});
+  for(let y=-8;y<=8;y++)if(y)tx(X(0)-7,Y(y)+5,y,{"text-anchor":"end",class:y%2?"axis-minor":"axis-value"});
+  tx(X(0)+9,Y(0)+18,"0",{class:"axis-value"});
+  const letter={"font-style":"italic","font-weight":600,"font-size":19};
+  tx(X(10)+17,Y(0)-7,"x",letter);tx(X(0)+14,Y(8)-11,"y",letter);
   const layer=S("g",svg,{"clip-path":"url(#linear-clip)"}),marks=S("g",svg,{});
   function line(k,b,color,host=layer){S("line",host,{x1:X(-10),y1:Y(k*-10+b),x2:X(10),y2:Y(k*10+b),stroke:color,"stroke-width":2.5,"stroke-linecap":"round"})}
   function point(p,label,host=marks){S("circle",host,{cx:X(p[0]),cy:Y(p[1]),r:5,fill:"#2B3038",stroke:"#fff","stroke-width":1});if(label)tx(X(p[0])+10,Y(p[1])-10,label,{"font-weight":"700","paint-order":"stroke",stroke:"white","stroke-width":3})}

@@ -355,41 +355,78 @@ dialog h2,dialog p {margin:0} dialog h3 {margin:18px 0 4px}
   }
 
   function drawGrid(){
-    ctx.clearRect(0,0,canvas.width,canvas.height);
-    const xs=Math.ceil(view.xmin), xe=Math.floor(view.xmax);
-    const ys=Math.ceil(view.ymin), ye=Math.floor(view.ymax);
+    const w=canvas.width, h=canvas.height, ox=xToPx(0), oy=yToPx(0);
+    const unit=w/(view.xmax-view.xmin);
+    // Geometry stays in canvas coordinates. Scale lettering to the displayed size.
+    const ratio=w/(canvas.clientWidth||w);
+    const font=Math.min(38,Math.max(20,12*ratio));
+    const axisWidth=Math.max(3.5,Math.min(6,1.8*ratio));
+    const tick=font*.24, arrow=font*.62;
+    const step=Math.max(1,Math.ceil(10/unit));
+    const interval=step*[1,2,5,10].find(n=>n*step*unit>=font*1.35);
+    const xs=step*Math.ceil(view.xmin/step), xe=step*Math.floor(view.xmax/step);
+    const ys=step*Math.ceil(view.ymin/step), ye=step*Math.floor(view.ymax/step);
+    ctx.save();
+    // An opaque board keeps the same contrast even before the theme CSS loads.
+    ctx.fillStyle="#FFFFFF";ctx.fillRect(0,0,w,h);
+    ctx.strokeStyle="#D9E0E8";ctx.lineWidth=1.6;
+    ctx.beginPath();
+    for(let x=xs;x<=xe;x+=step){
+      if(x===0)continue;
+      const px=xToPx(x);ctx.moveTo(px,0);ctx.lineTo(px,h);
+    }
+    for(let y=ys;y<=ye;y+=step){
+      if(y===0)continue;
+      const py=yToPx(y);ctx.moveTo(0,py);ctx.lineTo(w,py);
+    }
+    ctx.stroke();
 
-    for(let x=xs;x<=xe;x++){
+    ctx.strokeStyle=ctx.fillStyle="#263548";
+    ctx.lineWidth=axisWidth;
+    ctx.beginPath();
+    ctx.moveTo(0,oy);ctx.lineTo(w-arrow,oy);
+    ctx.moveTo(ox,h);ctx.lineTo(ox,arrow);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(w-2,oy);ctx.lineTo(w-2-arrow,oy-arrow*.45);ctx.lineTo(w-2-arrow,oy+arrow*.45);ctx.closePath();
+    ctx.moveTo(ox,2);ctx.lineTo(ox-arrow*.45,2+arrow);ctx.lineTo(ox+arrow*.45,2+arrow);ctx.closePath();
+    ctx.fill();
+
+    ctx.lineWidth=axisWidth*.72;
+    ctx.beginPath();
+    for(let x=xs;x<=xe;x+=step){
       const px=xToPx(x);
-      ctx.beginPath(); ctx.moveTo(px,0); ctx.lineTo(px,canvas.height);
-      ctx.strokeStyle=x===0?"#828995":"#e1e4e8";
-      ctx.lineWidth=(x===0)?3:(x%5===0?2:1.5);
-      ctx.stroke();
+      if(x && px<w-arrow-3){ctx.moveTo(px,oy-tick);ctx.lineTo(px,oy+tick)}
     }
-    for(let y=ys;y<=ye;y++){
+    for(let y=ys;y<=ye;y+=step){
       const py=yToPx(y);
-      ctx.beginPath(); ctx.moveTo(0,py); ctx.lineTo(canvas.width,py);
-      ctx.strokeStyle=y===0?"#828995":"#e1e4e8";
-      ctx.lineWidth=(y===0)?3:(y%5===0?2:1.5);
-      ctx.stroke();
+      if(y && py>arrow+3){ctx.moveTo(ox-tick,py);ctx.lineTo(ox+tick,py)}
     }
-    ctx.fillStyle="#434b55";
-    ctx.font="14px "+getComputedStyle(document.body).fontFamily;
-
-    ctx.textAlign="center"; ctx.textBaseline="top";
-    for(let x=xs;x<=xe;x++){
-      if(x===0) continue;
-      const px=xToPx(x), py=yToPx(0);
-      if(py<0||py>canvas.height) continue;
-      ctx.fillText(String(x), px, py+6);
+    ctx.stroke();
+    ctx.font='500 '+font+'px Manrope, Inter, Arial, sans-serif';
+    ctx.strokeStyle="#FFFFFF";ctx.lineWidth=font*.19;ctx.lineJoin="round";
+    function label(value,x,y){
+      ctx.strokeText(value,x,y);ctx.fillText(value,x,y);
     }
-    ctx.textAlign="left"; ctx.textBaseline="middle";
-    for(let y=ys;y<=ye;y++){
-      if(y===0) continue;
-      const px=xToPx(0), py=yToPx(y);
-      if(px<0||px>canvas.width) continue;
-      ctx.fillText(String(y), px+8, py);
+    ctx.textAlign="center";ctx.textBaseline="top";
+    for(let x=xs;x<=xe;x+=step){
+      if(!x||x%interval)continue;
+      const px=xToPx(x), half=ctx.measureText(String(x)).width/2;
+      if(px>half+3 && px<w-half-3)label(String(x),px,oy+tick+4);
     }
+    ctx.textAlign="right";ctx.textBaseline="middle";
+    for(let y=ys;y<=ye;y+=step){
+      if(!y||y%interval)continue;
+      const py=yToPx(y);
+      if(py>font*.62 && py<h-font*.62)label(String(y),ox-tick-5,py);
+    }
+    ctx.textBaseline="top";ctx.textAlign="left";
+    label("0",ox+tick+2,oy+tick+4);
+    ctx.font='italic bold '+Math.round(font*1.32)+'px "STIX Two Math","Cambria Math",serif';
+    label("y",ox+arrow*.68,4);
+    ctx.textBaseline="bottom";ctx.textAlign="right";
+    label("x",w-8,oy-tick-4);
+    ctx.restore();
   }
   function drawLine(k,b,style,width){
     const x1=view.xmin, y1=k*x1+b, x2=view.xmax, y2=k*x2+b;
@@ -1132,6 +1169,7 @@ dialog h2,dialog p {margin:0} dialog h3 {margin:18px 0 4px}
     document.getElementById("theory").showModal();
   });
 
+  if(window.ResizeObserver)new ResizeObserver(draw).observe(canvas);
   resetView();
   syncSlidersToExplore();
 
