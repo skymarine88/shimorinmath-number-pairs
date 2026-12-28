@@ -1,7 +1,7 @@
 "use strict";
 /* Linear function assessment; exact rational answers, original six training actions. */
 globalThis.SHIMTrainer=(function adapter(){
- const id="linear-function",title="Линейная функция",labels={build:"Построить прямую по формуле",read:"Найти k и b по графику",points:"Найти формулу по двум точкам",par:"Параллельные прямые",perp:"Перпендикулярные прямые",pp:"Параллельность и перпендикулярность (смешанный)",axes:"Пересечения с осями",meet:"Пересечение двух прямых"};
+ const id="linear-function",title="Линейная функция",labels={build:"Построить прямую по формуле",read:"Найти k и b по графику",points:"Найти формулу по двум точкам",par:"Параллельные прямые",perp:"Перпендикулярные прямые",axes:"Пересечения с осями",meet:"Пересечение двух прямых"};
  const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1};
  const Q=(n,d=1)=>{if(!d)throw Error("zero denominator");const g=gcd(n,d),s=d<0?-1:1;return [n/g*s,d/g*s]};
  const add=(a,b)=>Q(a[0]*b[1]+b[0]*a[1],a[1]*b[1]),neg=a=>[-a[0],a[1]],sub=(a,b)=>add(a,neg(b)),mul=(a,b)=>Q(a[0]*b[0],a[1]*b[1]),div=(a,b)=>Q(a[0]*b[1],a[1]*b[0]),num=a=>a[0]/a[1],fmt=a=>a[1]===1?String(a[0]):a[0]+"/"+a[1];
@@ -39,11 +39,15 @@ globalThis.SHIMTrainer=(function adapter(){
  }
  // Full lengths: rapid graph skills use 10, labor-intensive algebra uses 3.
  const fullCounts={build:10,read:10,points:3,par:3,perp:3,pp:3,axes:3,meet:3};
- const defaultSkills=["build","read","points","pp","axes","meet"];
- const fullSkills=["build","read","points","par","perp","axes","meet"];
+ const defaultSkills=["build","read","points","par","perp","axes","meet"];
+ const fullSkills=defaultSkills;
  const isFull=keys=>keys.length===defaultSkills.length&&defaultSkills.every(k=>keys.includes(k));
- function normalizeSelection(selected){const set=new Set(selected);if(set.has("pp")||set.has("par")&&set.has("perp")){set.delete("par");set.delete("perp");set.add("pp")}return Object.keys(labels).filter(k=>set.has(k))}
- function selectChange(selected,changed){let set=new Set(selected);if(changed==="pp"&&set.has("pp")){set.delete("par");set.delete("perp")}if((changed==="par"||changed==="perp")&&set.has(changed))set.delete("pp");return normalizeSelection([...set])}
+ function normalizeSelection(selected){
+   const set=new Set(selected);
+   if(set.has("pp")){set.add("par");set.add("perp")}
+   return defaultSkills.filter(k=>set.has(k));
+ }
+ function selectChange(selected){return normalizeSelection(selected)}
  function allocation(selected){
    const keys=normalizeSelection(selected);
    if(!keys.length||keys.some(k=>!fullCounts[k]))throw Error("Выберите навыки");
@@ -138,3 +142,4 @@ globalThis.SHIMTrainer=(function adapter(){
  }
  return {id,title,labels,bank,tasks,task,evaluate,Q,num,fmt,eq,parse,equal,coord,makePlan,fullCounts,planSize,planLimits,limitRange,gradeReport,defaultSkills,normalizeSelection,selectChange};
 })();
+

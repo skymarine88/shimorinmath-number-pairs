@@ -26,7 +26,7 @@ h1 {margin:0}
 button,select,input {font:inherit; color:inherit}
 main button, dialog button,select,input:not([type=range]) {background:white; border:1px solid #cbd0d5; border-radius:10px; padding:10px 14px}
 button,select {cursor:pointer}
-button:hover:not(:disabled),select:hover {border-color:var(--coral)}
+button:hover:not(:disabled),select:hover {border-color:var(--sm-fill)}
 :focus-visible {outline:2px solid #a84035; outline-offset:3px}
 button.good {background:var(--ink); color:white; border-color:var(--ink)}
 .choiceBtn.active {background:var(--pale); border-color:var(--coral); color:#983d32}
@@ -44,7 +44,7 @@ canvas {display:block; width:100%; height:auto; border:1px solid var(--line); bo
 .inputs,.two {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px}
 .inputs label,.two label {display:block; color:#505966; font-size:14px; margin-bottom:4px}
 input {width:100%; min-width:0}
-input[type=range] {margin:8px 0; accent-color:#a84035}
+input[type=range] {margin:4px 0; accent-color:#a84035}
 input:disabled {background:#f5f6f7; color:#606671}
 .msg {margin-top:12px; padding:12px; border-radius:10px; background:#f5f6f7}
 .msg.warn {background:#f5f6f7}
@@ -58,6 +58,65 @@ dialog::backdrop {background:rgba(43,48,56,.45)}
 dialog header {display:flex; align-items:center; justify-content:space-between}
 dialog h2,dialog p {margin:0} dialog h3 {margin:18px 0 4px}
 @media(max-width:740px){.page {padding:0 14px}.grid {grid-template-columns:1fr}.card {padding:14px}.site-header {gap:8px}}
+
+[hidden]{display:none!important}
+#right{padding:16px}
+#practice>div{margin-top:16px!important}
+#practice .msg{line-height:1.55;overflow-wrap:anywhere}
+#practice .msg.bad{background:var(--sm-rose);color:var(--sm-red)}
+#practice .msg.good{background:var(--sm-mint);color:var(--sm-green)}
+#practice input[type=range]{accent-color:var(--sm-fill);height:24px}
+#practice input{font-size:18px;padding:10px 8px}
+#practice .two .two{grid-template-columns: minmax(0,1fr) minmax(0,2fr);gap:4px}
+#practice .two .two:has(#axX){grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+#practice .choiceBtn.active,#demo{color:var(--sm-link);border-color:var(--sm-fill);background:var(--sm-tint)}
+#practice .choiceBtn.active{box-shadow:inset 0 0 0 1px var(--sm-fill)}
+#demo{font-weight:650;flex:1;min-height:44px}
+.guide-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#steppers button{font:600 21px/1 Arial,sans-serif;min-height:44px;width:44px;padding:4px}
+button:disabled{opacity:.5;cursor:default}
+#walk .track{height:4px;background:var(--sm-line);margin:16px 0;border-radius:4px}
+#progress{height:100%;background:var(--sm-fill);border-radius:4px}
+@media(prefers-reduced-motion:no-preference){#progress{transition:width .24s}}
+#frame{min-height:225px;overflow-wrap:anywhere;line-height:1.5}
+#frame h3{margin:8px 0;font-size:21px;line-height:1.28}
+#frame small{font-size:14px;color:var(--sm-link);font-weight:650}
+#frame p{margin:12px 0}
+#frame .work,#slopeInfo .work{padding:12px;border-radius:12px;background:var(--sm-soft);margin:12px 0}
+#slopeInfo{line-height:1.5;margin-top:16px;overflow-wrap:anywhere}
+#slopeInfo small{font-size:14px;color:var(--sm-muted)}
+#liveEq{margin:0 0 16px}
+#right :is(.eq,.mono,.frac),#walk .work{font-family:"STIX Two Math","Cambria Math",Georgia,serif;font-variant-numeric:lining-nums}
+#walk .work,#slopeInfo .eq{font-size:21px;line-height:1.55;font-weight:500}
+.frac .bar{border-color:currentColor!important}
+.frac .top,.frac .bot{padding:2px 3px}
+#c:focus-visible{outline:3px solid var(--sm-fill);outline-offset:3px}
+#right button{min-height:44px}
+#right .row>button{flex-grow:1}
+#right .inputs label{color:var(--sm-muted)}
+#slopeInfo b{color:var(--sm-link)}
+#right,#workspace,.mode-picker,.mode-picker select{min-width:0}
+@media(max-width:740px){
+ .grid{gap:12px}
+ #right{padding:12px}
+ #frame{min-height:0}
+ .guide-bar{gap:4px}
+ #steppers{gap:4px}
+ #demo{padding:8px;font-size:15px}
+ #workspace.guiding .graph-tools{display:none}
+ .mode-picker select{font-size:16px}
+ .title-row h1{font-size:clamp(20px,6vw,29px);letter-spacing:-.7px}
+ .title-row{gap:4px;margin-bottom:12px}
+ #btnTheory{padding:8px;font-size:14px}
+ main{padding-top:16px}
+ .mode-picker{gap:4px}
+ html[data-sm] .sm-header{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;gap:4px;padding-block:4px}
+ html[data-sm] .sm-header .sm-theme{grid-column:2;grid-row:1}
+ html[data-sm] .sm-header>a{grid-column:1/3;grid-row:2}
+ .trainer-scores{gap:6px}
+ .trainer-scores button{font-size:13px}
+ #right .inputs label{font-size:13px}
+}
 </style>
 <link rel="stylesheet" href="../shell.css?v=5"><script src="../shell.js?v=5" data-subject=""></script></head>
 <body>
@@ -71,7 +130,8 @@ dialog h2,dialog p {margin:0} dialog h3 {margin:18px 0 4px}
 <option value="build">Построить прямую по формуле</option>
 <option value="read">Найти k и b по графику</option>
 <option value="points">Найти формулу по двум точкам</option>
-<option value="pp">Параллельные и перпендикулярные прямые</option>
+<option value="par">Параллельные прямые</option>
+<option value="perp">Перпендикулярные прямые</option>
 <option value="axes">Пересечения с осями</option>
 <option value="meet">Пересечение двух прямых</option>
 </select></div>
@@ -80,7 +140,7 @@ dialog h2,dialog p {margin:0} dialog h3 {margin:18px 0 4px}
 <span class="trainer-score trainer-score--incorrect"><span aria-hidden="true">💩</span> Ошибки <span aria-hidden="true">·</span> <strong id="badCnt">0</strong></span>
 <button type="button" class="tiny trainer-score-reset" id="btnResetMode" title="Сбросить счётчики выбранного режима">Сбросить счётчики</button>
 </div>
-  <div class="grid">
+  <div class="grid" id="workspace">
     <section class="card">
       <div class="row graph-tools"><span id="scaleLabel">1×</span>
           <button class="tiny icon" id="btnZoomIn" aria-label="Увеличить масштаб">+</button>
@@ -90,9 +150,22 @@ dialog h2,dialog p {margin:0} dialog h3 {margin:18px 0 4px}
       </div>
       <canvas id="c" width="1000" height="800" aria-label="Координатная плоскость с графиком линейной функции"></canvas>
     </section>
-    <section class="card">
-      <div>
-        <div id="panelExplore"><h2>y = kx + b</h2>
+    <section class="card" id="right">
+      <div class="guide-bar">
+        <button id="demo" aria-controls="walk" aria-expanded="false">▶ Пример по шагам</button>
+        <div class="row" id="steppers" hidden>
+          <button id="back" aria-label="Предыдущий шаг">←</button>
+          <button id="forward" aria-label="Следующий шаг">→</button>
+          <button id="close" aria-label="Вернуться к заданию">×</button>
+        </div>
+      </div>
+      <div id="walk" hidden>
+        <div class="track"><div id="progress"></div></div>
+        <div id="frame" aria-live="polite" aria-atomic="true"></div>
+        <button id="returnTask" class="good">К заданию</button>
+      </div>
+      <div id="practice">
+        <div id="panelExplore"><h2 id="liveEq">y = kx + b</h2>
           <div class="inputs">
             <div>
               <label for="exK">Угловой коэффициент k</label>
@@ -108,11 +181,11 @@ dialog h2,dialog p {margin:0} dialog h3 {margin:18px 0 4px}
             
             <div class="inputs" style="margin-top:10px">
               <div>
-                <label>k: <span class="mono" id="kLive">1</span></label>
+                <label for="kSlider">k = <span class="mono" id="kLive">1</span></label>
                 <input id="kSlider" aria-label="Ползунок k" type="range" min="-6" max="6" step="0.25" value="1" />
               </div>
               <div>
-                <label>b: <span class="mono" id="bLive">0</span></label>
+                <label for="bSlider">b = <span class="mono" id="bLive">0</span></label>
                 <input id="bSlider" aria-label="Ползунок b" type="range" min="-10" max="10" step="1" value="0" />
               </div>
             </div>
@@ -122,12 +195,13 @@ dialog h2,dialog p {margin:0} dialog h3 {margin:18px 0 4px}
             <button class="good" id="btnApplyExplore">Применить</button>
             <button class="secondary" id="btnRandomExplore">Случайные k и b</button>
           </div>
-          <div class="msg" id="exploreMsg" style="display:none"></div>
+          <div id="slopeInfo"></div>
+          <div class="msg" id="exploreMsg" role="status" style="display:none"></div>
         </div>
 
         <div id="panelBuild" style="margin-top:12px; display:none">
           <div class="msg warn mono" style="margin-top:0">
-            Отметь две точки прямой <span id="buildEq"></span>
+            Отметьте две точки прямой <span id="buildEq"></span>
           </div>
           <div class="row" style="margin-top:10px">
             <button class="secondary" id="btnNewBuild">Новое</button>
@@ -139,7 +213,7 @@ dialog h2,dialog p {margin:0} dialog h3 {margin:18px 0 4px}
 
         <div id="panelRead" style="margin-top:12px; display:none">
           <div class="msg warn mono" style="margin-top:0">
-            Введи коэффициенты <b>k</b> и <b>b</b>.
+            Введите коэффициенты <b>k</b> и <b>b</b>.
           </div>
 
           <div class="inputs" style="margin-top:10px">
@@ -163,7 +237,7 @@ dialog h2,dialog p {margin:0} dialog h3 {margin:18px 0 4px}
 
         <div id="panelPoints" style="margin-top:12px; display:none">
           <div class="msg warn" style="margin-top:0">
-            <b>Составь уравнение прямой</b> <span class="mono">y = kx + b</span>,
+            <b>Составьте уравнение прямой</b> <span class="mono">y = kx + b</span>,
             проходящей через заданные точки.
             <div class="eq mono" id="pointsGiven" style="margin-top:10px"></div>
           </div>
@@ -185,7 +259,7 @@ dialog h2,dialog p {margin:0} dialog h3 {margin:18px 0 4px}
           <div class="row" style="margin-top:10px">
             <button class="secondary" id="btnNewPoints">Новое</button>
             <button class="good" id="btnCheckPoints">Проверить</button>
-            <button class="warn" id="btnShowPoints">Показать решение</button>
+            <button class="warn" id="btnShowPoints">Показать ответ</button>
           </div>
           <div class="msg" id="pointsMsg" role="status" aria-live="polite" style="display:none"></div>
           
@@ -193,11 +267,7 @@ dialog h2,dialog p {margin:0} dialog h3 {margin:18px 0 4px}
 
         <div id="panelPP" style="margin-top:12px; display:none">
           <div class="msg warn mono" style="margin-top:0">
-            Дана прямая <span id="ppEq"></span> и точка <span id="ppPoint"></span>.
-          </div>
-          <div class="row" style="margin-top:10px">
-            <button class="choiceBtn active" id="btnPPPar">∥ Параллельная</button>
-            <button class="choiceBtn" id="btnPPPerp">⟂ Перпендикулярная</button>
+            Через точку <span id="ppPoint" class="eq"></span> проведите прямую, <strong id="relation"></strong> прямой <span id="ppEq"></span>.
           </div>
           <div class="inputs" style="margin-top:10px">
             <div>
@@ -220,7 +290,7 @@ dialog h2,dialog p {margin:0} dialog h3 {margin:18px 0 4px}
 
         <div id="panelAxes" style="margin-top:12px; display:none">
           <div class="msg warn mono" style="margin-top:0">
-            Дана прямая: <span id="axEq"></span>. Найди её пересечения с осями.
+            Дана прямая: <span id="axEq"></span>. Найдите её пересечения с осями.
           </div>
           <div class="two" style="margin-top:10px">
             <div>
@@ -249,12 +319,7 @@ dialog h2,dialog p {margin:0} dialog h3 {margin:18px 0 4px}
         <div id="panelMeet" style="margin-top:12px; display:none">
           <div class="msg warn mono" style="margin-top:0">
             Даны две прямые: <span id="mEq1"></span> и <span id="mEq2"></span>.
-            <div class="muted" style="margin-top:6px">Найди точку пересечения (x; y) или выбери вариант ниже.</div>
-          </div>
-          <div class="row" style="margin-top:10px">
-            <button class="choiceBtn active" id="btnMeetPoint">Есть точка</button>
-            <button class="choiceBtn" id="btnMeetNone">Нет пересечения</button>
-            <button class="choiceBtn" id="btnMeetInf">Бесконечно много</button>
+            <div class="muted" style="margin-top:6px">Найдите координаты точки пересечения (x; y).</div>
           </div>
           <div class="two" style="margin-top:10px">
             <div><label for="mx">x</label><input id="mx" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" class="mono"/></div>
@@ -274,7 +339,7 @@ dialog h2,dialog p {margin:0} dialog h3 {margin:18px 0 4px}
 </main>
 <footer class="site-footer"><span class="shimorin-wordmark" aria-label="SHIMORINMATH"><span>SHIMORIN</span><span class="wordmark-accent">MATH</span></span></footer></div>
 <dialog id="theory" aria-labelledby="theoryTitle">
-<header><h2 id="theoryTitle">Теория</h2><form method="dialog"><button autofocus>К заданию</button></form></header>
+<header><h2 id="theoryTitle">Теория</h2><form method="dialog"><button autofocus>Закрыть</button></form></header>
 <h3>Коэффициенты прямой</h3>
 <p>График функции y = kx + b пересекает ось Oy в точке (0; b). При увеличении x на единицу значение y меняется на k. Если k &gt; 0, прямая поднимается вправо. Если k &lt; 0, опускается. При k = 0 она горизонтальна.</p>
 <h3>От формулы к графику</h3><p>Чтобы построить y = 2x − 3, подставьте x = 0 и x = 2. Получатся точки (0; −3) и (2; 1). Через них проходит единственная прямая.</p>
@@ -283,906 +348,6 @@ dialog h2,dialog p {margin:0} dialog h3 {margin:18px 0 4px}
 <h3>Параллельность и перпендикулярность</h3><p>Прямые с одинаковыми k и разными b параллельны. Для двух перпендикулярных прямых вида y = kx + b выполняется k₁k₂ = −1. Чтобы провести нужную прямую через заданную точку, подставьте её координаты и найдите b.</p>
 <h3>Пересечения</h3><p>На оси Oy абсцисса равна нулю, на оси Ox нулю равна ордината. Для двух прямых приравняйте правые части их уравнений. Если угловые коэффициенты различны, получится одна абсцисса. Подставьте её в любую из формул и найдите ординату. При равных k прямые совпадают, если равны и b, иначе у них нет общих точек.</p>
 </dialog>
-<script>
-(() => {
-  // ---------- utils ----------
-  function parseNumber(str){
-    if(str == null) return null;
-    str = (""+str).trim();
-    if(!str) return null;
-    str = str.replace(/\s+/g,'').replace(/−/g,'-').replace(',', '.');
-    if(str.includes('/')){
-      const p=str.split('/');
-      if(p.length!==2) return null;
-      const a=parseNumber(p[0]), b=parseNumber(p[1]);
-      if(a==null||b==null||b===0) return null;
-      return Number.isFinite(a/b)?a/b:null;
-    }
-    if(!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(str)) return null;
-    const v=Number(str);
-    return Number.isFinite(v)?v:null;
-  }
-  function nearly(a,b,eps=1e-6){ return Math.abs(a-b)<=eps; }
-  function gcd(a,b){ a=Math.abs(a); b=Math.abs(b); while(b){ const t=a%b; a=b; b=t;} return a||1; }
-  function toFraction(x,maxDen=60){
-    if(!Number.isFinite(x)) return null;
-    if(nearly(x, Math.round(x), 1e-10)) return [Math.round(x),1];
-    let best=[0,1], err=Infinity;
-    const s=x<0?-1:1; x=Math.abs(x);
-    for(let d=1; d<=maxDen; d++){
-      const n=Math.round(x*d);
-      const e=Math.abs(x - n/d);
-      if(e<err){ err=e; best=[n*s,d]; }
-    }
-    const g=gcd(best[0], best[1]);
-    return [best[0]/g, best[1]/g];
-  }
-  function fracHTML(n,d){
-    if(d===1) return `<span class="mono">${n}</span>`;
-    const s=n<0?"-":"";
-    n=Math.abs(n);
-    return `${s}<span class="frac"><span class="top mono">${n}</span><span class="bar"></span><span class="bot mono">${d}</span></span>`;
-  }
-  function fmtNum(x){
-    const fr=toFraction(x,60);
-    return fr?fracHTML(fr[0],fr[1]):`<span class="mono">${x.toFixed(4)}</span>`;
-  }
-  function fmtEq(k,b){
-    const kb=(b>=0)?` + ${fmtNum(b)}`:` − ${fmtNum(-b)}`;
-    return `<span class="mono">y = ${fmtNum(k)}x${kb}</span>`;
-  }
-
-  const randInt=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
-
-  // ---------- canvas ----------
-  const canvas=document.getElementById('c');
-  const ctx=canvas.getContext('2d');
-
-  let view={xmin:-10,xmax:10,ymin:-8,ymax:8,scale:1.0};
-  const xToPx=x=>(x-view.xmin)*canvas.width/(view.xmax-view.xmin);
-  const yToPx=y=>(view.ymax-y)*canvas.height/(view.ymax-view.ymin);
-  const pxToX=px=>view.xmin+px*(view.xmax-view.xmin)/canvas.width;
-  const pxToY=py=>view.ymax-py*(view.ymax-view.ymin)/canvas.height;
-  const snap=v=>Math.round(v);
-
-  function updateScaleLabel(){ document.getElementById('scaleLabel').textContent=view.scale.toFixed(2)+"×"; }
-  function resetView(){ view={xmin:-10,xmax:10,ymin:-8,ymax:8,scale:1.0}; updateScaleLabel(); draw(); }
-  function zoom(f){
-    const cx=(view.xmin+view.xmax)/2, cy=(view.ymin+view.ymax)/2;
-    const w=(view.xmax-view.xmin)/f, h=(view.ymax-view.ymin)/f;
-    view.xmin=cx-w/2; view.xmax=cx+w/2; view.ymin=cy-h/2; view.ymax=cy+h/2; view.scale*=f;
-    updateScaleLabel(); draw();
-  }
-
-  function drawGrid(){
-    const w=canvas.width, h=canvas.height, ox=xToPx(0), oy=yToPx(0);
-    const unit=w/(view.xmax-view.xmin);
-    // Geometry stays in canvas coordinates. Scale lettering to the displayed size.
-    const ratio=w/(canvas.clientWidth||w);
-    const font=Math.min(38,Math.max(20,12*ratio));
-    const axisWidth=Math.max(3.5,Math.min(6,1.8*ratio));
-    const tick=font*.24, arrow=font*.62;
-    const step=Math.max(1,Math.ceil(10/unit));
-    const interval=step*[1,2,5,10].find(n=>n*step*unit>=font*1.35);
-    const xs=step*Math.ceil(view.xmin/step), xe=step*Math.floor(view.xmax/step);
-    const ys=step*Math.ceil(view.ymin/step), ye=step*Math.floor(view.ymax/step);
-    ctx.save();
-    // An opaque board keeps the same contrast even before the theme CSS loads.
-    ctx.fillStyle="#FFFFFF";ctx.fillRect(0,0,w,h);
-    ctx.strokeStyle="#D9E0E8";ctx.lineWidth=1.6;
-    ctx.beginPath();
-    for(let x=xs;x<=xe;x+=step){
-      if(x===0)continue;
-      const px=xToPx(x);ctx.moveTo(px,0);ctx.lineTo(px,h);
-    }
-    for(let y=ys;y<=ye;y+=step){
-      if(y===0)continue;
-      const py=yToPx(y);ctx.moveTo(0,py);ctx.lineTo(w,py);
-    }
-    ctx.stroke();
-
-    ctx.strokeStyle=ctx.fillStyle="#263548";
-    ctx.lineWidth=axisWidth;
-    ctx.beginPath();
-    ctx.moveTo(0,oy);ctx.lineTo(w-arrow,oy);
-    ctx.moveTo(ox,h);ctx.lineTo(ox,arrow);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(w-2,oy);ctx.lineTo(w-2-arrow,oy-arrow*.45);ctx.lineTo(w-2-arrow,oy+arrow*.45);ctx.closePath();
-    ctx.moveTo(ox,2);ctx.lineTo(ox-arrow*.45,2+arrow);ctx.lineTo(ox+arrow*.45,2+arrow);ctx.closePath();
-    ctx.fill();
-
-    ctx.lineWidth=axisWidth*.72;
-    ctx.beginPath();
-    for(let x=xs;x<=xe;x+=step){
-      const px=xToPx(x);
-      if(x && px<w-arrow-3){ctx.moveTo(px,oy-tick);ctx.lineTo(px,oy+tick)}
-    }
-    for(let y=ys;y<=ye;y+=step){
-      const py=yToPx(y);
-      if(y && py>arrow+3){ctx.moveTo(ox-tick,py);ctx.lineTo(ox+tick,py)}
-    }
-    ctx.stroke();
-    ctx.font='500 '+font+'px Manrope, Inter, Arial, sans-serif';
-    ctx.strokeStyle="#FFFFFF";ctx.lineWidth=font*.19;ctx.lineJoin="round";
-    function label(value,x,y){
-      ctx.strokeText(value,x,y);ctx.fillText(value,x,y);
-    }
-    ctx.textAlign="center";ctx.textBaseline="top";
-    for(let x=xs;x<=xe;x+=step){
-      if(!x||x%interval)continue;
-      const px=xToPx(x), half=ctx.measureText(String(x)).width/2;
-      if(px>half+3 && px<w-half-3)label(String(x),px,oy+tick+4);
-    }
-    ctx.textAlign="right";ctx.textBaseline="middle";
-    for(let y=ys;y<=ye;y+=step){
-      if(!y||y%interval)continue;
-      const py=yToPx(y);
-      if(py>font*.62 && py<h-font*.62)label(String(y),ox-tick-5,py);
-    }
-    ctx.textBaseline="top";ctx.textAlign="left";
-    label("0",ox+tick+2,oy+tick+4);
-    ctx.font='italic bold '+Math.round(font*1.32)+'px "STIX Two Math","Cambria Math",serif';
-    label("y",ox+arrow*.68,4);
-    ctx.textBaseline="bottom";ctx.textAlign="right";
-    label("x",w-8,oy-tick-4);
-    ctx.restore();
-  }
-  function drawLine(k,b,style,width){
-    const x1=view.xmin, y1=k*x1+b, x2=view.xmax, y2=k*x2+b;
-    ctx.beginPath(); ctx.moveTo(xToPx(x1), yToPx(y1)); ctx.lineTo(xToPx(x2), yToPx(y2));
-    ctx.strokeStyle=style; ctx.lineWidth=width; ctx.stroke();
-  }
-  function drawPoint(x,y,style,r){
-    ctx.beginPath(); ctx.arc(xToPx(x), yToPx(y), r, 0, Math.PI*2);
-    ctx.fillStyle=style; ctx.fill(); ctx.lineWidth=2; ctx.strokeStyle="rgba(0,0,0,.35)"; ctx.stroke();
-  }
-
-  // ---------- math helpers ----------
-  const intercepts=(k,b)=>({oy:{x:0,y:b}, ox: nearly(k,0,1e-12)?null:{x:-b/k,y:0}});
-  const lineFromTwoPoints=(p1,p2)=>{
-    if(nearly(p1.x,p2.x,1e-12)) return null;
-    const k=(p2.y-p1.y)/(p2.x-p1.x);
-    const b=p1.y-k*p1.x;
-    return {k,b};
-  };
-  const meetPoint=(l1,l2)=>{
-    if(nearly(l1.k,l2.k,1e-12)) return nearly(l1.b,l2.b,1e-12)?{type:"inf"}:{type:"none"};
-    const x=(l2.b-l1.b)/(l1.k-l2.k);
-    const y=l1.k*x+l1.b;
-    return {type:"point", x, y};
-  };
-  function nearInt(x, tol=0.15){ return Math.abs(x - Math.round(x)) < tol; }
-
-  // ---------- state ----------
-  const state={
-    mode:"explore",
-    stats:{explore:{ok:0,bad:0}, build:{ok:0,bad:0}, read:{ok:0,bad:0}, points:{ok:0,bad:0}, pp:{ok:0,bad:0}, axes:{ok:0,bad:0}, meet:{ok:0,bad:0}},
-    lock:{explore:false, build:false, read:false, points:false, pp:false, axes:false, meet:false},
-
-    explore:{k:1,b:0},
-    build:{target:{k:1,b:0}, clicks:[], userLine:null, reveal:false},
-    read:{target:{k:2,b:-1}, variant:"graph", points:[]},
-    points:{answered:false,level:"basic", p1:{x:0,y:0}, p2:{x:2,y:2}, target:{k:1,b:0}, reveal:false},
-    pp:{base:{k:1,b:0}, point:{x:2,y:3}, kind:"par", solution:null, reveal:false},
-    axes:{line:{k:1,b:0}, drawPoints:[]},
-
-    // meet is now fully rewritten:
-    meet:{
-      l1:{k:1,b:0}, l2:{k:-1,b:0},
-      choice:"point", solution:null,
-      pool:[], poolIdx:0, poolSigSet:new Set()
-    }
-  };
-
-  const setBuildTopClearVisible = () => {
-    const btn = document.getElementById('btnClearClicksTop');
-    if(!btn) return;
-    btn.disabled = state.mode==='build' && state.lock.build;
-    btn.style.display = (state.mode === "build" || state.mode==="axes") ? "inline-flex" : "none";
-    btn.textContent = (state.mode==="axes") ? "Сбросить точки" : "Сбросить точки";
-  };
-  const lockMode = (mode) => {
-    state.lock[mode] = true;
-    if(mode==='build') document.getElementById('btnClearClicksTop').disabled=true;
-  };
-  const unlockMode = (mode) => {
-    state.lock[mode] = false;
-    hideMessage(document.getElementById(mode+'Msg'));
-    if(mode==='build') document.getElementById('btnClearClicksTop').disabled=false;
-  };
-
-  const updateCounters=()=>{
-    const s = state.stats[state.mode] || {ok:0,bad:0};
-    document.getElementById('okCnt').textContent = s.ok;
-    document.getElementById('badCnt').textContent = s.bad;
-  };
-
-  function setMessage(el, type, html){
-    el.className="msg "+(type||"");
-    el.innerHTML=html;
-    el.style.display="block";
-  }
-  const hideMessage=el=>{ if(el) el.style.display="none"; };
-
-  // ---------- generators ----------
-  function randRational(allowZero=false){
-    const nums=[-6,-5,-4,-3,-2,-1,1,2,3,4,5,6];
-    const dens=[1,1,1,2,2,3];
-    let d=dens[Math.floor(Math.random()*dens.length)];
-    let n=nums[Math.floor(Math.random()*nums.length)];
-    if(allowZero && Math.random()<0.12) n=0;
-    if(d===1) return n;
-    const g=gcd(n,d);
-    return (n/g)/(d/g);
-  }
-  function genLine(){
-    let k=randRational(true);
-    while(nearly(k,0,1e-12) && Math.random()<0.7) k=randRational(true);
-    return {k, b: randInt(-6,6)};
-  }
-  function safeLineForAxes(){
-    let k=randRational(false), b=randInt(-6,6);
-    while(nearly(k,0,1e-12) || Math.abs((-b/k))>10){ k=randRational(false); b=randInt(-6,6); }
-    return {k,b};
-  }
-  function genReadPoints(){
-    let tries=0;
-    while(tries<250){
-      const p1={x:randInt(-6,6), y:randInt(-6,6)};
-      const p2={x:randInt(-6,6), y:randInt(-6,6)};
-      if(p1.x===p2.x){ tries++; continue; }
-      const k=(p2.y-p1.y)/(p2.x-p1.x);
-      const b=p1.y - k*p1.x;
-      if(Math.abs(b - Math.round(b)) < 1e-9){ tries++; continue; }
-      if(Math.abs(k)>6 || Math.abs(b)>12){ tries++; continue; }
-      return {k,b, points:[p1,p2]};
-    }
-    const p1={x:1,y:1}, p2={x:3,y:2};
-    const k=(p2.y-p1.y)/(p2.x-p1.x);
-    const b=p1.y-k*p1.x;
-    return {k,b, points:[p1,p2]};
-  }
-
-
-  // Сначала выбираем наклон, затем точки. Иначе фильтр границ
-  // оставляет преимущественно k=0, ±1 и выбрасывает более крутые прямые.
-  const substantialSlopes=[-5,-4,-3,-2,2,3,4,5];
-  let basicSlopeBag=[];
-  function refillBasicSlopeBag(){
-    const bag=[];
-    // 40 заданий: 32 с |k|=2..5, четыре с |k|=1,
-    // три дополнительных нетривиальных и одно с k=0.
-    for(const k of substantialSlopes) for(let j=0;j<4;j++)bag.push(k);
-    bag.push(-1,-1,1,1);
-    for(let j=0;j<3;j++)bag.push(substantialSlopes[randInt(0,substantialSlopes.length-1)]);
-    for(let i=bag.length-1;i>0;i--){
-      const j=randInt(0,i);
-      [bag[i],bag[j]]=[bag[j],bag[i]];
-    }
-    // Горизонтальная прямая встречается лишь на 40-м задании,
-    // чтобы вводный блок не заполнялся частными случаями.
-    bag.push(0);
-    basicSlopeBag=bag;
-  }
-  function genTwoPointTask(level){
-    if(level==="fraction"){
-      const g=genReadPoints();
-      return {p1:g.points[0], p2:g.points[1], target:{k:g.k,b:g.b}};
-    }
-    if(basicSlopeBag.length===0) refillBasicSlopeBag();
-    const k=basicSlopeBag.shift();
-    // Выбираем две видимые точки уже для выбранной прямой.
-    // Так все значения k представлены, а не отбрасываются фильтром.
-    const b=randInt(-5,5);
-    const possible=[];
-    for(let x=-6;x<=6;x++){
-      const y=k*x+b;
-      if(y>=-7 && y<=7)possible.push({x,y});
-    }
-    if(possible.length<2){
-      // Защитный резерв, недостижимый при выбранных k,b и границах.
-      return {p1:{x:-2,y:-3},p2:{x:2,y:5},target:{k:2,b:1}};
-    }
-    const i=randInt(0,possible.length-1);
-    let j=randInt(0,possible.length-2);
-    if(j>=i)j++;
-    return {p1:possible[i],p2:possible[j],target:{k,b}};
-  }
-
-    // ---------- MEET MODE FULL REWRITE ----------
-  // Goal: pool of 50 tasks (mostly intersection point), intersection within view, NOT near integer coords.
-  function meetSigVal(x){
-    const fr = toFraction(x, 60);
-    return fr ? `${fr[0]}/${fr[1]}` : String(Math.round(x*1e9)/1e9);
-  }
-  function meetSigLine(l){ return `${meetSigVal(l.k)}|${l.b}`; }
-  function meetSigPair(l1,l2){
-    const a=meetSigLine(l1), b=meetSigLine(l2);
-    return (a<b)?`${a}__${b}`:`${b}__${a}`;
-  }
-  function randMeetK(){
-    const dens=[1,2,3,4,5,6];
-    const den=dens[Math.floor(Math.random()*dens.length)];
-    let num=randInt(-10,10);
-    while(num===0) num=randInt(-10,10);
-    const g=gcd(num, den);
-    return (num/g)/(den/g);
-  }
-  function genLineMeet(){ return {k: randMeetK(), b: randInt(-10,10)}; }
-
-  function buildMeetPool(target=50){
-    state.meet.pool = [];
-    state.meet.poolIdx = 0;
-    state.meet.poolSigSet = new Set();
-
-    const used = state.meet.poolSigSet;
-    const MAX_GUARD = target*2000;
-
-    function okPoint(sol){
-      return sol.type==="point"
-        && Math.abs(sol.x) <= 10 && Math.abs(sol.y) <= 8
-        && !nearInt(sol.x) && !nearInt(sol.y);
-    }
-
-    let guard=0;
-    while(state.meet.pool.length < target && guard < MAX_GUARD){
-      guard++;
-
-      // only intersection tasks (no parallel/inf) — per your preference for this mode stability
-      let l1 = genLineMeet();
-      let l2 = genLineMeet();
-      let triesK=0;
-      while(nearly(l2.k, l1.k, 1e-12) && triesK < 300){
-        l2 = genLineMeet(); triesK++;
-      }
-      if(nearly(l2.k, l1.k, 1e-12)) continue;
-
-      const sol = meetPoint(l1,l2);
-      if(!okPoint(sol)) continue;
-
-      const sig = meetSigPair(l1,l2);
-      if(used.has(sig)) continue;
-      used.add(sig);
-
-      state.meet.pool.push({l1,l2,sol});
-    }
-
-    // Safety: if pool somehow too small, relax nearInt condition slightly
-    guard=0;
-    while(state.meet.pool.length < target && guard < MAX_GUARD){
-      guard++;
-      let l1 = genLineMeet();
-      let l2 = genLineMeet();
-      while(nearly(l2.k, l1.k, 1e-12)) l2 = genLineMeet();
-      const sol = meetPoint(l1,l2);
-      if(sol.type!=="point") continue;
-      if(Math.abs(sol.x) > 10 || Math.abs(sol.y) > 8) continue;
-
-      const sig = meetSigPair(l1,l2);
-      if(used.has(sig)) continue;
-      used.add(sig);
-
-      state.meet.pool.push({l1,l2,sol});
-    }
-
-    // shuffle
-    for(let i=state.meet.pool.length-1;i>0;i--){
-      const j=Math.floor(Math.random()*(i+1));
-      const t=state.meet.pool[i]; state.meet.pool[i]=state.meet.pool[j]; state.meet.pool[j]=t;
-    }
-  }
-
-  function applyMeetTask(task){
-    if(!task){
-      buildMeetPool(50);
-      task = state.meet.pool[0];
-      state.meet.poolIdx = 1;
-    }
-    state.meet.l1 = task.l1;
-    state.meet.l2 = task.l2;
-    state.meet.solution = task.sol;
-    state.meet.choice = "point";
-
-    document.getElementById('mEq1').innerHTML = fmtEq(task.l1.k, task.l1.b);
-    document.getElementById('mEq2').innerHTML = fmtEq(task.l2.k, task.l2.b);
-
-    document.getElementById('mx').disabled = false;
-    document.getElementById('my').disabled = false;
-    document.getElementById('mx').value = "";
-    document.getElementById('my').value = "";
-
-    setMeetChoiceUI("point");
-  }
-
-  function nextMeetTask(){
-    if(!state.meet.pool || state.meet.pool.length < 10) buildMeetPool(50);
-    if(state.meet.poolIdx >= state.meet.pool.length){
-      buildMeetPool(50);
-    }
-    const t = state.meet.pool[state.meet.poolIdx];
-    state.meet.poolIdx++;
-    applyMeetTask(t);
-  }
-
-  // ---------- draw ----------
-  function draw(){
-    drawGrid();
-
-    if(state.mode==="explore"){
-      drawLine(state.explore.k, state.explore.b, "#cd5448", 3.5);
-    } else if(state.mode==="build"){
-      if(state.build.userLine) drawLine(state.build.userLine.k, state.build.userLine.b, "#cd5448", 3.5);
-      if(state.build.reveal) drawLine(state.build.target.k, state.build.target.b, "#67727e", 2);
-      for(const p of state.build.clicks) drawPoint(p.x,p.y,"#303944",6);
-    } else if(state.mode==="read"){
-      if(state.read.variant==="graph"){
-        drawLine(state.read.target.k, state.read.target.b, "#cd5448", 3.5);
-      } else {
-        for(const p of (state.read.points||[])) drawPoint(p.x, p.y, "#303944", 7);
-      }
-    } else if(state.mode==="points"){
-      const {p1,p2,reveal,target}=state.points;
-      if(reveal) drawLine(target.k, target.b, "#cd5448", 3.5);
-      for(const [name,p] of [["A",p1],["B",p2]]){
-        drawPoint(p.x,p.y,"#303944",8);
-        ctx.fillStyle="#2b3038";
-        ctx.font="bold 19px system-ui, sans-serif";
-        ctx.textAlign="left";
-        ctx.textBaseline="bottom";
-        ctx.fillText(name,xToPx(p.x)+11,yToPx(p.y)-10);
-      }
-    } else if(state.mode==="pp"){
-      drawLine(state.pp.base.k, state.pp.base.b, "#505966", 2.5);
-      drawPoint(state.pp.point.x, state.pp.point.y, "#303944", 7);
-      if(state.pp.reveal && state.pp.solution) drawLine(state.pp.solution.k, state.pp.solution.b, "#cd5448", 3.5);
-    } else if(state.mode==="axes"){
-      // не рисуем заданную прямую — черновик по 2 точкам
-      const pts = state.axes.drawPoints || [];
-      if(pts.length===2){
-        const l = lineFromTwoPoints(pts[0], pts[1]);
-        if(l) drawLine(l.k, l.b, "#455569", 3.0);
-      }
-      for(const p of pts) drawPoint(p.x,p.y,"#303944",6);
-    } else if(state.mode==="meet"){
-      // NOTE: no intersection point drawn (no hint)
-      drawLine(state.meet.l1.k, state.meet.l1.b, "#cd5448", 3.0);
-      drawLine(state.meet.l2.k, state.meet.l2.b, "#455569", 3.0);
-    }
-  }
-
-  // ---------- mode logic ----------
-  function switchMode(mode){
-    state.mode=mode;
-    document.getElementById("mode").value = mode;
-    const panels = {explore:"panelExplore", build:"panelBuild", read:"panelRead", points:"panelPoints", pp:"panelPP", axes:"panelAxes", meet:"panelMeet"};
-    for (const [key, id] of Object.entries(panels)) {
-      document.getElementById(id).style.display = key === mode ? "block" : "none";
-    }
-    updateCounters();
-    setBuildTopClearVisible();
-    draw();
-  }
-
-  // ---------- explore sliders ----------
-  const kSlider = document.getElementById('kSlider');
-  const bSlider = document.getElementById('bSlider');
-  const kLive = document.getElementById('kLive');
-  const bLive = document.getElementById('bLive');
-  function syncSlidersToExplore(){
-    const k=state.explore.k, b=state.explore.b;
-    document.getElementById("exK").value = String(k);
-    document.getElementById("exB").value = String(b);
-    const kc=Math.max(Number(kSlider.min), Math.min(Number(kSlider.max), k));
-    const bc=Math.max(Number(bSlider.min), Math.min(Number(bSlider.max), b));
-    kSlider.value=String(kc); bSlider.value=String(bc);
-    kLive.textContent=(Math.round(kc*100)/100).toString();
-    bLive.textContent=bc.toString();
-  }
-  function setExploreFromSliders(){
-    const k=Number(kSlider.value), b=Number(bSlider.value);
-    state.explore.k=k; state.explore.b=b;
-    document.getElementById('exK').value=String(k);
-    document.getElementById('exB').value=String(b);
-    kLive.textContent=(Math.round(k*100)/100).toString();
-    bLive.textContent=b.toString();
-    hideMessage(document.getElementById('exploreMsg'));
-    draw();
-  }
-  kSlider.addEventListener('input', setExploreFromSliders, {passive:true});
-  bSlider.addEventListener('input', setExploreFromSliders, {passive:true});
-
-  document.getElementById('btnApplyExplore').addEventListener('click', ()=>{
-    const k=parseNumber(document.getElementById('exK').value);
-    const b=parseNumber(document.getElementById('exB').value);
-    const msg=document.getElementById('exploreMsg');
-    if(k==null||b==null){ setMessage(msg,"bad","Введи k и b."); return; }
-    state.explore.k=k; state.explore.b=b;
-    syncSlidersToExplore();
-    setMessage(msg,"",`Готово: ${fmtEq(k,b)}.`); draw();
-  });
-  document.getElementById('btnRandomExplore').addEventListener('click', ()=>{
-    const l=genLine();
-    state.explore.k=l.k; state.explore.b=l.b;
-    syncSlidersToExplore();
-    setMessage(document.getElementById('exploreMsg'),"",`Случайный пример: ${fmtEq(l.k,l.b)}.`); draw();
-  });
-
-  // ---------- build ----------
-  function newBuild(){
-    state.build.target=genLine();
-    state.build.clicks=[]; state.build.userLine=null; state.build.reveal=false;
-    unlockMode('build');
-    document.getElementById('buildEq').innerHTML=fmtEq(state.build.target.k,state.build.target.b);
-    draw();
-  }
-  document.getElementById('btnNewBuild').addEventListener('click', ()=>{
-    newBuild();
-  });
-
-  document.getElementById('btnCheckBuild').addEventListener('click', ()=>{
-    const msg=document.getElementById('buildMsg');
-    if(state.lock.build){ setMessage(msg,"warn","Уже проверено. Нажми «Новое»."); return; }
-    if(state.build.clicks.length<2){ setMessage(msg,"warn","Отметьте две точки прямой."); return; }
-    if(!state.build.userLine){ setMessage(msg,"warn","Абсциссы точек должны различаться. Сбросьте точки и выберите две другие."); return; }
-    lockMode('build');
-    const t=state.build.target, u=state.build.userLine;
-    const xs=[-6,-3,0,3,6];
-    let ok=true;
-    for(const x of xs){ if(Math.abs((t.k*x+t.b)-(u.k*x+u.b))>1e-6){ ok=false; break; } }
-    if(ok){ state.stats.build.ok++; setMessage(msg,"good",`Верно! ${fmtEq(t.k,t.b)}.`); }
-    else{ state.stats.build.bad++; setMessage(msg,"bad",`Неверно. Правильно: ${fmtEq(t.k,t.b)}.`); }
-    updateCounters();
-  });
-
-  document.getElementById('btnShowBuild').addEventListener('click', ()=>{
-    const msg=document.getElementById('buildMsg');
-    if(state.lock.build){ setMessage(msg,"warn","Уже было. Нажми «Новое»."); return; }
-    lockMode('build');
-    state.build.reveal=true;
-    updateCounters();
-    setMessage(msg,"warn",`Ответ: ${fmtEq(state.build.target.k,state.build.target.b)}.`); draw();
-  });
-
-  // ---------- read ----------
-  function newRead(){
-    if(state.read.variant==="points"){
-      const g=genReadPoints();
-      state.read.target={k:g.k,b:g.b};
-      state.read.points=g.points;
-    } else {
-      const l=genLine();
-      state.read.target=l;
-      state.read.points=[];
-    }
-    unlockMode('read');
-    document.getElementById('rdK').value=""; document.getElementById('rdB').value="";
-    draw();
-  }
-  document.getElementById('btnNewRead').addEventListener('click', ()=>{
-    newRead();
-  });
-
-  document.getElementById('btnCheckRead').addEventListener('click', ()=>{
-    const msg=document.getElementById('readMsg');
-    if(state.lock.read){ setMessage(msg,"warn","Уже проверено. Нажми «Новое»."); return; }
-    const k=parseNumber(document.getElementById('rdK').value);
-    const b=parseNumber(document.getElementById('rdB').value);
-    if(k==null||b==null){ setMessage(msg,"warn","Введи k и b."); return; }
-    lockMode('read');
-    const t=state.read.target;
-    if(Math.abs(k-t.k)<1e-6 && Math.abs(b-t.b)<1e-6){
-      state.stats.read.ok++; setMessage(msg,"good",`Верно! ${fmtEq(t.k,t.b)}.`);
-    } else {
-      state.stats.read.bad++; setMessage(msg,"bad",`Неверно. Правильно: ${fmtEq(t.k,t.b)}.`);
-    }
-    updateCounters();
-  });
-
-  document.getElementById('btnShowRead').addEventListener('click', ()=>{
-    const msg=document.getElementById('readMsg');
-    if(state.lock.read){ setMessage(msg,"warn","Уже было. Нажми «Новое»."); return; }
-    lockMode('read');
-    updateCounters();
-    setMessage(msg,"warn",`Ответ: ${fmtEq(state.read.target.k,state.read.target.b)}.`);
-  });
-
-
-  // ---------- separate two-point equation tasks ----------
-  function newPoints(){
-    const task=genTwoPointTask(state.points.level);
-    state.points.p1=task.p1;
-    state.points.p2=task.p2;
-    state.points.target=task.target;
-    state.points.reveal=false;
-    state.points.answered=false;
-    unlockMode("points");
-    document.getElementById("pointsGiven").textContent=
-      "A("+task.p1.x+"; "+task.p1.y+"),  B("+task.p2.x+"; "+task.p2.y+")";
-    document.getElementById("ptK").value="";
-    document.getElementById("ptB").value="";
-    draw();
-  }
-  function setPointsLevel(level){
-    if(state.points.level===level) return;
-    state.points.level=level;
-    document.getElementById("pointsBasic").classList.toggle("active",level==="basic");
-    document.getElementById("pointsFraction").classList.toggle("active",level==="fraction");
-    newPoints();
-  }
-  document.getElementById("pointsBasic").addEventListener("click",()=>setPointsLevel("basic"));
-  document.getElementById("pointsFraction").addEventListener("click",()=>setPointsLevel("fraction"));
-  document.getElementById("btnNewPoints").addEventListener("click",()=>{
-    newPoints();
-  });
-  document.getElementById("btnCheckPoints").addEventListener("click",()=>{
-    const msg=document.getElementById("pointsMsg");
-    if(state.lock.points){setMessage(msg,"warn","Задание уже завершено. Нажми «Новое».");return;}
-    const k=parseNumber(document.getElementById("ptK").value);
-    const b=parseNumber(document.getElementById("ptB").value);
-    if(k===null||b===null){setMessage(msg,"warn","Введи оба коэффициента: k и b. Можно использовать дробь, например -3/2.");return;}
-    const t=state.points.target;
-    if(nearly(k,t.k)&&nearly(b,t.b)){
-      if(!state.points.answered) state.stats.points.ok++;
-      lockMode("points");
-      state.points.reveal=true;
-      setMessage(msg,"good",
-        (state.points.answered?"Исправлено. ":"Верно! ")+fmtEq(t.k,t.b)+". Обе заданные точки лежат на этой прямой.");
-      draw();
-    }else{
-      if(!state.points.answered) state.stats.points.bad++;
-      state.points.answered=true;
-      setMessage(msg,"bad",
-        "С этими коэффициентами прямая не проходит через обе заданные точки.");
-    }
-    updateCounters();
-  });
-  document.getElementById("btnShowPoints").addEventListener("click",()=>{
-    const msg=document.getElementById("pointsMsg");
-    if(state.lock.points){setMessage(msg,"warn","Задание уже завершено. Нажми «Новое».");return;}
-    const {p1,p2,target}=state.points;
-    lockMode("points");
-    state.points.reveal=true;
-    setMessage(msg,"warn",
-      "Решение: k = ("+p2.y+" − ("+p1.y+")) / ("+p2.x+" − ("+p1.x+
-      ")) = "+fmtNum(target.k)+". Далее b = "+p1.y+" − ("+fmtNum(target.k)+
-      ") · ("+p1.x+") = "+fmtNum(target.b)+".<div style='margin-top:8px'><b>"+
-      fmtEq(target.k,target.b)+"</b></div>");
-    updateCounters();draw();
-  });
-  ["ptK","ptB"].forEach(id=>document.getElementById(id).addEventListener("keydown",ev=>{
-    if(ev.key==="Enter"){ev.preventDefault();document.getElementById("btnCheckPoints").click();}
-  }));
-
-  // ---------- pp ----------
-  function setPPKind(kind){
-    state.pp.kind=kind;
-    const base=state.pp.base, A=state.pp.point;
-    const k2 = (kind==="par") ? base.k : (-1/base.k);
-    const b2 = A.y - k2*A.x;
-    state.pp.solution={type:"line", k:k2, b:b2};
-  }
-  function newPP(){
-    // Variant A: exclude k=0
-    state.pp.base=genLine();
-    while(nearly(state.pp.base.k,0,1e-12)) state.pp.base=genLine();
-    state.pp.point={x:randInt(-6,6), y:randInt(-6,6)};
-    state.pp.reveal=false;
-    unlockMode('pp');
-    document.getElementById('ppEq').innerHTML=fmtEq(state.pp.base.k,state.pp.base.b);
-    document.getElementById('ppPoint').innerHTML=`<span class="mono">(${state.pp.point.x}; ${state.pp.point.y})</span>`;
-    document.getElementById('ppK').value=""; document.getElementById('ppB').value="";
-    document.getElementById('btnPPPar').classList.add('active');
-    document.getElementById('btnPPPerp').classList.remove('active');
-    setPPKind('par');
-    draw();
-  }
-  document.getElementById('btnNewPP').addEventListener('click', ()=>{
-    newPP();
-  });
-  document.getElementById('btnPPPar').addEventListener('click', ()=>{
-    state.pp.reveal=false;
-    document.getElementById('btnPPPar').classList.add('active');
-    document.getElementById('btnPPPerp').classList.remove('active');
-    setPPKind('par'); draw();
-  });
-  document.getElementById('btnPPPerp').addEventListener('click', ()=>{
-    state.pp.reveal=false;
-    document.getElementById('btnPPPerp').classList.add('active');
-    document.getElementById('btnPPPar').classList.remove('active');
-    setPPKind('perp'); draw();
-  });
-  document.getElementById('btnCheckPP').addEventListener('click', ()=>{
-    const msg=document.getElementById('ppMsg');
-    if(state.lock.pp){ setMessage(msg,"warn","Уже проверено. Нажми «Новое»."); return; }
-    const k=parseNumber(document.getElementById('ppK').value);
-    const b=parseNumber(document.getElementById('ppB').value);
-    if(k==null||b==null){ setMessage(msg,"warn","Введи k и b."); return; }
-    lockMode('pp');
-    const sol=state.pp.solution;
-    if(Math.abs(k-sol.k)<1e-6 && Math.abs(b-sol.b)<1e-6){
-      state.stats.pp.ok++; setMessage(msg,"good",`Верно! ${fmtEq(sol.k,sol.b)}.`);
-    } else {
-      state.stats.pp.bad++; setMessage(msg,"bad",`Неверно. Правильно: ${fmtEq(sol.k,sol.b)}.`);
-    }
-    updateCounters();
-  });
-  document.getElementById('btnShowPP').addEventListener('click', ()=>{
-    const msg=document.getElementById('ppMsg');
-    if(state.lock.pp){ setMessage(msg,"warn","Уже было. Нажми «Новое»."); return; }
-    lockMode('pp');
-    state.pp.reveal=true;
-    updateCounters();
-    setMessage(msg,"warn",`Ответ: ${fmtEq(state.pp.solution.k,state.pp.solution.b)}.`);
-    draw();
-  });
-
-  // ---------- axes ----------
-  function newAxes(){
-    state.axes.line=safeLineForAxes();
-    state.axes.drawPoints=[];
-    unlockMode('axes');
-    document.getElementById('axEq').innerHTML=fmtEq(state.axes.line.k,state.axes.line.b);
-    document.getElementById('axX').value=""; document.getElementById('axY').value="";
-    draw();
-  }
-  document.getElementById('btnNewAxes').addEventListener('click', ()=>{
-    newAxes();
-  });
-  document.getElementById('btnCheckAxes').addEventListener('click', ()=>{
-    const msg=document.getElementById('axesMsg');
-    if(state.lock.axes){ setMessage(msg,"warn","Уже проверено. Нажми «Новое»."); return; }
-    const x=parseNumber(document.getElementById('axX').value);
-    const y=parseNumber(document.getElementById('axY').value);
-    if(x==null||y==null){ setMessage(msg,"warn","Введи x и y."); return; }
-    lockMode('axes');
-    const ints=intercepts(state.axes.line.k, state.axes.line.b);
-    const ok = ints.ox && Math.abs(x-ints.ox.x)<1e-6 && Math.abs(y-ints.oy.y)<1e-6;
-    if(ok){ state.stats.axes.ok++; setMessage(msg,"good",`Верно!`); }
-    else{ state.stats.axes.bad++; setMessage(msg,"bad",`Неверно. Ответ: Oy (0; ${fmtNum(ints.oy.y)}), Ox (${fmtNum(ints.ox.x)}; 0).`); }
-    updateCounters();
-  });
-  document.getElementById('btnShowAxes').addEventListener('click', ()=>{
-    const msg=document.getElementById('axesMsg');
-    if(state.lock.axes){ setMessage(msg,"warn","Уже было. Нажми «Новое»."); return; }
-    lockMode('axes');
-    const ints=intercepts(state.axes.line.k, state.axes.line.b);
-    updateCounters();
-    setMessage(msg,"warn",`Ответ: Oy (0; ${fmtNum(ints.oy.y)}), Ox (${fmtNum(ints.ox.x)}; 0).`);
-  });
-
-  // ---------- meet (fully rewritten) ----------
-  function setMeetChoiceUI(c){
-    state.meet.choice=c;
-    const bp=document.getElementById('btnMeetPoint');
-    const bn=document.getElementById('btnMeetNone');
-    const bi=document.getElementById('btnMeetInf');
-    if(bp&&bn&&bi){
-      [bp,bn,bi].forEach(b=>b.classList.remove('active'));
-      if(c==='point') bp.classList.add('active');
-      if(c==='none') bn.classList.add('active');
-      if(c==='inf') bi.classList.add('active');
-    }
-    const dis = (c!=='point');
-    document.getElementById('mx').disabled=dis;
-    document.getElementById('my').disabled=dis;
-    if(dis){ document.getElementById('mx').value=""; document.getElementById('my').value=""; }
-  }
-  document.getElementById('btnMeetPoint').addEventListener('click', ()=>setMeetChoiceUI('point'));
-  document.getElementById('btnMeetNone').addEventListener('click', ()=>setMeetChoiceUI('none'));
-  document.getElementById('btnMeetInf').addEventListener('click', ()=>setMeetChoiceUI('inf'));
-
-  function newMeet(){
-    nextMeetTask();
-    unlockMode('meet');
-    draw();
-  }
-  document.getElementById('btnNewMeet').addEventListener('click', newMeet);
-
-  document.getElementById('btnCheckMeet').addEventListener('click', ()=>{
-    const msg=document.getElementById('meetMsg');
-    if(state.lock.meet){ setMessage(msg,"warn","Уже проверено. Нажми «Новое»."); return; }
-
-    // In this rewritten meet mode: ALWAYS point tasks.
-    if(state.meet.choice !== 'point'){
-      lockMode('meet');
-      state.stats.meet.bad++;
-      updateCounters();
-      setMessage(msg,"bad","В этом варианте всегда есть точка пересечения. Выбери «Есть точка».");
-      return;
-    }
-
-    const x=parseNumber(document.getElementById('mx').value);
-    const y=parseNumber(document.getElementById('my').value);
-    if(x==null||y==null){ setMessage(msg,"warn","Введи x и y."); return; }
-    lockMode('meet');
-
-    const sol = state.meet.solution;
-    if(sol && sol.type==="point" && Math.abs(x-sol.x)<1e-6 && Math.abs(y-sol.y)<1e-6){
-      state.stats.meet.ok++; setMessage(msg,"good",`Верно! (${fmtNum(sol.x)}; ${fmtNum(sol.y)}).`);
-    } else {
-      state.stats.meet.bad++; setMessage(msg,"bad",`Неверно. Правильно: (${fmtNum(sol.x)}; ${fmtNum(sol.y)}).`);
-    }
-    updateCounters();
-  });
-
-  document.getElementById('btnShowMeet').addEventListener('click', ()=>{
-    const msg=document.getElementById('meetMsg');
-    if(state.lock.meet){ setMessage(msg,"warn","Уже было. Нажми «Новое»."); return; }
-    lockMode('meet');
-    updateCounters();
-    const sol=state.meet.solution;
-    setMessage(msg,"warn",`Ответ: (${fmtNum(sol.x)}; ${fmtNum(sol.y)}).`);
-  });
-
-  // ---------- top clear points ----------
-  document.getElementById('btnClearClicksTop').addEventListener('click', ()=>{
-    if(state.mode==="build"){
-      if(state.lock.build) return;
-      state.build.clicks=[]; state.build.userLine=null; state.build.reveal=false;
-      hideMessage(document.getElementById('buildMsg'));
-      draw(); return;
-    }
-    if(state.mode==="axes"){
-      state.axes.drawPoints=[];
-      draw(); return;
-    }
-  });
-
-  // ---------- canvas click: build/axes draft points ----------
-  canvas.addEventListener('click', (ev)=>{
-    const rect=canvas.getBoundingClientRect();
-    const px=(ev.clientX-rect.left)*(canvas.width/rect.width);
-    const py=(ev.clientY-rect.top)*(canvas.height/rect.height);
-    const x=snap(pxToX(px)), y=snap(pxToY(py));
-
-    if(state.mode==="build"){
-      if(state.lock.build || state.build.clicks.length>=2) return;
-      state.build.clicks.push({x,y});
-      if(state.build.clicks.length===2) state.build.userLine=lineFromTwoPoints(state.build.clicks[0], state.build.clicks[1]);
-      draw(); return;
-    }
-    if(state.mode==="axes"){
-      if(state.axes.drawPoints.length>=2) state.axes.drawPoints.shift();
-      state.axes.drawPoints.push({x,y});
-      draw(); return;
-    }
-  }, {passive:true});
-
-  // ---------- reset counters ----------
-  document.getElementById('btnResetMode').addEventListener('click', ()=>{
-    state.stats[state.mode].ok=0;
-    state.stats[state.mode].bad=0;
-    // A counter reset must not reopen an already graded task.
-    updateCounters();
-  });
-
-  // ---------- tabs ----------
-  document.getElementById("mode").addEventListener("change", event => switchMode(event.target.value));
-
-  // ---------- zoom & modal ----------
-  document.getElementById('btnZoomIn').addEventListener('click', ()=>zoom(1.25));
-  document.getElementById('btnZoomOut').addEventListener('click', ()=>zoom(1.25**-1));
-  document.getElementById('btnCenter').addEventListener('click', resetView);
-
-  document.getElementById("btnTheory").addEventListener("click", () => {
-    document.getElementById("theory").showModal();
-  });
-
-  if(window.ResizeObserver)new ResizeObserver(draw).observe(canvas);
-  resetView();
-  syncSlidersToExplore();
-
-  newBuild();
-  newRead();
-  newPoints();
-  newPP();
-  newAxes();
-  buildMeetPool(50);
-  nextMeetTask();
-
-  switchMode("explore");
-})();
-</script>
+<script src="training.js?v=20261228a"></script>
 </body>
 </html>
