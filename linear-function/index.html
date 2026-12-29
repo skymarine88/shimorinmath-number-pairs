@@ -94,7 +94,7 @@ button:disabled{opacity:.5;cursor:default}
 #right button{min-height:44px}
 #right .row>button{flex-grow:1}
 #right .inputs label{color:var(--sm-muted)}
-#slopeInfo b{color:var(--sm-link)}
+#slopeInfo b{color:var(--sm-ink)}
 #right,#workspace,.mode-picker,.mode-picker select{min-width:0}
 @media(max-width:740px){
  .grid{gap:12px}
@@ -118,7 +118,11 @@ button:disabled{opacity:.5;cursor:default}
  #right .inputs label{font-size:13px}
 }
 </style>
-<link rel="stylesheet" href="../shell.css?v=5"><script src="../shell.js?v=5" data-subject=""></script></head>
+<link rel="stylesheet" href="../shell.css?v=5"><script src="../shell.js?v=5" data-subject=""></script><style>
+/* Keep the wordmark independent of the theme's success/error mapping. */
+.shimorin-wordmark .wordmark-accent{color:var(--coral)}
+html[data-theme=light] .shimorin-wordmark>span:first-child{color:var(--wordmark-ink,#2B3038)}
+</style></head>
 <body>
 <div class="page">
 <header class="site-header"><div class="author-identity"><button class="logo-trigger" type="button" data-animated-logo aria-label="Анимировать логотип Шиморина Б.В." title="Повернуть логотип" style="--logo-size:52px"><img data-logo-mark src="../brand-logo.svg" width="52" height="52" alt="Логотип Шиморина Б.В."></button><a class="author-copy" href="../" aria-label="Шиморин Б.В. Методические разработки — главная"><strong>Шиморин Б.В.</strong><small>Методические разработки</small></a></div><a href="../trainers/">← Все тренажёры</a></header>
@@ -348,6 +352,7 @@ button:disabled{opacity:.5;cursor:default}
 <h3>Параллельность и перпендикулярность</h3><p>Прямые с одинаковыми k и разными b параллельны. Для двух перпендикулярных прямых вида y = kx + b выполняется k₁k₂ = −1. Чтобы провести нужную прямую через заданную точку, подставьте её координаты и найдите b.</p>
 <h3>Пересечения</h3><p>На оси Oy абсцисса равна нулю, на оси Ox нулю равна ордината. Для двух прямых приравняйте правые части их уравнений. Если угловые коэффициенты различны, получится одна абсцисса. Подставьте её в любую из формул и найдите ординату. При равных k прямые совпадают, если равны и b, иначе у них нет общих точек.</p>
 </dialog>
-<script src="training.js?v=20261228a"></script>
+<script src="graph-palette.js?v=1"></script>
+<script src="training.js?v=20261229c"></script>
 </body>
 </html>

@@ -2,7 +2,7 @@
 (() => {
   "use strict";
   const $ = id => document.getElementById(id);
-  const BLUE="#1D4ED8", INK="#263548", ORANGE="#BC4806", GREEN="#126C45";
+  const palette=globalThis.SHIMGraphPalette;
   function Q(n,d=1){
     n=BigInt(n); d=BigInt(d);
     if(!d)throw new RangeError("Нулевой знаменатель");
@@ -88,8 +88,8 @@
     const ys=step*Math.ceil(view.ymin/step), ye=step*Math.floor(view.ymax/step);
     ctx.save();
     // An opaque board keeps the same contrast even before the theme CSS loads.
-    ctx.fillStyle="#FFFFFF";ctx.fillRect(0,0,w,h);
-    ctx.strokeStyle="#D9E0E8";ctx.lineWidth=1.6;
+    ctx.fillStyle=palette.paper;ctx.fillRect(0,0,w,h);
+    ctx.strokeStyle=palette.grid;ctx.lineWidth=1.6;
     ctx.beginPath();
     for(let x=xs;x<=xe;x+=step){
       if(x===0)continue;
@@ -101,7 +101,7 @@
     }
     ctx.stroke();
 
-    ctx.strokeStyle=ctx.fillStyle="#263548";
+    ctx.strokeStyle=ctx.fillStyle=palette.axis;
     ctx.lineWidth=axisWidth;
     ctx.beginPath();
     ctx.moveTo(0,oy);ctx.lineTo(w-arrow,oy);
@@ -124,7 +124,7 @@
     }
     ctx.stroke();
     ctx.font='500 '+font+'px Manrope, Inter, Arial, sans-serif';
-    ctx.strokeStyle="#FFFFFF";ctx.lineWidth=font*.19;ctx.lineJoin="round";
+    ctx.strokeStyle=palette.paper;ctx.lineWidth=font*.19;ctx.lineJoin="round";
     function label(value,x,y){
       ctx.strokeText(value,x,y);ctx.fillText(value,x,y);
     }
@@ -266,11 +266,10 @@
   let mode="explore",level="basic",task,lesson=null,timer=null;
   const stats={},tasks={};
   for(const name in modes)stats[name]={ok:0,bad:0};
-  const pointColor="#1D4ED8";
-  const plot=(l,color=BLUE,width=5)=>drawLine(val(l.k),val(l.b),color,width);
+  const plot=(l,color=palette.curve,width=5)=>drawLine(val(l.k),val(l.b),color,width);
   const W=canvas.width,H=canvas.height;
   const labelSize=()=>Math.min(40,Math.max(26,14*W/(canvas.clientWidth||480)));
-  function tag(x,y,str,color=INK,align="center"){
+  function tag(x,y,str,color=palette.point,align="center"){
     ctx.save();
     const font=labelSize();
     ctx.font="600 "+font+"px Manrope,Arial,sans-serif";
@@ -278,15 +277,15 @@
     const half=ctx.measureText(str).width/2;
     x+=align==="left"?half:align==="right"?-half:0;
     x=Math.min(W-half-12,Math.max(half+12,x));y=Math.min(H-font*.7,Math.max(font*.7,y));
-    ctx.lineJoin="round";ctx.lineWidth=font*.38;ctx.strokeStyle="white";
+    ctx.lineJoin="round";ctx.lineWidth=font*.38;ctx.strokeStyle=palette.paper;
     ctx.strokeText(str,x,y);ctx.fillStyle=color;ctx.fillText(str,x,y);
     ctx.restore();
   }
-  function dot(x,y,name="",color=pointColor,dx=18,dy=-24){
+  function dot(x,y,name="",color=palette.point,dx=18,dy=-24){
     const u=xToPx(x),v=yToPx(y);
     if(u<0||u>W||v<0||v>H)return;
     ctx.save();ctx.beginPath();ctx.arc(u,v,10,0,Math.PI*2);
-    ctx.fillStyle=color;ctx.fill();ctx.strokeStyle="#fff";ctx.lineWidth=3;ctx.stroke();ctx.restore();
+    ctx.fillStyle=color;ctx.fill();ctx.strokeStyle=palette.paper;ctx.lineWidth=3;ctx.stroke();ctx.restore();
     if(name)tag(u+dx,v+dy,name,color,dx<0?"right":"left");
   }
   function path(points,color,dash=[],width=4){
@@ -334,8 +333,8 @@
     const u=xToPx(0),v=yToPx(val(b));
     if(v<0||v>H)return;
     const label=nice(b);
-    dot(0,val(b),"",ORANGE);
-    tag(u-side*36,v-8,label.length>8?"b":"b = "+label,ORANGE,side>0?"right":"left");
+    dot(0,val(b),"",palette.emphasis);
+    tag(u-side*36,v-8,label.length>8?"b":"b = "+label,palette.emphasis,side>0?"right":"left");
   }
   function triangle(pair,phase=3,showB=true){
     const {x1,y1,x2,y2,dx,dy}=pair;
@@ -343,25 +342,25 @@
     const x=xToPx(a),y=yToPx(b),u=xToPx(c),v=yToPx(d);
     const direction=d>=b?1:-1,offset=labelSize()*.96;
     if(phase>=2&&x>=0&&u<=W&&y>=0&&y<=H){
-      path([[x,y],[u,y]],BLUE,[13,9],5);arrow(x,y,u,y,BLUE);
+      path([[x,y],[u,y]],palette.auxiliary,[13,9],5);arrow(x,y,u,y,palette.auxiliary);
       let ty=y+offset*direction;
       if(Math.abs(ty-yToPx(0)-offset*.45)<offset)ty=yToPx(0)+(direction>0?2.1:-1.55)*offset;
-      tag((x+u)/2,ty,"Δx = "+nice(dx),BLUE);
+      tag((x+u)/2,ty,"Δx = "+nice(dx),palette.auxiliary);
     }
     if(phase>=3&&u<=W&&u>=0&&v>=0&&v<=H&&y>=0&&y<=H){
       if(d!==b){
-        path([[u,y],[u,v]],GREEN,[13,9],5);arrow(u,y,u,v,GREEN);
+        path([[u,y],[u,v]],palette.auxiliary,[13,9],5);arrow(u,y,u,v,palette.auxiliary);
         const h=Math.min(19,(u-x)/3,Math.abs(v-y)/3);
-        path([[u-h,y],[u-h,y-direction*h],[u,y-direction*h]],INK,[],2.5);
+        path([[u-h,y],[u-h,y-direction*h],[u,y-direction*h]],palette.point,[],2.5);
       }
       const label=nice(dy);
       let ty=(v+y)/2+(b===d?-offset:0);
       if(Math.abs(ty-yToPx(0)-offset*.45)<offset)ty=yToPx(0)+(ty<=yToPx(0)?-1.3:2.1)*offset;
       if(c===0&&Math.abs(ty-v)<offset*1.35)ty=v+direction*offset*1.6;
-      tag(u+22,ty,label.length>7?"Δy":"Δy = "+label,GREEN,"left");
+      tag(u+22,ty,label.length>7?"Δy":"Δy = "+label,palette.auxiliary,"left");
     }
-    if(!showB||a!==0)dot(a,b,"A",INK,-18,-direction*offset);
-    if(phase>=3&&(!showB||c!==0))dot(c,d,b===d?"":"B",INK,18,-direction*offset);
+    if(!showB||a!==0)dot(a,b,"A",palette.point,-18,-direction*offset);
+    if(phase>=3&&(!showB||c!==0))dot(c,d,b===d?"":"B",palette.point,18,-direction*offset);
   }
   function explore(){
     const l=task.target,p=task.pair;
@@ -427,7 +426,7 @@
         ],
         paint(i){
           const l2=formula("2/3","1"),l3=formula("-2/3","1");
-          if(i>=4){ctx.save();ctx.setLineDash([14,10]);plot(i===4?l:l2,"#748196",3);ctx.restore()}
+          if(i>=4){ctx.save();ctx.setLineDash([14,10]);plot(i===4?l:l2,palette.previous,3);ctx.restore()}
           if(i>=3)plot(i<4?l:i===4?l2:l3);
           const y=i<4?-2:1;
           if(i>0)triangle(pair(0,y,3,y+(i===5?-2:2)),i===1?2:3);
@@ -481,7 +480,7 @@
         ["Найдите b",parallel?"Прямая пересечёт ось Oy выше исходной на четыре клетки.":"Продолжите прямую до оси Oy. При x = 0 получаем y = 7.",parallel?"b = 3 − 1 = 2":"b = 3 − (−4) = 7"],
         ["Проверьте результат",parallel?"Коэффициенты k равны, свободные члены различны. При x = 2 получаем y = 3.":"При x = 2 получаем y = 3. Произведение наклонов равно −1.",eq(target)]
       ],paint(i){
-        plot(l,INK,4);
+        plot(l,palette.auxiliary,4);
         if(i===0){triangle(pair(0,-2,2,-1));interceptMark(l.b);dot(2,3,"A")}
         if(i>0&&i<3)triangle(parallel?pair(2,3,4,4):pair(2,3,3,1),3,false);
         if(i>=3){plot(target);dot(2,3,"A");interceptMark(target.b)}
@@ -494,7 +493,7 @@
         ["Перейдите к Ox","У каждой точки оси Ox ордината равна нулю.","0 = −"+threeHalves+"x + 6"],
         ["Решите уравнение","Перенесите слагаемое с x в левую часть и разделите обе части на коэффициент.","x = 6 · "+twoThirds+" = 4"],
         ["Проверьте обе точки","У A равна нулю первая координата, у B — вторая. Проведите через них прямую.","A(0; 6), &nbsp; B(4; 0)"]
-      ],paint(i){if(i===3)plot(l);dot(0,6,"A");if(i===1)path([[30,yToPx(0)],[970,yToPx(0)]],BLUE,[12,8]);if(i>=2)dot(4,0,"B")}};
+      ],paint(i){if(i===3)plot(l);dot(0,6,"A");if(i===1)path([[30,yToPx(0)],[970,yToPx(0)]],palette.auxiliary,[12,8]);if(i>=2)dot(4,0,"B")}};
     }
     const l=formula("2","-1"),r=formula("-1","4");
     return {title:"Пересечение двух прямых",given:eq(l)+" &nbsp; и &nbsp; "+eq(r),steps:[
@@ -504,11 +503,11 @@
       ["Найдите ординату","Подставьте абсциссу во второе уравнение.","y = −"+frac(5,3)+" + 4 = "+frac(7,3)],
       ["Проверьте обе прямые","В первой формуле тоже получается 2 · "+frac(5,3)+" − 1 = "+frac(7,3)+". Координаты найдены верно.","M("+frac(5,3)+"; "+frac(7,3)+")"]
     ],paint(i){
-      plot(l);plot(r,INK,4);
+      plot(l);plot(r,palette.auxiliary,4);
       const x=xToPx(5/3),y=yToPx(7/3);
-      if(i>=2)path([[x,yToPx(0)],[x,y]],GREEN,[9,7]);
-      if(i>=3)path([[x,y],[xToPx(0),y]],GREEN,[9,7]);
-      if(i>=2)dot(5/3,7/3,"M",ORANGE,10,-32);
+      if(i>=2)path([[x,yToPx(0)],[x,y]],palette.auxiliary,[9,7]);
+      if(i>=3)path([[x,y],[xToPx(0),y]],palette.auxiliary,[9,7]);
+      if(i>=2)dot(5/3,7/3,"M",palette.emphasis,10,-32);
     }};
   }
   function pause(){
@@ -575,27 +574,27 @@
     const t=task;
     if(mode==="build"||mode==="axes"){
       if(t.clicks.length===2){
-        const l=join(...t.clicks);if(l)plot(l,INK,4);
+        const l=join(...t.clicks);if(l)plot(l,palette.auxiliary,4);
       }
       if(t.reveal)plot(t.target);
-      t.clicks.forEach(p=>dot(p.x,p.y,"",INK));
+      t.clicks.forEach(p=>dot(p.x,p.y,"",palette.point));
       if(mode==="axes"&&t.reveal){
-        dot(val(t.x),0,"",ORANGE);dot(0,val(t.y),"",ORANGE);
+        dot(val(t.x),0,"",palette.emphasis);dot(0,val(t.y),"",palette.emphasis);
       }
       if(interactive&&document.activeElement===canvas){
-        ctx.strokeStyle=BLUE;ctx.lineWidth=3;ctx.strokeRect(xToPx(t.cursor.x)-13,yToPx(t.cursor.y)-13,26,26);
+        ctx.strokeStyle=palette.cursor;ctx.lineWidth=3;ctx.strokeRect(xToPx(t.cursor.x)-13,yToPx(t.cursor.y)-13,26,26);
       }
     }else if(mode==="read")plot(t.target);
     else if(mode==="points"){
       if(t.reveal)plot(t.target);
-      dot(t.p1.x,t.p1.y,"A",INK);dot(t.p2.x,t.p2.y,"B",INK);
+      dot(t.p1.x,t.p1.y,"A",palette.point);dot(t.p2.x,t.p2.y,"B",palette.point);
     }else if(mode==="par"||mode==="perp"){
-      plot(t.base,INK,4);
+      plot(t.base,palette.auxiliary,4);
       if(t.reveal)plot(t.target);
-      dot(t.point.x,t.point.y,"A",ORANGE);
+      dot(t.point.x,t.point.y,"A",palette.point);
     }else if(mode==="meet"){
-      plot(t.l);plot(t.r,INK,4);
-      if(t.reveal)dot(val(t.point.x),val(t.point.y),"M",ORANGE);
+      plot(t.l);plot(t.r,palette.auxiliary,4);
+      if(t.reveal)dot(val(t.point.x),val(t.point.y),"M",palette.emphasis);
     }
   }
   const msgId=()=>modes[mode].panel.toLowerCase()+"Msg";

@@ -1,5 +1,6 @@
 "use strict";
 globalThis.SHIMLinearUI=(function makeUI(T){
+ const palette=globalThis.SHIMGraphPalette;
  const ns="http://www.w3.org/2000/svg";
  let current={};
  const el=(tag,parent,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;if(parent)parent.append(n);return n};
@@ -9,16 +10,16 @@ globalThis.SHIMLinearUI=(function makeUI(T){
  function graph(parent,t,ready){
   const wrap=el("div",parent,"linear-board"),svg=S("svg",wrap,{viewBox:"0 0 540 436",role:t.skill==="build"?"group":"img","aria-label":t.skill==="build"?"Координатная сетка для построения прямой. Стрелки перемещают курсор, Enter отмечает точку.":"Координатная плоскость с графиком"});
   const defs=S("defs",svg,{}),clip=S("clipPath",defs,{id:"linear-clip"});S("rect",clip,{x:X(-10),y:Y(8),width:440,height:352});
-  for(let x=-10;x<=10;x++)S("line",svg,{x1:X(x),x2:X(x),y1:Y(8),y2:Y(-8),stroke:"#D9E0E8","stroke-width":.8});
-  for(let y=-8;y<=8;y++)S("line",svg,{x1:X(-10),x2:X(10),y1:Y(y),y2:Y(y),stroke:"#D9E0E8","stroke-width":.8});
-  const ink="#263548";
+  for(let x=-10;x<=10;x++)S("line",svg,{x1:X(x),x2:X(x),y1:Y(8),y2:Y(-8),stroke:palette.grid,"stroke-width":.8});
+  for(let y=-8;y<=8;y++)S("line",svg,{x1:X(-10),x2:X(10),y1:Y(y),y2:Y(y),stroke:palette.grid,"stroke-width":.8});
+  const ink=palette.axis;
   S("path",svg,{d:"M"+X(-10)+" "+Y(0)+"H"+(X(10)+12)+"M"+X(0)+" "+Y(-8)+"V"+(Y(8)-12),stroke:ink,"stroke-width":2.4,fill:"none"});
   S("path",svg,{d:`M${X(10)+3} ${Y(0)-4}l10 4 -10 4Z M${X(0)-4} ${Y(8)-3}l4 -10 4 10Z`,fill:ink});
   let ticks="";
   for(let x=-10;x<=10;x++)if(x)ticks+="M"+X(x)+" "+(Y(0)-3)+"v6";
   for(let y=-8;y<=8;y++)if(y)ticks+="M"+(X(0)-3)+" "+Y(y)+"h6";
   S("path",svg,{d:ticks,stroke:ink,"stroke-width":1.6});
-  const tx=(x,y,v,extra={})=>{S("text",svg,{x,y,"font-size":14,fill:ink,stroke:"#fff","stroke-width":2,"paint-order":"stroke","text-anchor":"middle",...extra}).textContent=v};
+  const tx=(x,y,v,extra={})=>{S("text",svg,{x,y,"font-size":14,fill:ink,stroke:palette.paper,"stroke-width":2,"paint-order":"stroke","text-anchor":"middle",...extra}).textContent=v};
   for(let x=-10;x<=10;x++)if(x)tx(X(x),Y(0)+18,x,{class:x%2?"axis-minor":"axis-value"});
   for(let y=-8;y<=8;y++)if(y)tx(X(0)-7,Y(y)+5,y,{"text-anchor":"end",class:y%2?"axis-minor":"axis-value"});
   tx(X(0)+9,Y(0)+18,"0",{class:"axis-value"});
@@ -26,17 +27,17 @@ globalThis.SHIMLinearUI=(function makeUI(T){
   tx(X(10)+17,Y(0)-7,"x",letter);tx(X(0)+14,Y(8)-11,"y",letter);
   const layer=S("g",svg,{"clip-path":"url(#linear-clip)"}),marks=S("g",svg,{});
   function line(k,b,color,host=layer){S("line",host,{x1:X(-10),y1:Y(k*-10+b),x2:X(10),y2:Y(k*10+b),stroke:color,"stroke-width":2.5,"stroke-linecap":"round"})}
-  function point(p,label,host=marks){S("circle",host,{cx:X(p[0]),cy:Y(p[1]),r:5,fill:"#2B3038",stroke:"#fff","stroke-width":1});if(label)tx(X(p[0])+10,Y(p[1])-10,label,{"font-weight":"700","paint-order":"stroke",stroke:"white","stroke-width":3})}
-  if(t.skill==="read"||["pp","par","perp"].includes(t.skill)||t.skill==="meet")line(T.num(t.k),T.num(t.b),"#B34C41");
-  if(t.skill==="meet")line(T.num(t.l),T.num(t.d),"#515963");
+  function point(p,label,host=marks){S("circle",host,{cx:X(p[0]),cy:Y(p[1]),r:5,fill:palette.point,stroke:palette.paper,"stroke-width":1});if(label)tx(X(p[0])+10,Y(p[1])-10,label,{"font-weight":"700","paint-order":"stroke",stroke:palette.paper,"stroke-width":3})}
+  if(t.skill==="read"||["pp","par","perp"].includes(t.skill)||t.skill==="meet")line(T.num(t.k),T.num(t.b),palette.curve);
+  if(t.skill==="meet")line(T.num(t.l),T.num(t.d),palette.auxiliary);
   if(t.skill==="points"){point(t.p1,"A");point(t.p2,"B")}
   if(["pp","par","perp"].includes(t.skill))point(t.p,"A");
   if(t.skill!=="build"&&t.skill!=="axes")return;
   const interactive=t.skill==="build";
-  let pts=[],cursor=[0,0],cursorNode=S("circle",svg,{cx:X(0),cy:Y(0),r:8,fill:"none",stroke:"#E06357","stroke-width":2,visibility:"hidden","pointer-events":"none"});
+  let pts=[],cursor=[0,0],cursorNode=S("circle",svg,{cx:X(0),cy:Y(0),r:8,fill:"none",stroke:palette.cursor,"stroke-width":2,visibility:"hidden","pointer-events":"none"});
   const work=S("g",layer,{}),dots=S("g",marks,{}),controls=el("div",wrap,"linear-graph-controls"),hint=el("span",controls,"muted"),clear=el("button",controls,null,"Сбросить точки");
   clear.type="button";svg.setAttribute("tabindex","0");svg.setAttribute("role","group");
-  function paint(){work.replaceChildren();dots.replaceChildren();if(pts.length===2&&pts[0][0]!==pts[1][0]){let k=(pts[1][1]-pts[0][1])/(pts[1][0]-pts[0][0]);line(k,pts[0][1]-k*pts[0][0],"#515963",work)}for(let i=0;i<pts.length;i++)point(pts[i],null,dots);hint.textContent=interactive?(pts.length?pts.map(T.coord).join(" · "):"Отметьте две точки"):(pts.length?pts.map(T.coord).join(" · "):"Черновик");clear.disabled=!pts.length;if(interactive){current.points=pts.map(p=>p.slice());ready(pts.length===2)}}
+  function paint(){work.replaceChildren();dots.replaceChildren();if(pts.length===2&&pts[0][0]!==pts[1][0]){let k=(pts[1][1]-pts[0][1])/(pts[1][0]-pts[0][0]);line(k,pts[0][1]-k*pts[0][0],palette.auxiliary,work)}for(let i=0;i<pts.length;i++)point(pts[i],null,dots);hint.textContent=interactive?(pts.length?pts.map(T.coord).join(" · "):"Отметьте две точки"):(pts.length?pts.map(T.coord).join(" · "):"Черновик");clear.disabled=!pts.length;if(interactive){current.points=pts.map(p=>p.slice());ready(pts.length===2)}}
   function pick(p){if(pts.some(q=>q[0]===p[0]&&q[1]===p[1]))return;if(pts.length===2)pts.shift();pts.push(p);paint()}
   clear.onclick=()=>{pts=[];paint()};
   svg.addEventListener("click",ev=>{const r=svg.getBoundingClientRect();const px=(ev.clientX-r.left)*540/r.width,py=(ev.clientY-r.top)*436/r.height;if(px<X(-10)-6||px>X(10)+6||py<Y(8)-6||py>Y(-8)+6)return;pick([Math.max(-10,Math.min(10,Math.round((px-270)/22))),Math.max(-8,Math.min(8,Math.round((218-py)/22)))])});
@@ -59,3 +60,4 @@ globalThis.SHIMLinearUI=(function makeUI(T){
  }
  return {render,answer:()=>current};
 })(globalThis.SHIMTrainer);
+
