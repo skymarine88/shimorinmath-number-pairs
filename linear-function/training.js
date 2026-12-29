@@ -581,7 +581,7 @@
       if(mode==="axes"&&t.reveal){
         dot(val(t.x),0,"",palette.emphasis);dot(0,val(t.y),"",palette.emphasis);
       }
-      if(interactive&&document.activeElement===canvas){
+      if(interactive&&canvas.matches(":focus-visible")){
         ctx.strokeStyle=palette.cursor;ctx.lineWidth=3;ctx.strokeRect(xToPx(t.cursor.x)-13,yToPx(t.cursor.y)-13,26,26);
       }
     }else if(mode==="read")plot(t.target);
@@ -713,7 +713,7 @@
   $("btnClearClicksTop").onclick=()=>{task.clicks=[];message("","");draw()};
   canvas.onclick=e=>{
     const r=canvas.getBoundingClientRect();
-    mark({x:snap(pxToX((e.clientX-r.left)*W/r.width)),y:snap(pyToY((e.clientY-r.top)*H/r.height))});
+    mark({x:snap(pxToX((e.clientX-r.left)*W/r.width)),y:snap(pxToY((e.clientY-r.top)*H/r.height))});
   };
   canvas.onkeydown=e=>{
     if(lesson||task.lock||!["build","axes"].includes(mode))return;
